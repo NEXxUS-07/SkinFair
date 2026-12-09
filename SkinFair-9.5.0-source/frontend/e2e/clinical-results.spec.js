@@ -57,10 +57,10 @@ test('clinical photo: Results page, pointer, analyse as dermoscopic, back to a n
 
   // the dermoscopic override must work (it crashed before)
   await page.getByRole('button', { name: /analy[sz]e as dermoscopic/i }).click()
-  await expect(page.getByRole('heading', { level: 2, name: /nev|melanoma|carcinoma|keratos|dermatofibroma|vascular/i }))
+  await expect(page.getByRole('heading', { level: 2, name: /nev|melanoma|carcinoma|keratos|dermatofibroma|vascular|uncertain AI result/i }))
     .toBeVisible({ timeout: 120000 })
   await expect(page.getByText(/something went wrong/i)).toHaveCount(0)
-  await expect(page.getByTestId('likely-range')).toHaveText(/^\d+–\d+% likely/)
+  await expect(page.getByTestId('likely-range')).toHaveText(/^Model score: \d+(?:–\d+)?%$/)
   await photosLoaded()
 
   // Results stays in the menu; a new analysis starts clean

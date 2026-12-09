@@ -1,16 +1,24 @@
-import { CLASS_META, pct } from './classes'
+import { CLASS_META, highRiskAlternatives, pct } from './classes'
+import { certaintyOf } from './conditions'
 
 /** Plain-text summary of a lesion or screening result (used for share, copy and voice). */
 export function summaryText(r) {
   if (r.predicted_class) {
     const m = CLASS_META[r.predicted_class]
-    return `SkinFair analysis: ${m.full} (${r.risk_level} risk), confidence ${pct(r.confidence)}. ${m.blurb} ` +
-      (r.risk_level === 'high' ? 'Advice: see a dermatologist within 2 weeks.' : r.risk_level === 'medium' ? 'Advice: book a medical review.' : 'Advice: monitor for changes and re-check in 3 months.') +
-      ' This is not a diagnosis.'
+    const highRisk = r.risk_level === 'high' || highRiskAlternatives(r).length > 0
+    const unsure = r.uncertainty?.status === 'uncertain' || r.low_confidence
+    const poorPhoto = Number.isFinite(r.quality_score) && r.quality_score < 0.75
+    const status = unsure ? 'Uncertain AI result.' : 'AI dermoscopy result.'
+    const advice = highRisk ? 'Please arrange a dermatology appointment soon.'
+      : r.risk_level === 'medium' || unsure || poorPhoto ? 'Consider asking a dermatologist to review the spot.'
+        : 'Seek advice if the spot is new, changing, bleeding, or worrying you.'
+    return `${status} Top model match: ${m.full}. Model score: ${pct(r.confidence)}. ${advice} Research and education only.`
   }
   if (r.skin_conditions?.length) {
     const c = r.skin_conditions[0]
-    return `SkinFair skin screen: most likely ${c.name} (${pct(c.probability)}). This is not a diagnosis — please confirm with a doctor.`
+    const status = certaintyOf(r.skin_conditions) === 'unsure' ? 'Uncertain AI skin-photo result.' : 'AI skin-photo result.'
+    const advice = r.malignancy_risk?.flag ? ' The separate malignancy check flagged this photo. Please arrange a dermatology appointment.' : ''
+    return `${status} Top model match: ${c.name}. Model score: ${pct(c.probability)}.${advice} Research and education only.`
   }
   return 'SkinFair analysis result.'
 }
