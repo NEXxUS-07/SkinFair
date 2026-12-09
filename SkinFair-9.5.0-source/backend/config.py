@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(ROOT_DIR / ".env", BACKEND_DIR / ".env"), extra="ignore")
 
     APP_NAME: str = "SkinFair"
-    APP_VERSION: str = "9.5.0"
+    APP_VERSION: str = "9.6.0"
     API_PREFIX: str = "/api"
     ENV: str = "development"                       # development | production | test
     # Public URL of the web app, used in e-mail links (verify, reset) and the OAuth redirect

@@ -109,12 +109,12 @@ function PhotoCheck({ c, onRetake }) {
     <div role="status" ref={(el) => { if (el && !c.ok) el.scrollIntoView({ behavior: 'smooth', block: 'center' }) }} className={`mt-3 rounded-2xl p-3 text-sm ring-1 ${c.ok ? 'bg-amber-50 text-amber-900 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-100 dark:ring-amber-500/20' : 'bg-red-50 text-red-900 ring-red-200 dark:bg-red-500/10 dark:text-red-100 dark:ring-red-500/20'}`}>
       <p className="flex items-center gap-2 font-bold"><AlertTriangle className="h-4 w-4" /> {c.ok ? 'Usable, but the result may be less reliable' : 'Retake this photo for a reliable result'}</p>
       <ul className="mt-1.5 list-disc space-y-0.5 pl-6">{c.issues.map((i) => <li key={i.code}>{i.advice}</li>)}</ul>
-      <button type="button" onClick={onRetake} className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-surface"><Camera className="h-3.5 w-3.5" /> Retake photo</button>
+      {onRetake && <button type="button" onClick={onRetake} className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-surface"><Camera className="h-3.5 w-3.5" /> Retake photo</button>}
     </div>
   )
 }
 
-function QualityPanel({ q }) {
+function QualityPanel({ q, onRetake }) {
   if (!q) return null
   const tone = q.score >= 1 ? 'green' : q.score >= 0.75 ? 'amber' : 'red'
   return (
@@ -131,7 +131,14 @@ function QualityPanel({ q }) {
           </div>
         ))}
       </div>
-      {q.checks.filter((c) => !c.ok).map((c) => <p key={c.key} className="mt-2 text-[11px] text-amber-700 dark:text-amber-300">• {c.hint}</p>)}
+      {q.checks.some((c) => !c.ok) && (
+        <div className="mt-3 border-t border-line pt-2">
+          <ul className="list-disc space-y-1 pl-4 text-xs text-amber-700 dark:text-amber-300">
+            {q.checks.filter((c) => !c.ok).map((c) => <li key={c.key}>{c.hint}</li>)}
+          </ul>
+          {onRetake && <Button variant="secondary" className="mt-3" onClick={onRetake}>Replace photo</Button>}
+        </div>
+      )}
     </div>
   )
 }
@@ -159,7 +166,7 @@ function ShapPanel({ r, onUpdate }) {
 }
 
 const LIGHT = {
-  green: { ring: 'ring-emerald-200 dark:ring-emerald-500/30', bg: 'bg-emerald-50 dark:bg-emerald-500/10', dot: 'bg-emerald-500', text: 'text-emerald-900 dark:text-emerald-100', label: 'Looks harmless' },
+  green: { ring: 'ring-emerald-200 dark:ring-emerald-500/30', bg: 'bg-emerald-50 dark:bg-emerald-500/10', dot: 'bg-emerald-500', text: 'text-emerald-900 dark:text-emerald-100', label: 'Lower model concern' },
   amber: { ring: 'ring-amber-200 dark:ring-amber-500/30', bg: 'bg-amber-50 dark:bg-amber-500/10', dot: 'bg-amber-500', text: 'text-amber-950 dark:text-amber-100', label: 'Have it checked' },
   red: { ring: 'ring-red-200 dark:ring-red-500/30', bg: 'bg-red-50 dark:bg-red-500/10', dot: 'bg-red-500', text: 'text-red-900 dark:text-red-100', label: 'See a dermatologist soon' },
 }
@@ -169,16 +176,18 @@ function TrafficLight({ r, alts }) {
   const meta = CLASS_META[r.predicted_class]
   const changed = r.change_check?.verdict === 'changed'
   const unsure = r.uncertainty?.status === 'uncertain' || r.low_confidence
-  const level = r.risk_level === 'high' || alts.length ? 'red' : r.risk_level === 'medium' || unsure || changed ? 'amber' : 'green'
+  const qualityConcern = Number.isFinite(r.quality_score) && r.quality_score < 0.75
+  const level = r.risk_level === 'high' || alts.length ? 'red' : r.risk_level === 'medium' || unsure || changed || qualityConcern ? 'amber' : 'green'
   const L = LIGHT[level]
   const sentence = {
     red: alts.length && r.risk_level !== 'high'
-      ? `Most likely ${meta.name.toLowerCase()}, but ${CLASS_META[alts[0][0]].name.toLowerCase()} cannot be ruled out. Please see a dermatologist soon.`
-      : `This looks like ${meta.full.toLowerCase()}, which can be serious. Please see a dermatologist soon, ideally within 2 weeks.`,
-    amber: changed ? `This spot has changed since the last photo (${r.change_check.findings.join(', ').toLowerCase()}). Have it checked by a doctor.`
+      ? `The top model match was ${meta.name.toLowerCase()}. The model also flagged ${CLASS_META[alts[0][0]].name.toLowerCase()} for review. Please see a dermatologist soon.`
+      : `The model flagged ${meta.full.toLowerCase()} for review. Please arrange a dermatology appointment soon.`,
+    amber: changed ? `This spot has changed since the last photo (${(r.change_check.findings || []).join(', ').toLowerCase() || 'visible change'}). Have it checked by a doctor.`
       : unsure ? `The AI is not sure about this photo. Have it checked by a doctor, or retake a sharper close-up.`
-        : `This looks like ${meta.full.toLowerCase()}. It is usually not dangerous but should be checked by a doctor.`,
-    green: `This looks like ${meta.full.toLowerCase()}, which is usually harmless. Keep an eye on it and check again if it changes.`,
+        : qualityConcern ? 'Photo quality may limit this result. Retake a sharp, well-lit dermoscopic photo or ask a dermatologist to examine the spot.'
+          : 'Consider asking a dermatologist to review this spot.',
+    green: 'Seek advice if the spot is new, changing, bleeding, or worrying you.',
   }[level]
   return (
     <div className={`rounded-[28px] p-5 ring-1 sm:p-6 ${L.bg} ${L.ring} ${L.text} animate-pop`} role="status">
@@ -188,9 +197,11 @@ function TrafficLight({ r, alts }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold uppercase tracking-wider opacity-80">{L.label}</p>
-          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight">{meta.full}</h2>
+          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight">{unsure ? 'Uncertain AI result' : meta.full}</h2>
+          {unsure && <p className="mt-1 text-sm">Top model match: {meta.full}</p>}
           <p className="mt-2 text-[15px] leading-relaxed">{sentence}</p>
-          <p className="mt-1.5 text-sm font-semibold opacity-90" data-testid="likely-range">{pctRange(r.confidence, r.confidence_range)} likely{r.confidence_range ? ' (where the AI\'s models agree)' : ''}</p>
+          <p className="mt-1.5 text-sm font-semibold opacity-90" data-testid="likely-range">Model score: {pctRange(r.confidence, r.confidence_range)}</p>
+          <p className="mt-1 text-xs opacity-90">AI estimate for research and education. A dermatologist can diagnose the spot.</p>
           <div className="mt-3 flex flex-wrap items-center gap-2"><ListenButton text={summaryText(r)} /><AskButton />{r.id && <PdfButton id={r.id} createdAt={r.created_at} className="!px-3 !py-1.5 text-xs font-semibold text-ink" />}</div>
         </div>
       </div>
@@ -311,6 +322,24 @@ export function Results({ r, preview, onSave, onUpdate }) {
   return (
     <div className="animate-fadein space-y-5">
       <TrafficLight r={r} alts={alts} />
+      {r.uncertainty?.status === 'uncertain' && <UncertaintyBanner u={r.uncertainty} />}
+      <Card className="p-4 sm:p-5">
+        <h3 className="text-sm font-bold text-ink">Analysis details</h3>
+        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-subtle p-3">
+            <dt className="text-xs text-muted">Analysis type</dt>
+            <dd className="mt-1 text-sm font-semibold text-ink">Dermoscopy</dd>
+          </div>
+          {r.model_version && <div className="rounded-xl bg-subtle p-3">
+            <dt className="text-xs text-muted">Model version</dt>
+            <dd className="mt-1 break-words text-sm font-semibold text-ink">{r.model_version}</dd>
+          </div>}
+          {Number.isFinite(r.quality_score) && <div className="rounded-xl bg-subtle p-3">
+            <dt className="text-xs text-muted">Photo checks passed</dt>
+            <dd className="mt-1 text-sm font-semibold text-ink">{Math.round(r.quality_score * 4)} of 4</dd>
+          </div>}
+        </dl>
+      </Card>
       {r.id && can('spot_finder') && <Card className="p-4"><SpotFinder id={r.id} image={preview || r.image_url} className="!bg-transparent !p-0" /></Card>}
               {r.id && can('second_opinion') && <Card className="p-4"><MedsiglipOpinion id={r.id} mainClass={r.predicted_class} /></Card>}
       <BodyLocation r={r} />
@@ -323,7 +352,6 @@ export function Results({ r, preview, onSave, onUpdate }) {
       {details && <>
       <Card className="overflow-hidden">
         <div className="h-1" style={{ background: `linear-gradient(90deg, ${meta.color}, ${meta.color}55)` }} />
-        {r.uncertainty?.status === 'uncertain' && <div className="mx-6 mt-6"><UncertaintyBanner u={r.uncertainty} /></div>}
         {r.second_opinion && <div className="mx-6 mt-4"><SecondOpinion so={r.second_opinion} /></div>}
         <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
           <div className="flex flex-none flex-col items-center gap-1"><ConfidenceGauge value={r.confidence} color={meta.color} />{r.confidence_range && <span className="text-xs font-semibold text-muted">range {pctRange(r.confidence, r.confidence_range)}</span>}</div>
@@ -479,7 +507,7 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
   const urg = info && URGENCY[info.urgency]
   const healthy = top?.name === 'Healthy skin'
   const sure = certaintyOf(r.skin_conditions)
-  const unsure = !rejected && sure === 'unsure'
+  const unsure = !rejected && (!top || sure === 'unsure')
   return (
     <div className="animate-fadein space-y-5">
       <Card className="overflow-hidden">
@@ -503,7 +531,7 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <Badge tone="amber">Low certainty</Badge>
                       <span className="text-xs text-muted">Closest matches:</span>
-                      {r.skin_conditions.slice(0, 3).map((c) => <Badge key={c.name} tone="neutral" className="!whitespace-normal">{skinLabel(c.name)} · {pctRange(c.probability, c.range)}</Badge>)}
+                      {r.skin_conditions?.slice(0, 3).map((c) => <Badge key={c.name} tone="neutral" className="!whitespace-normal">{skinLabel(c.name)} · {pctRange(c.probability, c.range)}</Badge>)}
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-ink2">The photo does not clearly match one condition. Take a sharp close-up of the spot in daylight (about 10–15 cm away) and try again, or ask a doctor to look at it.</p>
                   </>
@@ -512,8 +540,8 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
                     <h2 className="mt-1 text-xl font-bold tracking-tight text-ink">{healthy ? 'No visible skin condition detected' : skinLabel(top.name)}</h2>
                     {!healthy && skinLabel(top.name) !== top.name && <p className="mt-0.5 text-xs text-muted">Group: {top.name}</p>}
                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <Badge tone="accent">{pctRange(top.probability, top.range)} likely</Badge>
-                      {sure === 'sure' && <Badge tone="green">Clear match</Badge>}
+                      <Badge tone="accent">Model score: {pctRange(top.probability, top.range)}</Badge>
+                      {sure === 'sure' && <Badge tone="neutral">Higher model certainty</Badge>}
                       {urg && <Badge tone={urg.tone}>{urg.label}</Badge>}
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-ink2">{info?.text}</p>
@@ -523,13 +551,13 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
                   <div role="alert" className={`mt-3 flex gap-2 rounded-xl p-3 text-sm ring-1 ${TONE_BOX.red}`}>
                     <AlertTriangle className="mt-0.5 h-4 w-4 flex-none" />
                     <span><b>Possible skin cancer: please see a dermatologist.</b> A separate malignancy check (evaluated on skin types I–VI)
-                      rates this photo {pct(r.malignancy_risk.probability)} likely to be malignant.</span>
+                      flagged this photo for review (model score: {pct(r.malignancy_risk.probability)}).</span>
                   </div>
                 )}
               </>
             )}
             <div className="mt-4"><ImageTypeBar scores={r.image_type_scores} /></div>
-            {!rejected && <div className="mt-4 flex flex-wrap items-center gap-2"><TreatmentButton condition={top.name} />{r.id && <PdfButton id={r.id} createdAt={r.created_at} skin className="!rounded-full" />}<ListenButton text={summaryText(r)} /><AskButton /><LibraryLink to={`/library/${encodeURIComponent(top.name)}`} /><ShareActions r={r} /></div>}
+            {!rejected && top && <div className="mt-4 flex flex-wrap items-center gap-2"><TreatmentButton condition={top.name} />{r.id && <PdfButton id={r.id} createdAt={r.created_at} skin className="!rounded-full" />}<ListenButton text={summaryText(r)} /><AskButton /><LibraryLink to={`/library/${encodeURIComponent(top.name)}`} /><ShareActions r={r} /></div>}
           </div>
         </div>
         {!rejected && (
@@ -549,7 +577,7 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
 
       {!rejected && <SimilarCases r={r} kind="clinical" />}
       {!rejected && info && info.urgency !== 'low' && !unsure && <FindCareCTA urgency={info.urgency} reason={`Possible ${skinLabel(top.name)}`} />}
-      {!rejected && (
+      {!rejected && top && (
         <Card>
           <CardHeader icon={Stethoscope} title="Possible skin conditions" subtitle="Top 5 of 24 categories · CLIP ViT-B/32 + classifier trained on DermNet and healthy-skin photos" />
           <div className="space-y-2 p-5">
@@ -589,6 +617,8 @@ export default function Predict() {
   const [preview, setPreview] = useState(null)
   const [reject, setReject] = useState('')
   const [quality, setQuality] = useState(null)
+  const [preparing, setPreparing] = useState(false)
+  const photoSequence = useRef(0)
   const [photoCheck, setPhotoCheck] = useState(null) // server check: light, sharpness, glare, spot position
   const [meta, setMeta] = useState(EMPTY_META)
   const { result, loading, progress, error, predict, save, reset, setResult } = usePrediction()
@@ -604,23 +634,39 @@ export default function Predict() {
   // free the photo's memory when it is replaced, but not while the Results page still shows it
   useEffect(() => () => { if (preview && getLast().preview !== preview) URL.revokeObjectURL(preview) }, [preview])
 
-  const onDrop = useCallback(async (accepted, rejected) => {
+  useEffect(() => () => { photoSequence.current += 1 }, [])
+
+  const preparePhoto = useCallback(async (picked) => {
+    const sequence = ++photoSequence.current
+    const isCurrent = () => sequence === photoSequence.current
+    setPreparing(true)
+    setQuality(null)
+    setPhotoCheck(null)
+    setOffline(null)
+    reset()
+    const photo = await shrinkImage(picked)
+    if (!isCurrent()) return null
+    setFile(photo)
+    setPreview(URL.createObjectURL(photo))
+    setPhotoCheck({ loading: true })
+    predictApi.check(photo)
+      .then((check) => { if (isCurrent()) setPhotoCheck(check) })
+      .catch(() => { if (isCurrent()) setPhotoCheck(null) })
+    const assessment = await assessImage(photo).catch(() => null)
+    if (!isCurrent()) return null
+    setQuality(assessment)
+    setPreparing(false)
+    return { photo, qualityScore: assessment?.score }
+  }, [reset])
+
+  const onDrop = useCallback((accepted, rejected) => {
     setReject('')
     if (rejected.length) {
       const code = rejected[0].errors[0]?.code
       return setReject(code === 'file-too-large' ? 'This file is too large (over 40 MB).' : 'Please choose a JPG or PNG photo.')
     }
-    const picked = accepted[0]
-    if (!picked) return
-    reset()
-    const f = await shrinkImage(picked)
-    setFile(f)
-    setPreview(URL.createObjectURL(f))
-    setQuality(null)
-    assessImage(f).then(setQuality).catch(() => setQuality(null))
-    setPhotoCheck({ loading: true })
-    predictApi.check(f).then(setPhotoCheck).catch(() => setPhotoCheck(null))
-  }, [reset])
+    if (accepted[0]) preparePhoto(accepted[0])
+  }, [preparePhoto])
   const cameraInput = useRef(null)
   const nav = useNavigate()
   goResults.current = () => { setLast({ result, preview, file, meta }); nav('/results') }
@@ -635,12 +681,24 @@ export default function Predict() {
     const f = location.state?.file
     if (!f) return
     window.history.replaceState({}, '')
-    onDrop([f], [])
-    setTimeout(() => predict(f, {}).then((r) => (r?.queued ? toast.info('Saved for later', 'It will be analysed when you are back online.') : r && toast.success(f.name.startsWith('shared_') ? 'Shared photo analysed' : 'Camera capture analysed'))), 50)
+    analyzeCapture(f, {}, f.name.startsWith('shared_') ? 'Shared photo analysed' : 'Camera capture analysed')
   }, [location.state]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const clear = () => { setFile(null); setPreview(null); setQuality(null); setPhotoCheck(null); setMeta(EMPTY_META); setOffline(null); reset() }
-  const retake = () => { clear(); if (TOUCH) setTimeout(() => cameraInput.current?.click(), 50); else setTimeout(() => browse(), 50) }
+  const clear = () => {
+    photoSequence.current += 1
+    setPreparing(false)
+    setFile(null)
+    setPreview(null)
+    setQuality(null)
+    setPhotoCheck(null)
+    setMeta(EMPTY_META)
+    setOffline(null)
+    reset()
+  }
+  const retake = () => {
+    if (TOUCH) cameraInput.current?.click()
+    else browse()
+  }
   const run = async (force = false) => {
     const r = await predict(file, { ...meta, quality_score: quality?.score, force_dermoscopic: force || undefined })
     if (!r) return
@@ -658,11 +716,18 @@ export default function Predict() {
   const [params, setParams] = useSearchParams()
   const { can } = useAuth()
   const mode = params.get('mode') === 'live' && can('live_camera') ? 'live' : 'photo'
-  // a frame captured in live mode: back to the photo view and analyse it straight away
+  async function analyzeCapture(file, details, message) {
+    setReject('')
+    const prepared = await preparePhoto(file)
+    if (!prepared) return
+    const result = await predict(prepared.photo, { ...details, quality_score: prepared.qualityScore })
+    if (result?.queued) toast.info('Saved for later', 'It will be analysed when you are back online.')
+    else if (result) toast.success(message)
+  }
+
   const fromCamera = (f) => {
     setParams({})
-    onDrop([f], [])
-    setTimeout(() => predict(f, { ...meta }).then((r) => (r?.queued ? toast.info('Saved for later', 'It will be analysed when you are back online.') : r && toast.success('Camera capture analysed'))), 50)
+    analyzeCapture(f, meta, 'Camera capture analysed')
   }
 
   return (
@@ -684,9 +749,9 @@ export default function Predict() {
             <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[11px] text-white">1</span> Add a photo</p>
             <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" data-testid="camera-input"
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onDrop([f], []) }} />
+            <input {...getInputProps()} />
             {!preview ? (
               <div {...getRootProps()} className={`rounded-2xl border-2 border-dashed p-3 transition-all ${isDragActive ? 'scale-[1.01] border-brand-500 bg-accent-soft' : 'border-line'}`}>
-                <input {...getInputProps()} />
                 <div className={`grid gap-2 ${TOUCH ? 'grid-cols-3' : 'grid-cols-2'}`}>
                   <AddOption icon={UploadCloud} title="Upload" text={TOUCH ? 'From gallery' : 'JPG or PNG'} onClick={browse} />
                   {TOUCH && <AddOption icon={Camera} title="Take photo" text="Phone camera" onClick={() => cameraInput.current?.click()} />}
@@ -702,8 +767,8 @@ export default function Predict() {
                   {!loading && <button onClick={clear} className="absolute right-2 top-2 rounded-lg bg-surface/90 p-1.5 text-ink2 shadow hover:text-red-600" aria-label="Remove image"><Trash2 className="h-4 w-4" /></button>}
                 </div>
                 <p className="mt-2 flex items-center gap-1.5 truncate text-xs text-muted"><FileImage className="h-3.5 w-3.5" />{file?.name} · {(file?.size / 1024).toFixed(0)} KB</p>
-                <PhotoCheck c={photoCheck} onRetake={retake} />
-                <QualityPanel q={quality} />
+                <PhotoCheck c={photoCheck} onRetake={loading || preparing ? undefined : retake} />
+                <QualityPanel q={quality} onRetake={!loading && !preparing && !photoCheck?.issues?.length ? retake : undefined} />
               </div>
             )}
             {reject && <p className="mt-3 text-sm text-red-600">{reject}</p>}
@@ -739,7 +804,7 @@ export default function Predict() {
           </div>
 
           <div className="space-y-2 lg:flex-none lg:pt-3">
-          <Button size="lg" className="w-full shadow-glow" disabled={!file || loading} onClick={() => run()}>
+          <Button size="lg" className="w-full shadow-glow" disabled={!file || loading || preparing} onClick={() => run()}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanSearch className="h-4 w-4" />} {loading ? 'Analyzing…' : 'Analyze image'}
           </Button>
           {result && !loading && <Button variant="secondary" className="w-full" onClick={() => nav('/results')}><ScanSearch className="h-4 w-4" /> Open results</Button>}
