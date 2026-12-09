@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { passwordScore } from '../components/AuthShell'
 import { errorCode, errorMessage } from './api'
 import { highRiskAlternatives, pct } from './classes'
+import { summaryText } from './share'
 
 describe('passwordScore', () => {
   it('requires 8+ characters with letters and digits', () => {
@@ -71,5 +72,26 @@ describe('phone finds the computer again', () => {
     expect(relayFrom(`https://x.trycloudflare.com/get-app#rc=${ch}`)).toBe(ch)
     expect(relayFrom('http://192.168.1.5:8787/get-app')).toBe('')
     expect(relayFrom('https://x/get-app#rc=evil')).toBe('')
+  })
+})
+
+describe('shared and spoken analysis summaries', () => {
+  it('preserves uncertainty and high-risk alternatives together', () => {
+    const text = summaryText({
+      predicted_class: 'nv', risk_level: 'low', confidence: 0.55,
+      uncertainty: { status: 'uncertain' }, all_class_scores: { nv: 0.55, mel: 0.25, bcc: 0.2 },
+    })
+    expect(text).toContain('Uncertain AI result')
+    expect(text).toContain('Model score: 55.0%')
+    expect(text).toContain('dermatology appointment soon')
+  })
+
+  it('includes the separate review flag for an uncertain phone photo', () => {
+    const text = summaryText({
+      skin_conditions: [{ name: 'Healthy skin', probability: 0.25 }],
+      malignancy_risk: { flag: true },
+    })
+    expect(text).toContain('Uncertain AI skin-photo result')
+    expect(text).toContain('flagged this photo')
   })
 })

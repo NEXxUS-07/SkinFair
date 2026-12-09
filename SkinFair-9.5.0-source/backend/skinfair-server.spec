@@ -3,7 +3,7 @@
 # Requires: frontend/dist built, models/ (incl. models/clip-vision from scripts/export_clip.py).
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_all, collect_submodules, copy_metadata
+from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules, copy_metadata
 
 ROOT = Path(SPECPATH).parent
 BACKEND = ROOT / "backend"
@@ -41,6 +41,8 @@ for pkg in ("onnxruntime", "segno", "torchvision", "timm", "transformers", "safe
     datas += d
     binaries += b
     hiddenimports += h
+# transformers may import kernels even on CPU. The package reads its dependency table from disk.
+datas += collect_data_files("kernels")
 # packages that check their own (or their dependencies') installed metadata at import time
 for pkg in ("requests", "tqdm", "regex", "packaging", "filelock", "numpy", "tokenizers", "huggingface-hub", "safetensors",
             "pyyaml", "torch", "torchvision", "transformers", "diffusers", "timm", "pillow", "fastapi", "starlette",

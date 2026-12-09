@@ -68,6 +68,17 @@ Both heads are logistic-regression classifiers on frozen CLIP ViT-B/32 embedding
 - **Model card.** Architecture, data, training curves, metrics, intended use and limitations.
 - **Interface.** Light, dark or system theme. A ⌘K / Ctrl+K command palette, a collapsible sidebar, toast notifications, skeleton loading states, and layouts that work on phones.
 
+## What's new in v9.6.0
+
+- Dermoscopy results show uncertainty and photo limitations before the detailed charts, along with the recorded model version and photo checks.
+- On-screen, shared and spoken summaries describe AI scores as model estimates and give prominent review guidance when the model flags concern.
+- A separate CPU research candidate can be trained with `ml/train_cpu_candidate.py` using the HAM10000 mirror training shards. It uses an internal lesion-disjoint holdout and saves its metrics alongside its checkpoint. SkinFair continues to use the previous inference models.
+
+## What's new in v9.5.1
+
+- The Android update card shows the installed and available versions.
+- After opening an APK download, the card explains where to check the download and offers a retry.
+
 ## What's new in v9.5
 
 - **Phone app updates for everyone:**

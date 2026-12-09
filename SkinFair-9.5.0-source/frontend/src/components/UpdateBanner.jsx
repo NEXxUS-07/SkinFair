@@ -18,6 +18,7 @@ export function cmpVersion(a = '0', b = '0') {
 /** Phone app: "Update available" when the connected SkinFair server offers a newer Android app. */
 export default function UpdateBanner() {
   const [offer, setOffer] = useState(null)
+  const [requestedUrl, setRequestedUrl] = useState(null)
   const { pathname, search } = useLocation()
   // the admin sent "update to all" (or the desktop app was updated): show the card at once, live
   useLiveEvent(['app.update'], () => setTick((n) => n + 1))
@@ -26,29 +27,47 @@ export default function UpdateBanner() {
   const recheck = useRef(null)
   useEffect(() => {
     if (!isNative) return undefined
+    let active = true
+    let latestCheck = 0
     const check = async (force = false) => {
+      const request = ++latestCheck
       try {
         const server = getServer()
-        if (!server) return
+        if (!server) { setOffer(null); return }
         const [{ App }, res] = await Promise.all([import('@capacitor/app'), fetch(`${server}/api/app/version`, { cache: 'no-store', headers: { 'ngrok-skip-browser-warning': '1' } })])
+        if (!res.ok) return
         const v = await res.json()
         const mine = (await App.getInfo()).version
+        if (!active || request !== latestCheck || server !== getServer()) return
         let dismissed = ''
         try { dismissed = localStorage.getItem(KEY) || '' } catch { /* ignore */ }
-        if (v.available && v.version && cmpVersion(v.version, mine) > 0 && (force || dismissed !== v.version)) setOffer({ ...v, url: `${server}${v.url}`, mine })
+        if (!v.available || !v.version || typeof v.url !== 'string' || !v.url.startsWith('/') ||
+            cmpVersion(v.version, mine) <= 0 || (!force && dismissed === v.version)) {
+          setOffer(null)
+          return
+        }
+        const url = new URL(v.url, server)
+        if (url.origin !== new URL(server).origin) { setOffer(null); return }
+        setOffer({ ...v, url: url.href, mine })
       } catch { /* offline: try again later */ }
     }
     // opened from the "SkinFair X is ready" alert: show the card even if "Later" was tapped before
     recheck.current = check
     check(/[?&]update=1/.test(window.location.search))
     let off
-    onResume(() => check()).then((f) => { off = f })
-    return () => off?.()
+    onResume(() => check()).then((remove) => {
+      if (active) off = remove
+      else remove?.()
+    })
+    return () => {
+      active = false
+      recheck.current = null
+      off?.()
+    }
   }, [])
   if (!offer) return null
-  const later = () => { try { localStorage.setItem(KEY, offer.version) } catch { /* ignore */ } setOffer(null) }
-  // the phone's browser downloads the APK and opens Android's installer (the app itself cannot install it)
-  const download = () => { window.open(offer.url, '_blank') }
+  const later = () => { try { localStorage.setItem(KEY, offer.version) } catch { /* ignore */ } setOffer(null); setRequestedUrl(null) }
+  const requested = requestedUrl === offer.url + offer.version
   const mb = offer.size ? `${Math.round(offer.size / 1048576)} MB` : ''
   return (
     <div role="dialog" aria-label="Update available" data-testid="update-prompt"
@@ -59,13 +78,16 @@ export default function UpdateBanner() {
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-bold uppercase tracking-[.16em] text-white/55">Update available</p>
           <p className="text-[19px] font-extrabold leading-tight">SkinFair {offer.version}</p>
-          <p className="mt-0.5 text-[12px] text-white/60">You have {offer.mine}{mb ? ` · ${mb}` : ''} · your data stays</p>
+          <p className="mt-0.5 text-[12px] text-white/60">Installed {offer.mine}{mb ? ` · ${mb}` : ''}</p>
         </div>
         <button type="button" onClick={later} className="rounded-full p-1.5 text-white/60 hover:bg-white/10" aria-label="Later"><X className="h-4 w-4" /></button>
       </div>
-      <button type="button" onClick={download} className="relative mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-extrabold text-black active:scale-[.98]">
-        <Download className="h-4 w-4" /> Download
-      </button>
+      {requested && <p role="status" className="relative mt-3 text-[12px] text-white/75">
+        Check your browser’s downloads. If the download stopped, tap Retry download.
+      </p>}
+      <a href={offer.url} target="_blank" rel="noopener noreferrer" onClick={() => setRequestedUrl(offer.url + offer.version)} className="relative mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-extrabold text-black active:scale-[.98]">
+        <Download className="h-4 w-4" /> {requested ? 'Retry download' : 'Download APK'}
+      </a>
     </div>
   )
 }

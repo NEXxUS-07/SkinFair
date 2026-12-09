@@ -1,7 +1,7 @@
 {
   "name": "skinfair-desktop",
   "productName": "SkinFair",
-  "version": "9.5.0",
+  "version": "9.6.0",
   "description": "SkinFair desktop app: fair, explainable skin-lesion analysis with a built-in local backend.",
   "homepage": "https://github.com/skinfair-ai/skinfair-ai",
   "author": {
