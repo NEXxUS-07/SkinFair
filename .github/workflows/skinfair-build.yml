@@ -2,6 +2,8 @@ name: Build SkinFair Android and Linux release artifacts
 
 on:
   workflow_dispatch:
+  push:
+    branches: [skinfair-9.6.0]
 
 permissions:
   contents: read
