@@ -109,12 +109,12 @@ function PhotoCheck({ c, onRetake }) {
     <div role="status" ref={(el) => { if (el && !c.ok) el.scrollIntoView({ behavior: 'smooth', block: 'center' }) }} className={`mt-3 rounded-2xl p-3 text-sm ring-1 ${c.ok ? 'bg-amber-50 text-amber-900 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-100 dark:ring-amber-500/20' : 'bg-red-50 text-red-900 ring-red-200 dark:bg-red-500/10 dark:text-red-100 dark:ring-red-500/20'}`}>
       <p className="flex items-center gap-2 font-bold"><AlertTriangle className="h-4 w-4" /> {c.ok ? 'Usable, but the result may be less reliable' : 'Retake this photo for a reliable result'}</p>
       <ul className="mt-1.5 list-disc space-y-0.5 pl-6">{c.issues.map((i) => <li key={i.code}>{i.advice}</li>)}</ul>
-      <button type="button" onClick={onRetake} className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-surface"><Camera className="h-3.5 w-3.5" /> Retake photo</button>
+      {onRetake && <button type="button" onClick={onRetake} className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-surface"><Camera className="h-3.5 w-3.5" /> Retake photo</button>}
     </div>
   )
 }
 
-function QualityPanel({ q }) {
+function QualityPanel({ q, onRetake }) {
   if (!q) return null
   const tone = q.score >= 1 ? 'green' : q.score >= 0.75 ? 'amber' : 'red'
   return (
@@ -131,7 +131,14 @@ function QualityPanel({ q }) {
           </div>
         ))}
       </div>
-      {q.checks.filter((c) => !c.ok).map((c) => <p key={c.key} className="mt-2 text-[11px] text-amber-700 dark:text-amber-300">• {c.hint}</p>)}
+      {q.checks.some((c) => !c.ok) && (
+        <div className="mt-3 border-t border-line pt-2">
+          <ul className="list-disc space-y-1 pl-4 text-xs text-amber-700 dark:text-amber-300">
+            {q.checks.filter((c) => !c.ok).map((c) => <li key={c.key}>{c.hint}</li>)}
+          </ul>
+          {onRetake && <Button variant="secondary" className="mt-3" onClick={onRetake}>Replace photo</Button>}
+        </div>
+      )}
     </div>
   )
 }
@@ -610,6 +617,8 @@ export default function Predict() {
   const [preview, setPreview] = useState(null)
   const [reject, setReject] = useState('')
   const [quality, setQuality] = useState(null)
+  const [preparing, setPreparing] = useState(false)
+  const photoSequence = useRef(0)
   const [photoCheck, setPhotoCheck] = useState(null) // server check: light, sharpness, glare, spot position
   const [meta, setMeta] = useState(EMPTY_META)
   const { result, loading, progress, error, predict, save, reset, setResult } = usePrediction()
@@ -625,23 +634,39 @@ export default function Predict() {
   // free the photo's memory when it is replaced, but not while the Results page still shows it
   useEffect(() => () => { if (preview && getLast().preview !== preview) URL.revokeObjectURL(preview) }, [preview])
 
-  const onDrop = useCallback(async (accepted, rejected) => {
+  useEffect(() => () => { photoSequence.current += 1 }, [])
+
+  const preparePhoto = useCallback(async (picked) => {
+    const sequence = ++photoSequence.current
+    const isCurrent = () => sequence === photoSequence.current
+    setPreparing(true)
+    setQuality(null)
+    setPhotoCheck(null)
+    setOffline(null)
+    reset()
+    const photo = await shrinkImage(picked)
+    if (!isCurrent()) return null
+    setFile(photo)
+    setPreview(URL.createObjectURL(photo))
+    setPhotoCheck({ loading: true })
+    predictApi.check(photo)
+      .then((check) => { if (isCurrent()) setPhotoCheck(check) })
+      .catch(() => { if (isCurrent()) setPhotoCheck(null) })
+    const assessment = await assessImage(photo).catch(() => null)
+    if (!isCurrent()) return null
+    setQuality(assessment)
+    setPreparing(false)
+    return { photo, qualityScore: assessment?.score }
+  }, [reset])
+
+  const onDrop = useCallback((accepted, rejected) => {
     setReject('')
     if (rejected.length) {
       const code = rejected[0].errors[0]?.code
       return setReject(code === 'file-too-large' ? 'This file is too large (over 40 MB).' : 'Please choose a JPG or PNG photo.')
     }
-    const picked = accepted[0]
-    if (!picked) return
-    reset()
-    const f = await shrinkImage(picked)
-    setFile(f)
-    setPreview(URL.createObjectURL(f))
-    setQuality(null)
-    assessImage(f).then(setQuality).catch(() => setQuality(null))
-    setPhotoCheck({ loading: true })
-    predictApi.check(f).then(setPhotoCheck).catch(() => setPhotoCheck(null))
-  }, [reset])
+    if (accepted[0]) preparePhoto(accepted[0])
+  }, [preparePhoto])
   const cameraInput = useRef(null)
   const nav = useNavigate()
   goResults.current = () => { setLast({ result, preview, file, meta }); nav('/results') }
@@ -656,12 +681,24 @@ export default function Predict() {
     const f = location.state?.file
     if (!f) return
     window.history.replaceState({}, '')
-    onDrop([f], [])
-    setTimeout(() => predict(f, {}).then((r) => (r?.queued ? toast.info('Saved for later', 'It will be analysed when you are back online.') : r && toast.success(f.name.startsWith('shared_') ? 'Shared photo analysed' : 'Camera capture analysed'))), 50)
+    analyzeCapture(f, {}, f.name.startsWith('shared_') ? 'Shared photo analysed' : 'Camera capture analysed')
   }, [location.state]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const clear = () => { setFile(null); setPreview(null); setQuality(null); setPhotoCheck(null); setMeta(EMPTY_META); setOffline(null); reset() }
-  const retake = () => { clear(); if (TOUCH) setTimeout(() => cameraInput.current?.click(), 50); else setTimeout(() => browse(), 50) }
+  const clear = () => {
+    photoSequence.current += 1
+    setPreparing(false)
+    setFile(null)
+    setPreview(null)
+    setQuality(null)
+    setPhotoCheck(null)
+    setMeta(EMPTY_META)
+    setOffline(null)
+    reset()
+  }
+  const retake = () => {
+    if (TOUCH) cameraInput.current?.click()
+    else browse()
+  }
   const run = async (force = false) => {
     const r = await predict(file, { ...meta, quality_score: quality?.score, force_dermoscopic: force || undefined })
     if (!r) return
@@ -679,11 +716,18 @@ export default function Predict() {
   const [params, setParams] = useSearchParams()
   const { can } = useAuth()
   const mode = params.get('mode') === 'live' && can('live_camera') ? 'live' : 'photo'
-  // a frame captured in live mode: back to the photo view and analyse it straight away
+  async function analyzeCapture(file, details, message) {
+    setReject('')
+    const prepared = await preparePhoto(file)
+    if (!prepared) return
+    const result = await predict(prepared.photo, { ...details, quality_score: prepared.qualityScore })
+    if (result?.queued) toast.info('Saved for later', 'It will be analysed when you are back online.')
+    else if (result) toast.success(message)
+  }
+
   const fromCamera = (f) => {
     setParams({})
-    onDrop([f], [])
-    setTimeout(() => predict(f, { ...meta }).then((r) => (r?.queued ? toast.info('Saved for later', 'It will be analysed when you are back online.') : r && toast.success('Camera capture analysed'))), 50)
+    analyzeCapture(f, meta, 'Camera capture analysed')
   }
 
   return (
@@ -705,9 +749,9 @@ export default function Predict() {
             <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[11px] text-white">1</span> Add a photo</p>
             <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" data-testid="camera-input"
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onDrop([f], []) }} />
+            <input {...getInputProps()} />
             {!preview ? (
               <div {...getRootProps()} className={`rounded-2xl border-2 border-dashed p-3 transition-all ${isDragActive ? 'scale-[1.01] border-brand-500 bg-accent-soft' : 'border-line'}`}>
-                <input {...getInputProps()} />
                 <div className={`grid gap-2 ${TOUCH ? 'grid-cols-3' : 'grid-cols-2'}`}>
                   <AddOption icon={UploadCloud} title="Upload" text={TOUCH ? 'From gallery' : 'JPG or PNG'} onClick={browse} />
                   {TOUCH && <AddOption icon={Camera} title="Take photo" text="Phone camera" onClick={() => cameraInput.current?.click()} />}
@@ -723,8 +767,8 @@ export default function Predict() {
                   {!loading && <button onClick={clear} className="absolute right-2 top-2 rounded-lg bg-surface/90 p-1.5 text-ink2 shadow hover:text-red-600" aria-label="Remove image"><Trash2 className="h-4 w-4" /></button>}
                 </div>
                 <p className="mt-2 flex items-center gap-1.5 truncate text-xs text-muted"><FileImage className="h-3.5 w-3.5" />{file?.name} · {(file?.size / 1024).toFixed(0)} KB</p>
-                <PhotoCheck c={photoCheck} onRetake={retake} />
-                <QualityPanel q={quality} />
+                <PhotoCheck c={photoCheck} onRetake={loading || preparing ? undefined : retake} />
+                <QualityPanel q={quality} onRetake={!loading && !preparing && !photoCheck?.issues?.length ? retake : undefined} />
               </div>
             )}
             {reject && <p className="mt-3 text-sm text-red-600">{reject}</p>}
@@ -760,7 +804,7 @@ export default function Predict() {
           </div>
 
           <div className="space-y-2 lg:flex-none lg:pt-3">
-          <Button size="lg" className="w-full shadow-glow" disabled={!file || loading} onClick={() => run()}>
+          <Button size="lg" className="w-full shadow-glow" disabled={!file || loading || preparing} onClick={() => run()}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanSearch className="h-4 w-4" />} {loading ? 'Analyzing…' : 'Analyze image'}
           </Button>
           {result && !loading && <Button variant="secondary" className="w-full" onClick={() => nav('/results')}><ScanSearch className="h-4 w-4" /> Open results</Button>}
