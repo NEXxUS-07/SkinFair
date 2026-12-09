@@ -1,0 +1,94 @@
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-skinlesion_db}
+      POSTGRES_USER: ${POSTGRES_USER:-skinfair}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-skinfair_password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-skinfair} -d ${POSTGRES_DB:-skinlesion_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-skinfair}:${POSTGRES_PASSWORD:-skinfair_password}@db:5432/${POSTGRES_DB:-skinlesion_db}
+      MODELS_DIR: /app/models
+      DATA_DIR: /app/data
+      CELERY_BROKER_URL: redis://redis:6379/0
+    volumes:
+      - ./uploads:/app/backend/static
+      - appdata:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    # GPU support (needs the NVIDIA container toolkit). Remove this block on CPU-only hosts.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+  # optional: automatic HTTPS with Let's Encrypt (docker compose --profile https up -d, needs DOMAIN in .env)
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - frontend
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["worker"]
+
+  ml_worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    profiles: ["worker"]
+    command: celery -A tasks worker --loglevel=info --concurrency=1
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-skinfair}:${POSTGRES_PASSWORD:-skinfair_password}@db:5432/${POSTGRES_DB:-skinlesion_db}
+      MODELS_DIR: /app/models
+      CELERY_BROKER_URL: redis://redis:6379/0
+    volumes:
+      - ./models:/app/models
+      - ./uploads:/app/backend/static
+    depends_on:
+      - db
+      - redis
+
+volumes:
+  pgdata:
+  caddy_data:
+  appdata:

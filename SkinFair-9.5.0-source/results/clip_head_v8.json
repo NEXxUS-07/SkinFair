@@ -1,0 +1,25 @@
+{
+ "C": 3.0,
+ "isic_weight": 0.0,
+ "head_weight": 0.35,
+ "min_gain": 0.003,
+ "validation": {
+  "current": 0.8094,
+  "new": 0.8093,
+  "head_alone_new": 0.6948
+ },
+ "test (reported once)": {
+  "current": {
+   "acc": 0.8397,
+   "bal_acc": 0.7757,
+   "melanoma_recall": 0.7289
+  },
+  "new": {
+   "acc": 0.8443,
+   "bal_acc": 0.7823,
+   "melanoma_recall": 0.741
+  }
+ },
+ "isic_training_photos": 7772,
+ "decision": "kept the current head (validation gain -0.01 points, melanoma recall kept: False)"
+}

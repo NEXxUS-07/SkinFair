@@ -1,0 +1,21 @@
+{
+  "run": "balanced",
+  "macro_f1": 0.7229081569858214,
+  "fairness_score": 0.7070377894901595,
+  "accuracy": 0.8496340652029275,
+  "balanced_accuracy": 0.7001810765526578,
+  "candidates": {
+    "baseline": {
+      "macro_f1": 0.7024192924644285,
+      "fairness_score": 0.6043225923125012,
+      "accuracy": 0.8449767132401863,
+      "balanced_accuracy": 0.6440020887557355
+    },
+    "balanced": {
+      "macro_f1": 0.7229081569858214,
+      "fairness_score": 0.7070377894901595,
+      "accuracy": 0.8496340652029275,
+      "balanced_accuracy": 0.7001810765526578
+    }
+  }
+}

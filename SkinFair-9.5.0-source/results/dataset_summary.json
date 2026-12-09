@@ -1,0 +1,112 @@
+{
+  "overall": {
+    "total": 10015,
+    "counts": {
+      "akiec": 327,
+      "bcc": 514,
+      "bkl": 1099,
+      "df": 115,
+      "mel": 1113,
+      "nv": 6705,
+      "vasc": 142
+    },
+    "percent": {
+      "akiec": 3.27,
+      "bcc": 5.13,
+      "bkl": 10.97,
+      "df": 1.15,
+      "mel": 11.11,
+      "nv": 66.95,
+      "vasc": 1.42
+    },
+    "imbalance_ratio": 58.30434782608695,
+    "majority_class": "nv",
+    "minority_class": "df"
+  },
+  "train": {
+    "total": 7009,
+    "counts": {
+      "akiec": 228,
+      "bcc": 359,
+      "bkl": 769,
+      "df": 80,
+      "mel": 779,
+      "nv": 4694,
+      "vasc": 100
+    },
+    "percent": {
+      "akiec": 3.25,
+      "bcc": 5.12,
+      "bkl": 10.97,
+      "df": 1.14,
+      "mel": 11.11,
+      "nv": 66.97,
+      "vasc": 1.43
+    },
+    "imbalance_ratio": 58.675,
+    "majority_class": "nv",
+    "minority_class": "df",
+    "lesions": 5230
+  },
+  "val": {
+    "total": 1503,
+    "counts": {
+      "akiec": 49,
+      "bcc": 78,
+      "bkl": 165,
+      "df": 17,
+      "mel": 168,
+      "nv": 1005,
+      "vasc": 21
+    },
+    "percent": {
+      "akiec": 3.26,
+      "bcc": 5.19,
+      "bkl": 10.98,
+      "df": 1.13,
+      "mel": 11.18,
+      "nv": 66.87,
+      "vasc": 1.4
+    },
+    "imbalance_ratio": 59.11764705882353,
+    "majority_class": "nv",
+    "minority_class": "df",
+    "lesions": 1118
+  },
+  "test": {
+    "total": 1503,
+    "counts": {
+      "akiec": 50,
+      "bcc": 77,
+      "bkl": 165,
+      "df": 18,
+      "mel": 166,
+      "nv": 1006,
+      "vasc": 21
+    },
+    "percent": {
+      "akiec": 3.33,
+      "bcc": 5.12,
+      "bkl": 10.98,
+      "df": 1.2,
+      "mel": 11.04,
+      "nv": 66.93,
+      "vasc": 1.4
+    },
+    "imbalance_ratio": 55.888888888888886,
+    "majority_class": "nv",
+    "minority_class": "df",
+    "lesions": 1122
+  },
+  "sex": {
+    "male": 5406,
+    "female": 4552,
+    "unknown": 57
+  },
+  "age_group": {
+    "40-59": 4480,
+    "60+": 3602,
+    "<40": 1876,
+    "unknown": 57
+  }
+}

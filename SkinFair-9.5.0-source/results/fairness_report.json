@@ -1,0 +1,125 @@
+{
+  "strategy": "hybrid",
+  "target": 800,
+  "max_synth_ratio": 0.5,
+  "real_counts": {
+    "akiec": 228,
+    "bcc": 359,
+    "bkl": 769,
+    "df": 80,
+    "mel": 779,
+    "nv": 4694,
+    "vasc": 100
+  },
+  "quota": {
+    "akiec": 800,
+    "bcc": 800,
+    "bkl": 800,
+    "df": 800,
+    "mel": 800,
+    "nv": 1600,
+    "vasc": 800
+  },
+  "synthetic_needed": {
+    "akiec": 400,
+    "bcc": 400,
+    "bkl": 31,
+    "df": 400,
+    "mel": 21,
+    "nv": 0,
+    "vasc": 400
+  },
+  "before_balancing": {
+    "class_distribution": {
+      "akiec": 228,
+      "bcc": 359,
+      "bkl": 769,
+      "df": 80,
+      "mel": 779,
+      "nv": 4694,
+      "vasc": 100
+    },
+    "imbalance_ratio": 58.675,
+    "demographic_parity_difference": 0.6582964759594806
+  },
+  "after_balancing": {
+    "class_distribution": {
+      "akiec": 800,
+      "bcc": 800,
+      "bkl": 800,
+      "df": 800,
+      "mel": 800,
+      "nv": 1600,
+      "vasc": 800
+    },
+    "imbalance_ratio": 2.0,
+    "demographic_parity_difference": 0.125,
+    "real_vs_synthetic": {
+      "akiec": {
+        "real": 228,
+        "synthetic": 400
+      },
+      "bcc": {
+        "real": 359,
+        "synthetic": 400
+      },
+      "bkl": {
+        "real": 769,
+        "synthetic": 31
+      },
+      "df": {
+        "real": 80,
+        "synthetic": 400
+      },
+      "mel": {
+        "real": 779,
+        "synthetic": 21
+      },
+      "nv": {
+        "real": 4694,
+        "synthetic": 0
+      },
+      "vasc": {
+        "real": 100,
+        "synthetic": 400
+      }
+    }
+  },
+  "generated_count_per_class": {
+    "akiec": 400,
+    "bcc": 400,
+    "bkl": 31,
+    "df": 400,
+    "mel": 21,
+    "nv": 0,
+    "vasc": 400
+  },
+  "probe": {
+    "before": {
+      "per_class_recall": {
+        "akiec": 0.3673469387755102,
+        "bcc": 0.38461538461538464,
+        "bkl": 0.40606060606060607,
+        "df": 0.11764705882352941,
+        "mel": 0.3392857142857143,
+        "nv": 0.8845771144278607,
+        "vasc": 0.5238095238095238
+      },
+      "accuracy": 0.7145708582834331,
+      "balanced_accuracy": 0.431906048685447
+    },
+    "after": {
+      "per_class_recall": {
+        "akiec": 0.3877551020408163,
+        "bcc": 0.3076923076923077,
+        "bkl": 0.4909090909090909,
+        "df": 0.29411764705882354,
+        "mel": 0.4642857142857143,
+        "nv": 0.7820895522388059,
+        "vasc": 0.42857142857142855
+      },
+      "accuracy": 0.6666666666666666,
+      "balanced_accuracy": 0.45077440611385533
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "improvement_pct": 8.723417016467245,
+  "improvement_metric": "balanced accuracy (mean per-class recall), relative %",
+  "macro_f1_change_pct": 2.916899456093821,
+  "accuracy_change_pp": 0.46573519627411963,
+  "recall_gap_reduction_pct": 27.01593669085739,
+  "best_improved_class": "mel",
+  "best_improved_class_recall_gain": 0.2891566265060241,
+  "worst_class": "akiec",
+  "worst_class_recall": 0.46,
+  "fairness_score_before": 0.6043225923125012,
+  "fairness_score_after": 0.7070377894901595,
+  "overall_fairness_grade": "C",
+  "baseline_grade": "D",
+  "mcnemar_overall_p": 0.5790997419539188,
+  "significant_classes": [
+    "mel",
+    "nv"
+  ],
+  "generated_at": "2026-10-28T18:34:55"
+}

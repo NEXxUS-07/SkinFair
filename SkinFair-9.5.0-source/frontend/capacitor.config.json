@@ -1,0 +1,19 @@
+{
+  "appId": "ai.skinfair.app",
+  "appName": "SkinFair",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#157F46"
+    }
+  },
+  "overrideUserAgent": "SkinFairApp/8.0 (Linux; Android) Mobile"
+}

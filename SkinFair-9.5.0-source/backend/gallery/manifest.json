@@ -1,0 +1,1681 @@
+{
+ "melanoma": [
+  {
+   "file": "melanoma-ham-ISIC_0030929.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, upper extremity",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "melanoma-ham-ISIC_0029033.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, upper extremity",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "melanoma-ham-ISIC_0033881.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, face",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "melanoma-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Melanoma, skin type not recorded",
+   "src": "b4df499e2397da0425aecca6849c55f0",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "melanoma-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Melanoma, skin type 1",
+   "src": "fbd64d85fa7bfed3ba061ca05ff90f69",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "melanoma-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Melanoma, skin type 2",
+   "src": "a646b94f0637b904e4becca57a2dc26f",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "basal-cell-carcinoma": [
+  {
+   "file": "basal-cell-carcinoma-ham-ISIC_0032696.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, back",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "basal-cell-carcinoma-ham-ISIC_0030690.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, back",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "basal-cell-carcinoma-ham-ISIC_0031569.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, back",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "basal-cell-carcinoma-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Basal cell carcinoma, skin type not recorded",
+   "src": "72a203a8ac092bf38134a81b608c005c",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "basal-cell-carcinoma-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Basal cell carcinoma, skin type 1",
+   "src": "a9de5402ce212bd50fbc1c0484b2d7d2",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "basal-cell-carcinoma-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Basal cell carcinoma, skin type 2",
+   "src": "67c9271813f07f5311e2cb435a817403",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "actinic-keratosis": [
+  {
+   "file": "actinic-keratosis-ham-ISIC_0030408.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, scalp",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "actinic-keratosis-ham-ISIC_0027588.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, face",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "actinic-keratosis-ham-ISIC_0026981.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, lower extremity",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "actinic-keratosis-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Actinic keratosis, skin type 2",
+   "src": "2b0732e27770e1466ef1a3d918353a69",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "actinic-keratosis-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Actinic keratosis, skin type 3",
+   "src": "6c17d9fbcaad3e4db96f91d00618bec5",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "actinic-keratosis-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Actinic keratosis, skin type 5",
+   "src": "2a2b8a3357e28cdb445ca00168843970",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "benign-keratosis": [
+  {
+   "file": "benign-keratosis-ham-ISIC_0034318.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, trunk",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "benign-keratosis-ham-ISIC_0033659.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, face",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "benign-keratosis-ham-ISIC_0026556.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, back",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  }
+ ],
+ "dermatofibroma": [
+  {
+   "file": "dermatofibroma-ham-ISIC_0027141.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, lower extremity",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "dermatofibroma-ham-ISIC_0027118.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, upper extremity",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "dermatofibroma-ham-ISIC_0024386.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, lower extremity",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "dermatofibroma-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Dermatofibroma, skin type 2",
+   "src": "61c220d156f4c0cf2acdf5c8a9cc8ab1",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "dermatofibroma-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Dermatofibroma, skin type 3",
+   "src": "5a84d9c3518bad3403c31fde904acc74",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "dermatofibroma-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Dermatofibroma, skin type 4",
+   "src": "6c696fbd08a9e2d5cf7d8f47f721738d",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "melanocytic-nevus": [
+  {
+   "file": "melanocytic-nevus-ham-ISIC_0028464.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, back",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "melanocytic-nevus-ham-ISIC_0025905.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, abdomen",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "melanocytic-nevus-ham-ISIC_0025207.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, lower extremity",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "melanocytic-nevus-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Congenital nevus, skin type 3",
+   "src": "d1603db4f4b5efc013984ee9bcaa6b06",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "melanocytic-nevus-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Congenital nevus, skin type 3",
+   "src": "8a3f07df6cf5f88cf06a9a2b0aa35422",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "vascular-lesion": [
+  {
+   "file": "vascular-lesion-ham-ISIC_0027903.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, lower extremity",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "vascular-lesion-ham-ISIC_0025924.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, lower extremity",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "vascular-lesion-ham-ISIC_0031065.jpg",
+   "kind": "dermoscopy",
+   "caption": "Dermoscopy, trunk",
+   "source": "HAM10000 (dermoscopy)",
+   "license": "CC BY-NC 4.0",
+   "credit": "Tschandl et al., Sci Data 2018"
+  },
+  {
+   "file": "vascular-lesion-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Granuloma pyogenic, skin type 1",
+   "src": "d43b671a4e8df49753fe28c336acd243",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vascular-lesion-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Granuloma pyogenic, skin type 2",
+   "src": "6b337bc10e258453c38f7d284ac4bbef",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vascular-lesion-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Granuloma pyogenic, skin type 3",
+   "src": "da90292bc5bfffe960bd3c3d4767a846",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "acne-rosacea": [
+  {
+   "file": "acne-rosacea-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Acne, skin type 2",
+   "src": "bc77d5bcda550d3d7c83377033509be0",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "acne-rosacea-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Rhinophyma, skin type 3",
+   "src": "da46232b8b656deaf750bf1267eef20d",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "acne-rosacea-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Rosacea, skin type 4",
+   "src": "fc0672d13c13674662bccce1e36b4bba",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "acne-rosacea-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Acne, skin type 5",
+   "src": "d6f332abcef23bccc522ed6e65948bfd",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "acne-rosacea-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Rosacea, skin type 3",
+   "src": "744b82dde38a8fb5cf7e7835a9f73701",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "acne-rosacea-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Rhinophyma, skin type 4",
+   "src": "c5629d262dd29c4ac227d34071e0f103",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "bcc-malignant": [
+  {
+   "file": "bcc-malignant-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Basal cell carcinoma, skin type not recorded",
+   "src": "72a203a8ac092bf38134a81b608c005c",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bcc-malignant-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Squamous cell carcinoma, skin type 1",
+   "src": "e83a91547ae74f206135f5b5fff97b0e",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bcc-malignant-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Mycosis fungoides, skin type 2",
+   "src": "ce7b0d125669568a40712915b5d47459",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bcc-malignant-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Kaposi sarcoma, skin type 3",
+   "src": "c1fcf5b167a0bdcb3c1eba9ecab76ae7",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bcc-malignant-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Basal cell carcinoma, skin type 4",
+   "src": "593c544bf75684c898826405ab9b3971",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bcc-malignant-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Kaposi sarcoma, skin type 5",
+   "src": "df8704cc8d07e12536c22cb9670dbb25",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "atopic-dermatitis": [
+  {
+   "file": "atopic-dermatitis-scin-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Eczema, skin type not recorded",
+   "src": "dataset/images/5588527439347610243.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "atopic-dermatitis-scin-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Eczema, skin type 1",
+   "src": "dataset/images/-3308141390035798043.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "atopic-dermatitis-scin-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Eczema, skin type 2",
+   "src": "dataset/images/-8396382105959256971.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "atopic-dermatitis-scin-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Eczema, skin type 3",
+   "src": "dataset/images/-7379123563084274195.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "atopic-dermatitis-scin-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Eczema, skin type 4",
+   "src": "dataset/images/-4863374222129923637.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "atopic-dermatitis-scin-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Eczema, skin type 5",
+   "src": "dataset/images/2060471798669455173.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  }
+ ],
+ "bullous-disease": [
+  {
+   "file": "bullous-disease-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Hailey hailey disease, skin type not recorded",
+   "src": "10dd3cb56c334e940096b8d933b3dc70",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bullous-disease-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Hailey hailey disease, skin type 1",
+   "src": "9b518b58085822ad40df1ff8bd7d04f3",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bullous-disease-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Hailey hailey disease, skin type 2",
+   "src": "c56f6112c694324eda475e1fe5b7a9ad",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bullous-disease-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Hailey hailey disease, skin type 3",
+   "src": "4f6b510027a985c36c913daf71a02bad",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bullous-disease-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Hailey hailey disease, skin type 4",
+   "src": "8a77a95401ac6d6224c116fe9e038453",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bullous-disease-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Hailey hailey disease, skin type 1",
+   "src": "815c2603e5d3dbc63c2bd01478a16a5a",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "bacterial-infection": [
+  {
+   "file": "bacterial-infection-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Folliculitis, skin type not recorded",
+   "src": "813110f4196c27f35beec9dc2431c7e2",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bacterial-infection-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Folliculitis, skin type 2",
+   "src": "ad8f32410a06401b1593ba1a11f0bb82",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bacterial-infection-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Folliculitis, skin type 3",
+   "src": "b01a47a7fa02f5069b2c26634671664f",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bacterial-infection-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Folliculitis, skin type 4",
+   "src": "953361f789a5e3e20e8fe084474d1a76",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bacterial-infection-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Folliculitis, skin type 6",
+   "src": "f1fd527885555a30fbadc477cca7e002",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "bacterial-infection-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Folliculitis, skin type not recorded",
+   "src": "cda60094b6b8ec18eb3824637fa25b10",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "eczema": [
+  {
+   "file": "eczema-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Seborrheic dermatitis, skin type 2",
+   "src": "9f69f108fef5839410a0a5df085c6d09",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "eczema-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Seborrheic dermatitis, skin type 4",
+   "src": "660d59ec9bc3fc689119a98d3621408b",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "eczema-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Seborrheic dermatitis, skin type 2",
+   "src": "639dc42d14eab53c95bb384a1f6765e1",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "eczema-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Dyshidrotic eczema, skin type 4",
+   "src": "e36c56d8bd72bb8a61cae60e63327a44",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "eczema-scin-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Eczema, skin type not recorded",
+   "src": "dataset/images/-4596787619832414799.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "eczema-scin-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Eczema, skin type 1",
+   "src": "dataset/images/-4708708668469568522.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  }
+ ],
+ "exanthems-drug": [
+  {
+   "file": "exanthems-drug-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Erythema multiforme, skin type 1",
+   "src": "e4819656cf119e1649a3ef2ff5124ba2",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "exanthems-drug-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Pityriasis rosea, skin type 2",
+   "src": "d02980c6fb3e42de4262090c36ede101",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "exanthems-drug-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Erythema multiforme, skin type 3",
+   "src": "c409b310d09708c20bf09d7084d98163",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "exanthems-drug-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Pityriasis rosea, skin type 4",
+   "src": "9c59a26373a06154e47d22a5537d23fb",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "exanthems-drug-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Erythema multiforme, skin type 5",
+   "src": "d2e55a1959fdb0563226fbada4e405b3",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "exanthems-drug-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Pityriasis rosea, skin type 6",
+   "src": "0066264501f73b1db09b3e2aa4dac0a0",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "pigmentation": [
+  {
+   "file": "pigmentation-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Photodermatoses, skin type 2",
+   "src": "0280cc7c51144ebeff363275cefb70eb",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "pigmentation-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Photodermatoses, skin type 3",
+   "src": "7704b5f3c3894c210b39943af77b1978",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "pigmentation-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Acanthosis nigricans, skin type 4",
+   "src": "d549fced4cbe4c66d4aae08197554e5a",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "pigmentation-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Acanthosis nigricans, skin type 5",
+   "src": "500464a429fd68f4822d7a7705d3d7c5",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "pigmentation-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Vitiligo, skin type 6",
+   "src": "9286c12edea4dad4341f5070d37b4b8f",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "pigmentation-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Vitiligo, skin type 2",
+   "src": "16d1424de1730da685f53579707ab462",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "lupus": [
+  {
+   "file": "lupus-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Scleroderma, skin type not recorded",
+   "src": "61d5d67caeafd5fd1b793f1b281863dd",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "lupus-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Lupus erythematosus, skin type 2",
+   "src": "c84300f19b3288ab28357053017f1c63",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "lupus-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Lupus erythematosus, skin type 3",
+   "src": "a02e6b04eded5ce846a4110b2f46176b",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "lupus-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Lupus erythematosus, skin type 4",
+   "src": "f66408732d0c8f9472292d252e99cbeb",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "lupus-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Lupus erythematosus, skin type 5",
+   "src": "f11dd85811e55aa1253cf418068973af",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "lupus-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Lupus erythematosus, skin type 6",
+   "src": "7db299ba00a9521e32f90b9ce4b667a7",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "moles-melanoma-photo": [
+  {
+   "file": "moles-melanoma-photo-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Melanoma, skin type not recorded",
+   "src": "8761091f0e6c7609bfc61713a34dd872",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "moles-melanoma-photo-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Melanoma, skin type 1",
+   "src": "938528c2ba772fc83832aeca85171cf2",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "moles-melanoma-photo-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Melanoma, skin type 2",
+   "src": "9ee17127331be5b1c1f2bdea846ee60f",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "moles-melanoma-photo-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Melanoma, skin type 3",
+   "src": "c6a917a5d74ab6def73579084f791251",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "moles-melanoma-photo-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Melanoma, skin type 4",
+   "src": "29a86d89608e63ccfc57b1e40c827ead",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "moles-melanoma-photo-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Melanoma, skin type 5",
+   "src": "70766ed2b71ab0e8c5b387e172213eee",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "nail-disease": [
+  {
+   "file": "nail-disease-scin-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Paronychia, skin type not recorded",
+   "src": "dataset/images/-8351559596246175153.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "nail-disease-scin-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Paronychia, skin type 2",
+   "src": "dataset/images/-3093381369321113036.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "nail-disease-scin-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Onychomycosis, skin type 3",
+   "src": "dataset/images/4588532001580550620.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "nail-disease-scin-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Pincer nail deformity, skin type 4",
+   "src": "dataset/images/-5626777908792328984.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "nail-disease-scin-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Paronychia, skin type 5",
+   "src": "dataset/images/-4362444204696526029.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "nail-disease-scin-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Onychomycosis, skin type not recorded",
+   "src": "dataset/images/4979304386326901614.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  }
+ ],
+ "contact-dermatitis": [
+  {
+   "file": "contact-dermatitis-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Allergic contact dermatitis, skin type not recorded",
+   "src": "f1282230c2c93f135d53b154c3f4e2be",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "contact-dermatitis-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Allergic contact dermatitis, skin type 2",
+   "src": "f7c68db8ef5a8a1f024eb43d3ff1e2ee",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "contact-dermatitis-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Allergic contact dermatitis, skin type 3",
+   "src": "78b0ce00ef97b56cc0ec17ac40f0648c",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "contact-dermatitis-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Allergic contact dermatitis, skin type 4",
+   "src": "b78a7ebf536a8ed5385f7f8c16e721cb",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "contact-dermatitis-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Allergic contact dermatitis, skin type 5",
+   "src": "bc9923b6fd5cfffb0612956e5a3c085c",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "contact-dermatitis-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Allergic contact dermatitis, skin type 6",
+   "src": "970022938ceec9d0c0e5687c5df4c02d",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "psoriasis": [
+  {
+   "file": "psoriasis-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Psoriasis, skin type not recorded",
+   "src": "f55631c703bcc6f0ef193ff77295b964",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "psoriasis-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Psoriasis, skin type 1",
+   "src": "b6b8225176f10afee9d4c34a88d16db0",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "psoriasis-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Lichen planus, skin type 2",
+   "src": "d3614740d44eccb60b5589042144ab77",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "psoriasis-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Pityriasis rubra pilaris, skin type 3",
+   "src": "1e4809ab0ddcf3e525a5727e13b257ae",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "psoriasis-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Psoriasis, skin type 4",
+   "src": "570aabc5c2a5d81cd9eb470fee156cd3",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "psoriasis-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Pityriasis rubra pilaris, skin type 5",
+   "src": "df038c2752aab803dabd0f20d08e3c68",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "infestations-bites": [
+  {
+   "file": "infestations-bites-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Tungiasis, skin type not recorded",
+   "src": "79f758736e0215031e7934728a549c22",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "infestations-bites-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Scabies, skin type 1",
+   "src": "8775da2a417d7f9f9732ac8967498ab6",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "infestations-bites-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Scabies, skin type 2",
+   "src": "f528a2d620dbe5e3348b3ff18a9f7d52",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "infestations-bites-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Myiasis, skin type 3",
+   "src": "864b66694cf32749e939ac369da1d377",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "infestations-bites-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Scabies, skin type 4",
+   "src": "3a117995356a77ee4af2ac380f17851b",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "infestations-bites-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Myiasis, skin type 5",
+   "src": "e439fd3bbb9e7d2cc9f22f2f766828f3",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "seb-keratoses-benign": [
+  {
+   "file": "seb-keratoses-benign-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Pilomatricoma, skin type not recorded",
+   "src": "10b7dd2d14c4b745c0ced3a5936f9ff6",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "seb-keratoses-benign-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Pilar cyst, skin type 1",
+   "src": "d488137e7977288d23f2b3eaf415c5b1",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "seb-keratoses-benign-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Syringoma, skin type 2",
+   "src": "9be1c35d4935b39e6f8e9167236909b9",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "seb-keratoses-benign-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Syringoma, skin type 3",
+   "src": "4ce32e8037b89cb9583f5b0abab6165a",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "seb-keratoses-benign-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Syringoma, skin type 4",
+   "src": "3c5d787717c16f2982da3d2895219756",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "seb-keratoses-benign-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Syringoma, skin type 5",
+   "src": "a562d02d7c568fcff808364b4e9adab5",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "systemic-disease": [
+  {
+   "file": "systemic-disease-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Calcinosis cutis, skin type 1",
+   "src": "4ad47a13e8d242f9d2204d658dde3d41",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "systemic-disease-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Sarcoidosis, skin type 2",
+   "src": "6f249cf84dc9f1c7954e9201c73a84ff",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "systemic-disease-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Sarcoidosis, skin type 3",
+   "src": "67d7c82e7ad8e2a7b8717d1ff9374c34",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "systemic-disease-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Sarcoidosis, skin type 4",
+   "src": "cefbc2da2fb3d0e31676a1ceb3262ba1",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "systemic-disease-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Necrobiosis lipoidica, skin type 5",
+   "src": "11193e1f6c0ba72b0ea099526a323364",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "systemic-disease-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Calcinosis cutis, skin type 1",
+   "src": "ac692642a5abdd2c523d8efd0f7bcb53",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "urticaria": [
+  {
+   "file": "urticaria-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Urticaria, skin type not recorded",
+   "src": "011edfcd8849c12e56e89c8acbf546fe",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "urticaria-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Urticaria, skin type 2",
+   "src": "f3e443010cffdc4d95049b06bca45b80",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "urticaria-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Urticaria, skin type 3",
+   "src": "fc65ea077602dbf24f92b1edddfb3682",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "urticaria-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Urticaria, skin type 4",
+   "src": "07dbf0df03d4c9ab7a98c84162c0643b",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "urticaria-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Urticaria, skin type 2",
+   "src": "b3b6a19fb79db14624df8a6a598e87eb",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "urticaria-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Urticaria pigmentosa, skin type 3",
+   "src": "18446bd3497739a3f01eb3decafc0d0b",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "vascular-tumors": [
+  {
+   "file": "vascular-tumors-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Telangiectases, skin type not recorded",
+   "src": "cee463ee3ef9b8a1e3c9d237a96e1a9a",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vascular-tumors-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Kaposi sarcoma, skin type 1",
+   "src": "9ae2146c6383515a25d6d1938554351c",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vascular-tumors-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Kaposi sarcoma, skin type 2",
+   "src": "801a5e586bc2c8cd9fc5825e1cbb8570",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vascular-tumors-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Kaposi sarcoma, skin type 3",
+   "src": "11f45cfda08e482b02f52701a461e4aa",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vascular-tumors-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Kaposi sarcoma, skin type 4",
+   "src": "23ca4d83dffa92d9a222b70d803c499c",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vascular-tumors-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Telangiectases, skin type 5",
+   "src": "b2ac57db2a7c0162ce96690f98d67bc0",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "vasculitis": [
+  {
+   "file": "vasculitis-fitz-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Erythema nodosum, skin type 2",
+   "src": "4348738693200d5bc79064dc97447fc1",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vasculitis-fitz-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Erythema elevatum diutinum, skin type 3",
+   "src": "1cae36332cd372979c1d0e0747b30d4c",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vasculitis-fitz-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Erythema elevatum diutinum, skin type 4",
+   "src": "e458400f747a3036c35227fb8507fd48",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vasculitis-fitz-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Erythema elevatum diutinum, skin type 6",
+   "src": "42d1e6921cb98ab3268d6e1da54c6730",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vasculitis-fitz-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Erythema nodosum, skin type 4",
+   "src": "940daf07e98d3abdbc70fe2928f5bee1",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  },
+  {
+   "file": "vasculitis-fitz-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Behcets disease, skin type 4",
+   "src": "362746a21de400e1d888ae7d556859fe",
+   "source": "Fitzpatrick17k (clinical photo)",
+   "license": "CC BY-NC-SA 3.0",
+   "credit": "Groh et al. 2021; DermaAmin / Atlas Dermatologico"
+  }
+ ],
+ "fungal": [
+  {
+   "file": "fungal-scin-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Tinea, skin type not recorded",
+   "src": "dataset/images/4012065403674643012.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "fungal-scin-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Tinea, skin type 1",
+   "src": "dataset/images/-8687142521108777184.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "fungal-scin-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Tinea Versicolor, skin type 2",
+   "src": "dataset/images/-4594146922478905679.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "fungal-scin-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Onychomycosis, skin type 3",
+   "src": "dataset/images/-160818552433749260.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "fungal-scin-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Tinea, skin type 5",
+   "src": "dataset/images/474363407822192070.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "fungal-scin-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Tinea Versicolor, skin type 6",
+   "src": "dataset/images/-6993687234248460887.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  }
+ ],
+ "viral-warts": [
+  {
+   "file": "viral-warts-scin-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Verruca vulgaris, skin type not recorded",
+   "src": "dataset/images/7289895038951630803.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "viral-warts-scin-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Verruca vulgaris, skin type 1",
+   "src": "dataset/images/8375327487552231557.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "viral-warts-scin-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Molluscum Contagiosum, skin type 2",
+   "src": "dataset/images/-4068237074696938730.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "viral-warts-scin-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Verruca vulgaris, skin type 3",
+   "src": "dataset/images/-6469488692626428589.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "viral-warts-scin-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Verruca vulgaris, skin type 4",
+   "src": "dataset/images/4122384987648229529.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "viral-warts-scin-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Verruca vulgaris, skin type 5",
+   "src": "dataset/images/-2168469424545000636.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  }
+ ],
+ "herpes-std": [
+  {
+   "file": "herpes-std-scin-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Herpes Simplex, skin type not recorded",
+   "src": "dataset/images/6100452349630158034.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "herpes-std-scin-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Herpes Zoster, skin type 1",
+   "src": "dataset/images/-1530578556178007649.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "herpes-std-scin-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Herpes Simplex, skin type 2",
+   "src": "dataset/images/7836755757138392671.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "herpes-std-scin-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Herpes Zoster, skin type 3",
+   "src": "dataset/images/-120415897614843897.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "herpes-std-scin-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Herpes Zoster, skin type 4",
+   "src": "dataset/images/6071562257503577152.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "herpes-std-scin-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Herpes Zoster, skin type 5",
+   "src": "dataset/images/160436097964995580.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  }
+ ],
+ "hair-loss": [
+  {
+   "file": "hair-loss-commons-0.jpg",
+   "kind": "clinical photo",
+   "caption": "Alopecia areata",
+   "source": "Wikimedia Commons",
+   "license": "CC BY 4.0",
+   "credit": "Thirunavukkarasye-Raveendran",
+   "page": "https://commons.wikimedia.org/wiki/File:Alopecia_areata_1.jpg"
+  },
+  {
+   "file": "hair-loss-commons-1.jpg",
+   "kind": "clinical photo",
+   "caption": "Alopecia areata",
+   "source": "Wikimedia Commons",
+   "license": "CC BY 4.0",
+   "credit": "Thirunavukkarasye-Raveendran",
+   "page": "https://commons.wikimedia.org/wiki/File:Alopecia_areata_2.jpg"
+  },
+  {
+   "file": "hair-loss-commons-2.jpg",
+   "kind": "clinical photo",
+   "caption": "Alopecia areata",
+   "source": "Wikimedia Commons",
+   "license": "CC0",
+   "credit": "Kevlaraz",
+   "page": "https://commons.wikimedia.org/wiki/File:Alopecia_areata_bald_spot.jpg"
+  },
+  {
+   "file": "hair-loss-commons-3.jpg",
+   "kind": "clinical photo",
+   "caption": "Alopecia areata",
+   "source": "Wikimedia Commons",
+   "license": "CC BY 2.0",
+   "credit": "Carolyn P Speranza",
+   "page": "https://commons.wikimedia.org/wiki/File:Alopecia_areata_0001.jpg"
+  },
+  {
+   "file": "hair-loss-commons-4.jpg",
+   "kind": "clinical photo",
+   "caption": "Thinning hair (alopecia)",
+   "source": "Wikimedia Commons",
+   "license": "CC BY 3.0",
+   "credit": "Welshsk",
+   "page": "https://commons.wikimedia.org/wiki/File:Alopecia.jpg"
+  },
+  {
+   "file": "hair-loss-commons-5.jpg",
+   "kind": "clinical photo",
+   "caption": "Male-pattern hair loss",
+   "source": "Wikimedia Commons",
+   "license": "CC BY-SA 4.0",
+   "credit": "BlaiserPascal",
+   "page": "https://commons.wikimedia.org/wiki/File:Male-pattern_hair_loss.jpg"
+  }
+ ],
+ "healthy-skin": [
+  {
+   "file": "healthy-skin-scin-0.jpg",
+   "kind": "clinical photo",
+   "caption": "No visible skin condition, skin type not recorded",
+   "src": "dataset/images/-4091804033993576644.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "healthy-skin-scin-1.jpg",
+   "kind": "clinical photo",
+   "caption": "No visible skin condition, skin type 2",
+   "src": "dataset/images/-1142985326197426192.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "healthy-skin-scin-2.jpg",
+   "kind": "clinical photo",
+   "caption": "No visible skin condition, skin type not recorded",
+   "src": "dataset/images/2925446593133839377.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "healthy-skin-scin-3.jpg",
+   "kind": "clinical photo",
+   "caption": "No visible skin condition, skin type 1",
+   "src": "dataset/images/-3506299787551998910.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "healthy-skin-scin-4.jpg",
+   "kind": "clinical photo",
+   "caption": "No visible skin condition, skin type 3",
+   "src": "dataset/images/-6650610122736852193.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  },
+  {
+   "file": "healthy-skin-scin-5.jpg",
+   "kind": "clinical photo",
+   "caption": "No visible skin condition, skin type 4",
+   "src": "dataset/images/1671967057973386801.png",
+   "source": "SCIN (Google, Stanford Medicine)",
+   "license": "SCIN Data Use License",
+   "credit": "Ward et al. 2024, Skin Condition Image Network"
+  }
+ ]
+}

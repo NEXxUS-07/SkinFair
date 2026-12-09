@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fairness Evaluation Report — SkinFair</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: #1e293b; font-size: 11.5px; line-height: 1.5; margin: 0; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 24px; }
+  header { background: #1A56B0; color: #fff; padding: 22px 26px; border-radius: 12px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: #dce7fd; }
+  h2 { color: #0f2a54; font-size: 15px; margin: 26px 0 8px; border-bottom: 2px solid #dce7fd; padding-bottom: 4px; }
+  .grid { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .kpi { flex: 1 1 140px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; }
+  .kpi .l { color: #64748b; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .v { font-size: 20px; font-weight: 700; color: #0f2a54; }
+  .grade { display: inline-block; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 50%; background: #16a34a; color: #fff; font-weight: 800; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  th, td { padding: 5px 7px; border-bottom: 1px solid #eef2f7; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f8fafc; color: #475569; font-size: 10px; text-transform: uppercase; }
+  .pos { color: #15803d; font-weight: 600; } .neg { color: #b91c1c; font-weight: 600; }
+  img { max-width: 100%; display: block; margin: 8px auto; }
+  .note { color: #64748b; font-size: 10.5px; }
+  .avoid { page-break-inside: avoid; }
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>Fairness Evaluation Report</h1>
+  <p>Fairness-constrained diffusion-based synthetic data for skin-lesion classification (HAM10000) · {{ date }}</p>
+</header>
+
+<div class="grid">
+  <div class="kpi"><div class="l">Fairness grade</div><div class="v"><span class="grade">{{ s.overall_fairness_grade }}</span> <span class="note">baseline {{ s.baseline_grade }}</span></div></div>
+  <div class="kpi"><div class="l">Balanced accuracy</div><div class="v">{{ '%.1f' % (bal.balanced_accuracy*100) }}%</div><div class="note">baseline {{ '%.1f' % (base.balanced_accuracy*100) }}% ({{ '%+.1f' % s.improvement_pct }}% rel.)</div></div>
+  <div class="kpi"><div class="l">Accuracy</div><div class="v">{{ '%.1f' % (bal.accuracy*100) }}%</div><div class="note">baseline {{ '%.1f' % (base.accuracy*100) }}%</div></div>
+  <div class="kpi"><div class="l">Macro F1 / AUC</div><div class="v">{{ '%.3f' % bal.macro_f1 }}</div><div class="note">AUC {{ '%.3f' % bal.macro_auc_roc }} · baseline F1 {{ '%.3f' % base.macro_f1 }}</div></div>
+  <div class="kpi"><div class="l">Recall gap</div><div class="v">{{ '%.3f' % bal.fairness.recall_gap }}</div><div class="note">baseline {{ '%.3f' % base.fairness.recall_gap }}</div></div>
+</div>
+
+<h2>1. Summary</h2>
+<p>Most improved class: <b>{{ s.best_improved_class }}</b> (recall {{ '%+.1f' % (s.best_improved_class_recall_gain*100) }} pp).
+Hardest class after balancing: <b>{{ s.worst_class }}</b> (recall {{ '%.1f' % (s.worst_class_recall*100) }}%).
+Overall McNemar test baseline vs balanced: p = {{ '%.4f' % overall.p_value }}{% if overall.p_value < 0.05 %} (significant){% endif %}.
+Classifier: {{ backbone }}; held-out test set of {{ bal.n_test }} images, split by lesion so no lesion appears in both train and test.</p>
+
+<h2>2. Per-class comparison</h2>
+<table>
+<tr><th>Class</th><th>n</th><th>Recall before</th><th>Recall after</th><th>Δ</th><th>F1 before</th><th>F1 after</th><th>Δ</th><th>AUC after</th><th>McNemar p</th></tr>
+{% for r in rows %}
+<tr><td><b>{{ r['class'] }}</b> <span class="note">{{ r.name }}</span></td><td>{{ r.support }}</td>
+<td>{{ '%.3f' % r.recall_before }}</td><td>{{ '%.3f' % r.recall_after }}</td>
+<td class="{{ 'pos' if r.recall_diff >= 0 else 'neg' }}">{{ '%+.3f' % r.recall_diff }}</td>
+<td>{{ '%.3f' % r.f1_before }}</td><td>{{ '%.3f' % r.f1_after }}</td>
+<td class="{{ 'pos' if r.f1_diff >= 0 else 'neg' }}">{{ '%+.3f' % r.f1_diff }}</td>
+<td>{{ '%.3f' % r.auc_after }}</td><td>{{ '%.3f' % r.mcnemar_p }}{% if r.significant %} *{% endif %}</td></tr>
+{% endfor %}
+</table>
+<p class="note">* p &lt; 0.05 (McNemar's test on the test images of that class; exact binomial when discordant pairs &lt; 25).</p>
+<div class="avoid"><img src="data:image/png;base64,{{ img.bars }}" alt="grouped bars"></div>
+
+<h2>3. Group fairness (sensitive attributes)</h2>
+<table>
+<tr><th>Metric (lower = fairer)</th><th>Before</th><th>After</th><th>Change</th></tr>
+{% for r in fair_rows %}
+<tr><td>{{ r.metric }}</td><td>{{ '%.4f' % r.before }}</td><td>{{ '%.4f' % r.after }}</td>
+<td class="{{ 'pos' if r.change_pct >= 0 else 'neg' }}">{{ '%+.1f' % (-r.change_pct) }}%</td></tr>
+{% endfor %}
+</table>
+<p class="note">HAM10000 has no skin-tone labels, so patient sex and age group (&lt;40, 40–59, 60+) are used as sensitive attributes. DPD = max−min rate of predicting a class across groups; EOD = max−min true-positive rate across groups; both averaged over the 7 classes.</p>
+<div class="avoid"><img src="data:image/png;base64,{{ img.radar }}" alt="radar" style="max-width:420px"></div>
+
+<h2>4. Training-set balancing ({{ fr.strategy }})</h2>
+<div class="avoid"><img src="data:image/png;base64,{{ img.pies }}" alt="pies"></div>
+<table>
+<tr><th>Class</th><th>Real</th><th>Synthetic used</th><th>Per-epoch quota</th></tr>
+{% for c, v in fr.after_balancing.real_vs_synthetic.items() %}
+<tr><td>{{ c }}</td><td>{{ v.real }}</td><td>{{ v.synthetic }}</td><td>{{ fr.quota[c] }}</td></tr>
+{% endfor %}
+</table>
+{% if fr.probe %}
+<p>ResNet50 linear-probe check (validation): balanced accuracy {{ '%.3f' % fr.probe.before.balanced_accuracy }} → {{ '%.3f' % fr.probe.after.balanced_accuracy }}.</p>
+{% endif %}
+{% if diffusion %}
+<p>Synthetic image quality: overall FID {{ '%.1f' % diffusion.overall_fid }} (real-vs-real reference {{ '%.1f' % diffusion.real_vs_real_fid }}),
+mean nearest-neighbour SSIM {{ '%.3f' % diffusion.mean_ssim }}, PSNR {{ '%.1f' % diffusion.mean_psnr }} dB at {{ diffusion.resolution }}px.</p>
+{% endif %}
+
+<h2>5. Confusion matrices</h2>
+<div class="avoid"><img src="data:image/png;base64,{{ img.cm }}" alt="confusion matrices"></div>
+<p class="note">Generated automatically by ml/fairness_report.py. Research prototype — not a medical device.</p>
+</div></body>
+</html>

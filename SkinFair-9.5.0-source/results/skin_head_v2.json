@@ -1,0 +1,311 @@
+{
+  "adopted": true,
+  "features": "clip+dino",
+  "mode": "new head trained on all DermNet training photos plus healthy-skin and face photos",
+  "n_train_photos": 17192,
+  "n_test_photos": 4667,
+  "results": {
+    "before (CLIP, 1 view, 1 head)": {
+      "accuracy": 0.6509535033211914,
+      "balanced_accuracy": 0.5927533472316058,
+      "top3_accuracy": 0.8375830297835869,
+      "per_class": {
+        "Acne and Rosacea": {
+          "precision": 0.7364,
+          "recall": 0.9135,
+          "f1-score": 0.8155,
+          "support": 312.0
+        },
+        "Actinic Keratosis, BCC and other Malignant Lesions": {
+          "precision": 0.5931,
+          "recall": 0.5972,
+          "f1-score": 0.5952,
+          "support": 288.0
+        },
+        "Atopic Dermatitis": {
+          "precision": 0.5703,
+          "recall": 0.5935,
+          "f1-score": 0.5817,
+          "support": 123.0
+        },
+        "Bullous Disease": {
+          "precision": 0.4476,
+          "recall": 0.5664,
+          "f1-score": 0.5,
+          "support": 113.0
+        },
+        "Cellulitis, Impetigo and other Bacterial Infections": {
+          "precision": 0.4054,
+          "recall": 0.411,
+          "f1-score": 0.4082,
+          "support": 73.0
+        },
+        "Eczema": {
+          "precision": 0.5836,
+          "recall": 0.5534,
+          "f1-score": 0.5681,
+          "support": 309.0
+        },
+        "Exanthems and Drug Eruptions": {
+          "precision": 0.5714,
+          "recall": 0.4752,
+          "f1-score": 0.5189,
+          "support": 101.0
+        },
+        "Hair Loss (Alopecia) and other Hair Diseases": {
+          "precision": 0.4494,
+          "recall": 0.6667,
+          "f1-score": 0.5369,
+          "support": 60.0
+        },
+        "Herpes, HPV and other STDs": {
+          "precision": 0.4783,
+          "recall": 0.5392,
+          "f1-score": 0.5069,
+          "support": 102.0
+        },
+        "Light Diseases and Disorders of Pigmentation": {
+          "precision": 0.4595,
+          "recall": 0.4755,
+          "f1-score": 0.4674,
+          "support": 143.0
+        },
+        "Lupus and other Connective Tissue Diseases": {
+          "precision": 0.5055,
+          "recall": 0.4381,
+          "f1-score": 0.4694,
+          "support": 105.0
+        },
+        "Melanoma, Nevi and Moles": {
+          "precision": 0.7241,
+          "recall": 0.7241,
+          "f1-score": 0.7241,
+          "support": 116.0
+        },
+        "Nail Fungus and other Nail Disease": {
+          "precision": 0.7968,
+          "recall": 0.7663,
+          "f1-score": 0.7812,
+          "support": 261.0
+        },
+        "Poison Ivy and other Contact Dermatitis": {
+          "precision": 0.4697,
+          "recall": 0.4769,
+          "f1-score": 0.4733,
+          "support": 65.0
+        },
+        "Psoriasis, Lichen Planus and related": {
+          "precision": 0.522,
+          "recall": 0.4375,
+          "f1-score": 0.476,
+          "support": 352.0
+        },
+        "Scabies, Lyme Disease and other Infestations/Bites": {
+          "precision": 0.5294,
+          "recall": 0.4167,
+          "f1-score": 0.4663,
+          "support": 108.0
+        },
+        "Seborrheic Keratoses and other Benign Tumors": {
+          "precision": 0.5927,
+          "recall": 0.6152,
+          "f1-score": 0.6037,
+          "support": 343.0
+        },
+        "Systemic Disease": {
+          "precision": 0.5846,
+          "recall": 0.5,
+          "f1-score": 0.539,
+          "support": 152.0
+        },
+        "Tinea, Ringworm, Candidiasis (Fungal)": {
+          "precision": 0.5969,
+          "recall": 0.5969,
+          "f1-score": 0.5969,
+          "support": 325.0
+        },
+        "Urticaria (Hives)": {
+          "precision": 0.4578,
+          "recall": 0.717,
+          "f1-score": 0.5588,
+          "support": 53.0
+        },
+        "Vascular Tumors": {
+          "precision": 0.6729,
+          "recall": 0.595,
+          "f1-score": 0.6316,
+          "support": 121.0
+        },
+        "Vasculitis": {
+          "precision": 0.5701,
+          "recall": 0.581,
+          "f1-score": 0.5755,
+          "support": 105.0
+        },
+        "Warts, Molluscum and other Viral Infections": {
+          "precision": 0.6568,
+          "recall": 0.5699,
+          "f1-score": 0.6102,
+          "support": 272.0
+        },
+        "Healthy skin": {
+          "precision": 0.9955,
+          "recall": 1.0,
+          "f1-score": 0.9977,
+          "support": 665.0
+        }
+      }
+    },
+    "after (clip+dino, 2-view TTA, 3 heads)": {
+      "accuracy": 0.7771587743732591,
+      "balanced_accuracy": 0.7217665328233883,
+      "top3_accuracy": 0.9106492393400472,
+      "per_class": {
+        "Acne and Rosacea": {
+          "precision": 0.8251,
+          "recall": 0.9679,
+          "f1-score": 0.8909,
+          "support": 312.0
+        },
+        "Actinic Keratosis, BCC and other Malignant Lesions": {
+          "precision": 0.8056,
+          "recall": 0.8056,
+          "f1-score": 0.8056,
+          "support": 288.0
+        },
+        "Atopic Dermatitis": {
+          "precision": 0.7521,
+          "recall": 0.7154,
+          "f1-score": 0.7333,
+          "support": 123.0
+        },
+        "Bullous Disease": {
+          "precision": 0.6609,
+          "recall": 0.6726,
+          "f1-score": 0.6667,
+          "support": 113.0
+        },
+        "Cellulitis, Impetigo and other Bacterial Infections": {
+          "precision": 0.6724,
+          "recall": 0.5342,
+          "f1-score": 0.5954,
+          "support": 73.0
+        },
+        "Eczema": {
+          "precision": 0.734,
+          "recall": 0.7055,
+          "f1-score": 0.7195,
+          "support": 309.0
+        },
+        "Exanthems and Drug Eruptions": {
+          "precision": 0.6634,
+          "recall": 0.6634,
+          "f1-score": 0.6634,
+          "support": 101.0
+        },
+        "Hair Loss (Alopecia) and other Hair Diseases": {
+          "precision": 0.5263,
+          "recall": 0.6667,
+          "f1-score": 0.5882,
+          "support": 60.0
+        },
+        "Herpes, HPV and other STDs": {
+          "precision": 0.5876,
+          "recall": 0.5588,
+          "f1-score": 0.5729,
+          "support": 102.0
+        },
+        "Light Diseases and Disorders of Pigmentation": {
+          "precision": 0.6503,
+          "recall": 0.6503,
+          "f1-score": 0.6503,
+          "support": 143.0
+        },
+        "Lupus and other Connective Tissue Diseases": {
+          "precision": 0.7097,
+          "recall": 0.6286,
+          "f1-score": 0.6667,
+          "support": 105.0
+        },
+        "Melanoma, Nevi and Moles": {
+          "precision": 0.819,
+          "recall": 0.819,
+          "f1-score": 0.819,
+          "support": 116.0
+        },
+        "Nail Fungus and other Nail Disease": {
+          "precision": 0.7645,
+          "recall": 0.8084,
+          "f1-score": 0.7858,
+          "support": 261.0
+        },
+        "Poison Ivy and other Contact Dermatitis": {
+          "precision": 0.7077,
+          "recall": 0.7077,
+          "f1-score": 0.7077,
+          "support": 65.0
+        },
+        "Psoriasis, Lichen Planus and related": {
+          "precision": 0.6855,
+          "recall": 0.6562,
+          "f1-score": 0.6705,
+          "support": 352.0
+        },
+        "Scabies, Lyme Disease and other Infestations/Bites": {
+          "precision": 0.7381,
+          "recall": 0.5741,
+          "f1-score": 0.6458,
+          "support": 108.0
+        },
+        "Seborrheic Keratoses and other Benign Tumors": {
+          "precision": 0.7859,
+          "recall": 0.8134,
+          "f1-score": 0.7994,
+          "support": 343.0
+        },
+        "Systemic Disease": {
+          "precision": 0.776,
+          "recall": 0.6382,
+          "f1-score": 0.7004,
+          "support": 152.0
+        },
+        "Tinea, Ringworm, Candidiasis (Fungal)": {
+          "precision": 0.769,
+          "recall": 0.8092,
+          "f1-score": 0.7886,
+          "support": 325.0
+        },
+        "Urticaria (Hives)": {
+          "precision": 0.6491,
+          "recall": 0.6981,
+          "f1-score": 0.6727,
+          "support": 53.0
+        },
+        "Vascular Tumors": {
+          "precision": 0.8158,
+          "recall": 0.7686,
+          "f1-score": 0.7915,
+          "support": 121.0
+        },
+        "Vasculitis": {
+          "precision": 0.7273,
+          "recall": 0.7619,
+          "f1-score": 0.7442,
+          "support": 105.0
+        },
+        "Warts, Molluscum and other Viral Infections": {
+          "precision": 0.7116,
+          "recall": 0.6985,
+          "f1-score": 0.705,
+          "support": 272.0
+        },
+        "Healthy skin": {
+          "precision": 0.9955,
+          "recall": 1.0,
+          "f1-score": 0.9977,
+          "support": 665.0
+        }
+      }
+    }
+  }
+}

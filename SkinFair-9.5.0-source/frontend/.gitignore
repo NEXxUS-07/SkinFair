@@ -1,0 +1,8 @@
+playwright-report/
+test-results/
+
+# copied at build time by scripts/copy-offline-model.mjs
+public/models/*
+!public/models/body.bin
+!public/models/body.json
+public/ort/

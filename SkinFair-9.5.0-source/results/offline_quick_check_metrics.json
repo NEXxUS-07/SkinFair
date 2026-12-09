@@ -1,0 +1,15 @@
+{
+ "n": 1503,
+ "accuracy": 0.8516,
+ "balanced_accuracy": 0.7008,
+ "melanoma_recall": 0.6386,
+ "per_class_recall": {
+  "akiec": 0.48,
+  "bcc": 0.792,
+  "bkl": 0.733,
+  "df": 0.611,
+  "mel": 0.639,
+  "nv": 0.936,
+  "vasc": 0.714
+ }
+}

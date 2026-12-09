@@ -1,0 +1,7 @@
+#!/bin/sh
+# stand-in: prints its arguments, an address, then a registered connection; opens nothing
+echo "ARGS $*" >&2
+echo "INF |  https://quiet-river-sample-test.trycloudflare.com  |" >&2
+sleep 0.2
+echo "INF Registered tunnel connection connIndex=0 location=bom01 protocol=quic" >&2
+sleep 30

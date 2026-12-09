@@ -1,0 +1,14 @@
+{
+  "architecture": "rfdetr-base",
+  "imgsz": 560,
+  "num_classes": 4,
+  "metrics": {
+    "mAP50": 81.17,
+    "mAP50_95": 56.8,
+    "precision": 79.23,
+    "recall": 74.71
+  },
+  "onnx_size_mb": 108.71,
+  "onnx_cpu_4t_median_ms": 495.9,
+  "onnx_cpu_4t_fps": 2.02
+}

@@ -1,0 +1,72 @@
+{
+  "method": "member weight + per-class log-bias, fitted on the validation split with 5-fold CV",
+  "main_weight": 0.65,
+  "class_bias": {
+    "akiec": -0.08,
+    "bcc": -0.42,
+    "bkl": -0.1,
+    "df": 0.4,
+    "mel": 0.14,
+    "nv": 0.0,
+    "vasc": -0.2
+  },
+  "cv_objective_before": 1.9571,
+  "cv_objective_after": 1.8927,
+  "deployed": false,
+  "test_before": {
+    "acc": 0.8589,
+    "bal_acc": 0.7233,
+    "macro_f1": 0.7583,
+    "recall": {
+      "akiec": 0.52,
+      "bcc": 0.818,
+      "bkl": 0.758,
+      "df": 0.722,
+      "mel": 0.584,
+      "nv": 0.946,
+      "vasc": 0.714
+    }
+  },
+  "test_after": {
+    "acc": 0.8589,
+    "bal_acc": 0.7055,
+    "macro_f1": 0.7409,
+    "recall": {
+      "akiec": 0.48,
+      "bcc": 0.818,
+      "bkl": 0.758,
+      "df": 0.667,
+      "mel": 0.602,
+      "nv": 0.947,
+      "vasc": 0.667
+    }
+  },
+  "val_before": {
+    "acc": 0.8377,
+    "bal_acc": 0.7669,
+    "macro_f1": 0.7652,
+    "recall": {
+      "akiec": 0.673,
+      "bcc": 0.769,
+      "bkl": 0.673,
+      "df": 0.824,
+      "mel": 0.554,
+      "nv": 0.923,
+      "vasc": 0.952
+    }
+  },
+  "val_after": {
+    "acc": 0.8377,
+    "bal_acc": 0.7674,
+    "macro_f1": 0.7721,
+    "recall": {
+      "akiec": 0.694,
+      "bcc": 0.782,
+      "bkl": 0.697,
+      "df": 0.765,
+      "mel": 0.565,
+      "nv": 0.916,
+      "vasc": 0.952
+    }
+  }
+}

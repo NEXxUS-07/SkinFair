@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SkinFair</string>
+    <string name="title_activity_main">SkinFair</string>
+    <string name="package_name">ai.skinfair.app</string>
+    <string name="custom_url_scheme">ai.skinfair.app</string>
+    <string name="shortcut_check">Check a spot</string>
+    <string name="shortcut_check_long">Check a skin spot with the camera</string>
+    <string name="shortcut_history">My history</string>
+</resources>

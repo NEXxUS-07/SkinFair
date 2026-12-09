@@ -1,0 +1,38 @@
+{
+  "main": "balanced",
+  "main_weight": 0.4,
+  "temperature": 1.0,
+  "members": [
+    {
+      "ckpt": "dino/dino_classifier.pth",
+      "weight": 0.6,
+      "type": "dino"
+    }
+  ],
+  "clip_head": {
+    "file": "clip_head.npz",
+    "weight": 0.25,
+    "val_bal_acc": 0.7708
+  },
+  "panderm": {
+    "file": "panderm_head.npz",
+    "ckpt": "panderm/panderm_bb_data6_checkpoint-499.pth",
+    "weight": 0.25,
+    "val_bal_acc": 0.7988,
+    "credit": "PanDerm (Yan S. et al., 'A multimodal vision foundation model for clinical dermatology', Nature Medicine 2025), CC BY-NC-ND 4.0, non-commercial use"
+  },
+  "combined": {
+    "members": [
+      "EfficientNet-B0",
+      "DINOv2",
+      "CLIP head",
+      "PanDerm head"
+    ],
+    "val_bal_acc": 0.8099,
+    "test_bal_acc": 0.7738,
+    "test_melanoma_recall": 0.7349,
+    "test_acc": 0.853,
+    "before_test_bal_acc": 0.7631,
+    "tuned_by": "ml/tune_ensemble.py"
+  }
+}

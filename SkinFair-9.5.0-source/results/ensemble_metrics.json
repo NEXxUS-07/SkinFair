@@ -1,0 +1,40 @@
+{
+  "selected_on": "fixed 50/50 average, deployed only if validation macro-F1 and balanced accuracy both improve",
+  "weights": {
+    "balanced": 0.5,
+    "dino_vit_s14": 0.5
+  },
+  "temperature": 0.6000000000000001,
+  "validation": {
+    "acc": 0.8376580172987359,
+    "bal_acc": 0.7668989010010494,
+    "macro_f1": 0.7652285743550937,
+    "macro_auc": 0.9627345854756807,
+    "ece": 0.030800073674656286
+  },
+  "test": {
+    "acc": 0.8596141051230871,
+    "bal_acc": 0.7234169950061178,
+    "macro_f1": 0.7587378183437768,
+    "macro_auc": 0.9710579665746784,
+    "ece": 0.025905662747279713,
+    "ece_before": 0.18440645844914158,
+    "ece_after": 0.025905662747279713
+  },
+  "test_single_models": {
+    "balanced": {
+      "acc": 0.8483033932135728,
+      "bal_acc": 0.6913839834182153,
+      "macro_f1": 0.7163641333090347,
+      "macro_auc": 0.9671843629742124,
+      "ece": 0.015061298857430006
+    },
+    "dino_vit_s14": {
+      "acc": 0.8216899534264803,
+      "bal_acc": 0.6616285492593906,
+      "macro_f1": 0.6669054940290238,
+      "macro_auc": 0.9404428951654994,
+      "ece": 0.03311780309248828
+    }
+  }
+}

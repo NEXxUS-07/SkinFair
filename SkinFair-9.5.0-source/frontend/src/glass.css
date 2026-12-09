@@ -1,0 +1,103 @@
+/* ---------- "Liquid Glass" UI style (Settings -> Appearance -> Style) ----------
+   Floating translucent panels with light catching their edges, over a soft colourful background that follows the
+   colour theme. Built to stay smooth: the background is drawn once on its own layer and only moved (no repaint), and
+   the panels sit over that still background, so they need no costly live blur. Real blur is used only for things that
+   float over moving content (dialogs, menus) and only on computers; phones get a slightly more solid glass. */
+
+:root[data-style="glass"] {
+  --glass-surface: .58;        /* how see-through panels are */
+  --glass-subtle: .45;
+  --glass-frame: .30;
+  --glass-edge: 255 255 255;   /* light on the panel edges */
+  --glass-edge-a: .75;
+  --glass-shadow: 15 23 42;
+}
+:root.dark[data-style="glass"] {
+  --surface: 24 32 44;
+  --subtle: 34 44 58;
+  --frame: 12 16 24;
+  --glass-surface: .46;
+  --glass-subtle: .40;
+  --glass-frame: .38;
+  --glass-edge-a: .16;
+  --glass-shadow: 0 0 0;
+}
+/* phones: no blur anywhere, so a little more solid for easy reading */
+@media (pointer: coarse) {
+  :root[data-style="glass"] { --glass-surface: .74; --glass-subtle: .6; --glass-frame: .42; }
+  :root.dark[data-style="glass"] { --glass-surface: .66; --glass-subtle: .55; --glass-frame: .5; }
+}
+
+/* the colourful background: big soft glows in the theme colour, on a layer of its own */
+:root[data-style="glass"] body { background: rgb(236 241 247); }
+:root.dark[data-style="glass"] body { background: rgb(7 10 18); }
+:root[data-style="glass"] body::before {
+  content: ''; position: fixed; inset: -15%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 18% 20%, rgb(var(--brand-300) / .85), transparent 70%),
+    radial-gradient(34% 40% at 82% 16%, rgb(167 139 250 / .55), transparent 70%),
+    radial-gradient(40% 44% at 76% 84%, rgb(var(--brand-400) / .55), transparent 70%),
+    radial-gradient(36% 40% at 14% 86%, rgb(56 189 248 / .45), transparent 70%),
+    radial-gradient(30% 30% at 50% 50%, rgb(255 255 255 / .6), transparent 70%);
+  will-change: transform;
+  animation: glass-drift 48s ease-in-out infinite alternate;
+}
+:root.dark[data-style="glass"] body::before {
+  background:
+    radial-gradient(38% 42% at 18% 20%, rgb(var(--brand-600) / .55), transparent 70%),
+    radial-gradient(34% 40% at 82% 16%, rgb(124 58 237 / .38), transparent 70%),
+    radial-gradient(40% 44% at 76% 84%, rgb(var(--brand-700) / .5), transparent 70%),
+    radial-gradient(36% 40% at 14% 86%, rgb(14 116 144 / .4), transparent 70%);
+}
+@keyframes glass-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+  100% { transform: translate3d(-3%, 2%, 0) scale(1.03); }
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  :root[data-style="glass"] body::before { animation: none; }
+}
+
+/* panels: see-through, with a bright top edge, a faint sheen and a soft floating shadow */
+:root[data-style="glass"] .bg-canvas { --tw-bg-opacity: 0; }
+:root[data-style="glass"] .bg-frame { --tw-bg-opacity: var(--glass-frame); }
+:root[data-style="glass"] .bg-surface { --tw-bg-opacity: var(--glass-surface); }
+:root[data-style="glass"] .bg-subtle { --tw-bg-opacity: var(--glass-subtle); }
+:root[data-style="glass"] .app-frame { box-shadow: inset 0 1px 0 rgb(var(--glass-edge) / var(--glass-edge-a)), 0 30px 80px -30px rgb(var(--glass-shadow) / .35); }
+:root[data-style="glass"] .shadow-card {
+  --tw-shadow: inset 0 1px 0 0 rgb(var(--glass-edge) / var(--glass-edge-a)), inset 0 0 0 1px rgb(var(--glass-edge) / calc(var(--glass-edge-a) * .35)),
+    0 12px 32px -12px rgb(var(--glass-shadow) / .22);
+}
+:root[data-style="glass"] .shadow-pop {
+  --tw-shadow: inset 0 1px 0 0 rgb(var(--glass-edge) / var(--glass-edge-a)), 0 24px 56px -16px rgb(var(--glass-shadow) / .35);
+}
+:root[data-style="glass"] .shadow-card:not([class*="bg-gradient"]):not(img):not(video):not(canvas) {
+  background-image: linear-gradient(145deg, rgb(255 255 255 / .38), rgb(255 255 255 / .06) 42%, transparent 64%);
+}
+:root.dark[data-style="glass"] .shadow-card:not([class*="bg-gradient"]):not(img):not(video):not(canvas) {
+  background-image: linear-gradient(145deg, rgb(255 255 255 / .07), transparent 45%);
+}
+:root[data-style="glass"] .ring-black\/\[\.03\], :root[data-style="glass"] .ring-black\/\[\.04\] { --tw-ring-color: rgb(255 255 255 / .35); }
+:root.dark[data-style="glass"] .ring-line { --tw-ring-color: rgb(255 255 255 / .08); }
+:root[data-style="glass"] .border-line, :root[data-style="glass"] .divide-line > * + * { --tw-border-opacity: .6; }
+/* rounder, softer shapes */
+:root[data-style="glass"] .rounded-3xl { border-radius: 1.75rem; }
+:root[data-style="glass"] .pill-btn:hover, :root[data-style="glass"] .icon-btn:hover { --tw-bg-opacity: .85; }
+
+/* real blur only for things floating over moving content, and only on computers */
+@media (pointer: fine) {
+  :root[data-style="glass"] [role="dialog"] > div, :root[data-style="glass"] [role="menu"], :root[data-style="glass"] [role="listbox"] {
+    -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
+  }
+}
+
+/* coloured dashboard tiles keep their own tone in the glass style (a hint of glass edge only) */
+:root[data-style="glass"] .today-tile { box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 10px 28px -14px rgb(15 23 42 / .25); }
+:root.dark[data-style="glass"] .today-tile { box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 10px 28px -14px rgb(0 0 0 / .5); }
+
+/* floating panels (notifications, menus, pop-ups) are solid: nothing shows through behind them */
+:root[data-style="glass"] .shadow-pop.bg-surface { --tw-bg-opacity: .97; -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+:root.dark[data-style="glass"] .shadow-pop.bg-surface { --tw-bg-opacity: .96; }
+@media (pointer: coarse) {
+  :root[data-style="glass"] .shadow-pop.bg-surface { --tw-bg-opacity: 1; }
+}

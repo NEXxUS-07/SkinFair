@@ -1,0 +1,114 @@
+{
+  "name": "skinfair-desktop",
+  "productName": "SkinFair",
+  "version": "9.5.0",
+  "description": "SkinFair desktop app: fair, explainable skin-lesion analysis with a built-in local backend.",
+  "homepage": "https://github.com/skinfair-ai/skinfair-ai",
+  "author": {
+    "name": "SkinFair",
+    "email": "support@skinfair.local"
+  },
+  "license": "MIT",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:ui": "npm --prefix ../frontend ci && npm --prefix ../frontend run build",
+    "build:server": "cd ../backend && pyinstaller --noconfirm skinfair-server.spec && node -e \"require('fs').cpSync('dist/skinfair-server','../desktop/backend-dist/skinfair-server',{recursive:true})\"",
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux AppImage deb",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:mac:arm64": "electron-builder --mac dmg --arm64",
+    "dist:mac:x64": "electron-builder --mac dmg --x64"
+  },
+  "build": {
+    "appId": "ai.skinfair.desktop",
+    "productName": "SkinFair",
+    "artifactName": "SkinFair-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/splash.png",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend-dist/skinfair-server",
+        "to": "server",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "android",
+        "to": "android",
+        "filter": [
+          "SkinFair-AI.apk",
+          "SkinFair-AI.json"
+        ]
+      }
+    ],
+    "asar": true,
+    "compression": "normal",
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Science",
+      "icon": "build/icons",
+      "synopsis": "Fair, explainable skin-lesion analysis",
+      "maintainer": "SkinFair <support@skinfair.local>"
+    },
+    "deb": {
+      "depends": [
+        "libgomp1"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "SkinFair"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.medical",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSCameraUsageDescription": "SkinFair uses the camera for live skin-lesion analysis.",
+        "NSLocationWhenInUseUsageDescription": "SkinFair uses your location to find dermatologists and clinics nearby."
+      }
+    },
+    "dmg": {
+      "title": "SkinFair ${version}"
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

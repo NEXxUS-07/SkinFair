@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>SkinFair</title>
+    <meta name="description" content="SkinFair: fair, explainable skin-lesion analysis with live camera, lesion tracking and care finder." />
+    <meta name="theme-color" content="#F4F6F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A0E0D" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SkinFair" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1640x2360.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1620x2160.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/splash/splash-1536x2048.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <script src="/theme-init.js"></script>
+    <style>
+.ai-boot { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  font-family: 'Urbanist Variable', Urbanist, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #111; background: #EDEDED; overflow: hidden;
+  transition: opacity .3s ease, transform .3s ease; }
+.dark .ai-boot, .ai-boot.dark { background: #0A0A0B; color: #f5f5f5; }
+.sf-card { position: relative; box-sizing: border-box; width: min(84vw, 340px); padding: 20px; border-radius: 30px; color: #fff; overflow: hidden;
+  background: radial-gradient(110% 90% at 100% 0%, rgba(255,79,26,.55), transparent 55%), radial-gradient(80% 70% at 0% 115%, rgba(255,79,26,.22), transparent 60%), #111;
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.75); animation: sf-rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.dark .sf-card, .ai-boot.dark .sf-card { background-color: #1a1a1d; }
+.sf-brand { display: flex; align-items: center; gap: 10px; animation: sf-in .5s cubic-bezier(.2,.8,.2,1) both; will-change: transform, opacity; }
+.sf-brand svg { width: 44px; height: 44px; border-radius: 13px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); }
+.sf-brand b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+@keyframes sf-in { from { opacity: 0; transform: translateY(-10px); } }
+.sf-card, .sf-prog i, .sf-chip i { will-change: transform, opacity; }
+.sf-top { display: flex; align-items: center; justify-content: space-between; }
+.sf-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: rgba(255,255,255,.1);
+  font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.sf-chip i { width: 6px; height: 6px; border-radius: 50%; background: #FF4F1A; animation: sf-blink 1.2s ease-in-out infinite; }
+.sf-go { width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #111; display: flex; align-items: center; justify-content: center; }
+.sf-go svg { width: 16px; height: 16px; }
+.sf-dots { display: block; width: 46%; margin: 18px 0 16px; }
+.sf-dots circle { fill: #3a3a3e; }
+.sf-dots circle.w, .sf-dots circle.o { opacity: 0; animation: sf-dot .35s ease forwards; }
+.sf-dots circle.w { fill: #fff; } .sf-dots circle.o { fill: #FF4F1A; }
+.sf-h { font-size: 27px; font-weight: 800; line-height: 1.04; letter-spacing: -.03em; }
+.sf-h span { display: block; color: rgba(255,255,255,.4); }
+.sf-load { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sf-prog { display: flex; gap: 5px; }
+.sf-prog i { width: 6px; height: 6px; border-radius: 50%; background: #FF4F1A; opacity: .18; animation: sf-fill 2.2s ease-in-out infinite; }
+
+.ai-sub { font-size: 13px; font-weight: 600; color: #707070; letter-spacing: .01em; }
+.ai-boot-out { opacity: 0; transform: scale(1.03); pointer-events: none; }
+@keyframes sf-rise { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+@keyframes sf-dot { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sf-blink { 50% { opacity: .25; } }
+@keyframes sf-fill { 0%, 100% { opacity: .18; transform: scale(.85); } 40%, 60% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .ai-boot * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <!-- splash: replaced as soon as React renders -->
+      <div id="boot" class="ai-boot" role="status" aria-label="Loading SkinFair">
+<div class="sf-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#000"/><g transform="translate(19 36.9) scale(0.62)" fill="#fff"><path d="M46.2 0.9 L0.0 38.7 L0.0 52.8 L32.7 27.0 L33.0 44.7 L46.2 54.7 Z"/><path d="M99.7 0.0 L65.7 27.0 L65.1 11.0 L51.6 0.3 L51.6 53.1 L99.7 15.4 Z"/></g><path d="M73.7 13.2h3.2v5.4h5.4v3.2h-5.4v5.4h-3.2v-5.4h-5.4v-3.2h5.4z" fill="#22C55E"/></svg><b>SkinFair</b></div>
+<div class="sf-card" aria-hidden="true">
+  <div class="sf-top"><span class="sf-chip"><i></i>AI SKIN CHECK</span><span class="sf-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
+  <svg class="sf-dots" viewBox="0 0 110 70" aria-hidden="true"><circle cx="5" cy="5" r="1.3"/><circle class="w" cx="15" cy="5" r="4" style="animation-delay:0.000s"/><circle class="w" cx="25" cy="5" r="4" style="animation-delay:0.035s"/><circle class="w" cx="35" cy="5" r="4" style="animation-delay:0.070s"/><circle class="w" cx="45" cy="5" r="4" style="animation-delay:0.105s"/><circle class="w" cx="5" cy="15" r="4" style="animation-delay:0.140s"/><circle cx="15" cy="15" r="1.3"/><circle cx="25" cy="15" r="1.3"/><circle cx="35" cy="15" r="1.3"/><circle cx="45" cy="15" r="1.3"/><circle class="w" cx="5" cy="25" r="4" style="animation-delay:0.175s"/><circle cx="15" cy="25" r="1.3"/><circle cx="25" cy="25" r="1.3"/><circle cx="35" cy="25" r="1.3"/><circle cx="45" cy="25" r="1.3"/><circle cx="5" cy="35" r="1.3"/><circle class="w" cx="15" cy="35" r="4" style="animation-delay:0.210s"/><circle class="w" cx="25" cy="35" r="4" style="animation-delay:0.245s"/><circle class="w" cx="35" cy="35" r="4" style="animation-delay:0.280s"/><circle cx="45" cy="35" r="1.3"/><circle cx="5" cy="45" r="1.3"/><circle cx="15" cy="45" r="1.3"/><circle cx="25" cy="45" r="1.3"/><circle cx="35" cy="45" r="1.3"/><circle class="w" cx="45" cy="45" r="4" style="animation-delay:0.315s"/><circle cx="5" cy="55" r="1.3"/><circle cx="15" cy="55" r="1.3"/><circle cx="25" cy="55" r="1.3"/><circle cx="35" cy="55" r="1.3"/><circle class="w" cx="45" cy="55" r="4" style="animation-delay:0.350s"/><circle class="w" cx="5" cy="65" r="4" style="animation-delay:0.385s"/><circle class="w" cx="15" cy="65" r="4" style="animation-delay:0.420s"/><circle class="w" cx="25" cy="65" r="4" style="animation-delay:0.455s"/><circle class="w" cx="35" cy="65" r="4" style="animation-delay:0.490s"/><circle cx="45" cy="65" r="1.3"/><circle class="o" cx="65" cy="5" r="4" style="animation-delay:0.525s"/><circle class="o" cx="75" cy="5" r="4" style="animation-delay:0.560s"/><circle class="o" cx="85" cy="5" r="4" style="animation-delay:0.595s"/><circle class="o" cx="95" cy="5" r="4" style="animation-delay:0.630s"/><circle class="o" cx="105" cy="5" r="4" style="animation-delay:0.665s"/><circle class="o" cx="65" cy="15" r="4" style="animation-delay:0.700s"/><circle cx="75" cy="15" r="1.3"/><circle cx="85" cy="15" r="1.3"/><circle cx="95" cy="15" r="1.3"/><circle cx="105" cy="15" r="1.3"/><circle class="o" cx="65" cy="25" r="4" style="animation-delay:0.735s"/><circle cx="75" cy="25" r="1.3"/><circle cx="85" cy="25" r="1.3"/><circle cx="95" cy="25" r="1.3"/><circle cx="105" cy="25" r="1.3"/><circle class="o" cx="65" cy="35" r="4" style="animation-delay:0.770s"/><circle class="o" cx="75" cy="35" r="4" style="animation-delay:0.805s"/><circle class="o" cx="85" cy="35" r="4" style="animation-delay:0.840s"/><circle class="o" cx="95" cy="35" r="4" style="animation-delay:0.875s"/><circle cx="105" cy="35" r="1.3"/><circle class="o" cx="65" cy="45" r="4" style="animation-delay:0.910s"/><circle cx="75" cy="45" r="1.3"/><circle cx="85" cy="45" r="1.3"/><circle cx="95" cy="45" r="1.3"/><circle cx="105" cy="45" r="1.3"/><circle class="o" cx="65" cy="55" r="4" style="animation-delay:0.945s"/><circle cx="75" cy="55" r="1.3"/><circle cx="85" cy="55" r="1.3"/><circle cx="95" cy="55" r="1.3"/><circle cx="105" cy="55" r="1.3"/><circle class="o" cx="65" cy="65" r="4" style="animation-delay:0.980s"/><circle cx="75" cy="65" r="1.3"/><circle cx="85" cy="65" r="1.3"/><circle cx="95" cy="65" r="1.3"/><circle cx="105" cy="65" r="1.3"/></svg>
+  <div class="sf-h">Check smarter.<span>Care anywhere.</span></div>
+</div>
+<div class="sf-load"><span class="sf-prog" aria-hidden="true"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.08s"></i><i style="animation-delay:0.16s"></i><i style="animation-delay:0.24s"></i><i style="animation-delay:0.32s"></i><i style="animation-delay:0.40s"></i><i style="animation-delay:0.48s"></i><i style="animation-delay:0.56s"></i><i style="animation-delay:0.64s"></i><i style="animation-delay:0.72s"></i><i style="animation-delay:0.80s"></i><i style="animation-delay:0.88s"></i><i style="animation-delay:0.96s"></i><i style="animation-delay:1.04s"></i></span><span class="ai-sub">Starting the AI engine</span></div>
+      </div>
+    </div>
+    <noscript>SkinFair needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

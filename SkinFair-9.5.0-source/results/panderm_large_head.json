@@ -1,0 +1,45 @@
+{
+ "model": "PanDerm (Yan S. et al., 'A multimodal vision foundation model for clinical dermatology', Nature Medicine 2025), CC BY-NC-ND 4.0, non-commercial use",
+ "pooling": "cls",
+ "C": 0.01,
+ "weight": 0.45,
+ "min_gain": 0.005,
+ "val": {
+  "current_bal_acc": 0.7708,
+  "panderm_alone_bal_acc": 0.7739,
+  "mixed_bal_acc": 0.8164,
+  "by_weight": {
+   "0.0": 0.7708,
+   "0.05": 0.764,
+   "0.1": 0.7673,
+   "0.15": 0.7724,
+   "0.2": 0.7777,
+   "0.25": 0.7943,
+   "0.3": 0.7956,
+   "0.35": 0.8053,
+   "0.4": 0.8036,
+   "0.45": 0.8164,
+   "0.5": 0.7987,
+   "0.55": 0.7876,
+   "0.6": 0.7873,
+   "0.65": 0.7882,
+   "0.7": 0.7845
+  }
+ },
+ "test (reported once)": {
+  "current": {
+   "acc": 0.855,
+   "bal_acc": 0.7339
+  },
+  "panderm_alone": {
+   "acc": 0.7924,
+   "bal_acc": 0.766
+  },
+  "mixed": {
+   "acc": 0.8609,
+   "bal_acc": 0.7743
+  }
+ },
+ "variant": "large",
+ "decision": "adopted"
+}

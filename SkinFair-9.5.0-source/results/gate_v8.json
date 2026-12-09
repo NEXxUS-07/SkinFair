@@ -1,0 +1,116 @@
+{
+  "adopted": true,
+  "C": 8.0,
+  "unsure_threshold": 0.0,
+  "validation_recall": {
+    "dermoscopic": 0.9974337040205303,
+    "skin_photo": 0.9968719923002888,
+    "not_skin": 0.9987163029525032
+  },
+  "per_kind_before_after": {
+    "dermoscopic": [
+      0.9787,
+      0.99685
+    ],
+    "skin_photo": [
+      0.7616333333333333,
+      0.99255
+    ],
+    "not_skin": [
+      0.8928714285714285,
+      0.9953000000000001
+    ]
+  },
+  "test": {
+    "HAM10000 dermoscopy": {
+      "kind": "dermoscopic",
+      "n": 1503,
+      "correct_before": 1.0,
+      "correct_after": 0.9953
+    },
+    "ISIC 2019 dermoscopy": {
+      "kind": "dermoscopic",
+      "n": 1245,
+      "correct_before": 0.9574,
+      "correct_after": 0.9984
+    },
+    "DermNet clinical": {
+      "kind": "skin_photo",
+      "n": 4002,
+      "correct_before": 0.9983,
+      "correct_after": 0.9975
+    },
+    "healthy skin": {
+      "kind": "skin_photo",
+      "n": 165,
+      "correct_before": 1.0,
+      "correct_after": 0.9939
+    },
+    "faces": {
+      "kind": "skin_photo",
+      "n": 500,
+      "correct_before": 1.0,
+      "correct_after": 0.994
+    },
+    "SCIN phone photos": {
+      "kind": "skin_photo",
+      "n": 305,
+      "correct_before": 0.6131,
+      "correct_after": 0.9836
+    },
+    "PAD-UFES-20 smartphone": {
+      "kind": "skin_photo",
+      "n": 468,
+      "correct_before": 0.1111,
+      "correct_after": 0.9957
+    },
+    "Fitzpatrick17k clinical": {
+      "kind": "skin_photo",
+      "n": 1493,
+      "correct_before": 0.8473,
+      "correct_after": 0.9906
+    },
+    "not skin: coco": {
+      "kind": "not_skin",
+      "n": 450,
+      "correct_before": 0.9533,
+      "correct_after": 0.9911
+    },
+    "not skin: docs": {
+      "kind": "not_skin",
+      "n": 90,
+      "correct_before": 0.8333,
+      "correct_after": 1.0
+    },
+    "not skin: food": {
+      "kind": "not_skin",
+      "n": 180,
+      "correct_before": 0.9944,
+      "correct_after": 0.9944
+    },
+    "not skin: pets": {
+      "kind": "not_skin",
+      "n": 120,
+      "correct_before": 0.9833,
+      "correct_after": 1.0
+    },
+    "not skin: screens": {
+      "kind": "not_skin",
+      "n": 120,
+      "correct_before": 0.725,
+      "correct_after": 1.0
+    },
+    "not skin: textures": {
+      "kind": "not_skin",
+      "n": 240,
+      "correct_before": 0.7625,
+      "correct_after": 0.9833
+    },
+    "not skin: imagenette": {
+      "kind": "not_skin",
+      "n": 600,
+      "correct_before": 0.9983,
+      "correct_after": 0.9983
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# Automatic HTTPS (Let's Encrypt) in front of the docker compose stack:
+#   DOMAIN=skinfair.example.com docker compose --profile https up -d
+# Caddy redirects HTTP to HTTPS and renews certificates by itself.
+{$DOMAIN:localhost} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+	reverse_proxy frontend:3000 {
+		header_up X-Forwarded-Proto {scheme}
+	}
+}

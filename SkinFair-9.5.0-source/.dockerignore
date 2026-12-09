@@ -1,0 +1,8 @@
+**/node_modules
+frontend/dist
+data
+**/__pycache__
+backend/skinfair.db
+backend/static/uploads/*
+backend/static/explanations/*
+backend/static/generated/*

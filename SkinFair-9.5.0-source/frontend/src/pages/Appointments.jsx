@@ -1,0 +1,174 @@
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { CalendarCheck, CalendarClock, CheckCircle2, Download, History, Inbox, MessageSquare, Video, XCircle } from 'lucide-react'
+import { Badge, Button, Card, EmptyState, ErrorAlert, Modal, PageHeader, Skeleton, Tabs } from '../components/ui'
+import { EmberSummary } from '../components/EmberKit'
+import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
+import { appointmentApi, chatApi, errorMessage, mediaUrl } from '../utils/api'
+import { useLiveEvent } from '../utils/live'
+import { MODES, saveCalendar, when } from '../components/CheckupPanel'
+
+const DOCTOR = ['clinician', 'admin', 'super_admin']
+const TONE = { requested: 'amber', scheduled: 'green', done: 'neutral', declined: 'red', cancelled: 'neutral' }
+const LABEL = { requested: 'Waiting for a doctor', scheduled: 'Booked', done: 'Done', declined: 'Declined', cancelled: 'Cancelled' }
+
+const localInput = (d) => {
+  const x = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+  return x.toISOString().slice(0, 16)
+}
+
+function BookModal({ a, onClose, onDone }) {
+  const start = a.scheduled_at ? new Date(a.scheduled_at) : (() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); return d })()
+  const [f, setF] = useState({ at: localInput(start), duration_min: a.duration_min || 20, mode: a.mode, location: a.location || '', note: '' })
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const save = async () => {
+    setBusy(true); setErr('')
+    try {
+      await appointmentApi.schedule(a.id, { scheduled_at: new Date(f.at).toISOString(), duration_min: Number(f.duration_min),
+        mode: f.mode, location: f.location || null, note: f.note || null })
+      onDone(a.status === 'scheduled' ? 'Check-up moved' : 'Check-up booked')
+    } catch (e) { setErr(errorMessage(e)) } finally { setBusy(false) }
+  }
+  const input = 'mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink'
+  return (
+    <Modal open onClose={onClose} title={a.status === 'scheduled' ? 'Move the check-up' : `Book a check-up for ${a.patient.name}`}
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Book'}</Button></>}>
+      {a.preferred && <p className="mb-3 rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">Patient prefers: {a.preferred}</p>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-xs font-semibold text-muted sm:col-span-2">Date and time<input type="datetime-local" className={input} value={f.at} onChange={(e) => setF({ ...f, at: e.target.value })} /></label>
+        <label className="text-xs font-semibold text-muted">Length
+          <select className={input} value={f.duration_min} onChange={(e) => setF({ ...f, duration_min: e.target.value })}>{[10, 15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} minutes</option>)}</select></label>
+        <label className="text-xs font-semibold text-muted">How
+          <select className={input} value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}>{Object.entries(MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="text-xs font-semibold text-muted sm:col-span-2">{f.mode === 'video' ? 'Video link' : f.mode === 'phone' ? 'Phone number to call' : 'Where'}
+          <input className={input} maxLength={300} value={f.location} onChange={(e) => setF({ ...f, location: e.target.value })} placeholder={f.mode === 'video' ? 'Leave empty for an automatic private video link' : f.mode === 'phone' ? 'We will call you on…' : 'Clinic, room'} /></label>
+        <label className="text-xs font-semibold text-muted sm:col-span-2">Note for the patient (optional)
+          <textarea className={input} rows={2} maxLength={1000} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="For example: bring earlier photos" /></label>
+      </div>
+      {err && <p className="mt-3 text-sm text-red-600" role="alert">{err}</p>}
+    </Modal>
+  )
+}
+
+function Row({ a, doctor, onBook, onAction }) {
+  return (
+    <li className="flex flex-wrap items-center gap-4 px-5 py-4">
+      {a.case?.image_url
+        ? <img src={mediaUrl(a.case.image_url)} alt="" className="h-14 w-14 flex-none rounded-2xl object-cover" />
+        : <span className="flex h-14 w-14 flex-none items-center justify-center rounded-2xl bg-accent-soft text-accent"><CalendarClock className="h-6 w-6" /></span>}
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={TONE[a.status]}>{LABEL[a.status]}</Badge>
+          <p className="font-semibold text-ink">{a.scheduled_at ? when(a.scheduled_at) : `Asked ${new Date(a.created_at).toLocaleDateString()}`}</p>
+        </div>
+        <p className="mt-0.5 text-sm text-muted">
+          {doctor ? a.patient.name : a.doctor ? a.doctor.name : 'Any available doctor'} · {MODES[a.mode]}{a.scheduled_at ? ` · ${a.duration_min} min` : ''}{a.location && !/^https:\/\//.test(a.location) ? ` · ${a.location}` : ''}
+          {a.case && <> · {a.case.class_name}</>}
+        </p>
+        {a.reason && <p className="mt-1 text-sm text-ink2">“{a.reason}”</p>}
+        {a.preferred && a.status === 'requested' && <p className="mt-0.5 text-xs text-muted">Prefers {a.preferred}</p>}
+        {a.doctor_note && <p className="mt-0.5 text-xs text-muted">Note: {a.doctor_note}</p>}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {a.case && <Link to={`/report/${a.case.id}?chat=1`} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-ink2 ring-1 ring-inset ring-line hover:bg-subtle"><MessageSquare className="h-3.5 w-3.5" /> Case &amp; chat</Link>}
+        {a.status === 'scheduled' && a.mode === 'video' && /^https:\/\//.test(a.location || '') && <a href={a.location} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white"><Video className="h-3.5 w-3.5" /> Join video call</a>}
+        {a.status === 'scheduled' && <Button size="sm" variant="secondary" onClick={() => saveCalendar(a)}><Download className="h-3.5 w-3.5" /> Calendar</Button>}
+        {doctor && a.status === 'requested' && <Button size="sm" onClick={() => onBook(a)}><CalendarCheck className="h-3.5 w-3.5" /> Book</Button>}
+        {doctor && a.status === 'requested' && <Button size="sm" variant="secondary" onClick={() => onAction('decline', a)}>Decline</Button>}
+        {doctor && a.status === 'scheduled' && <Button size="sm" variant="secondary" onClick={() => onBook(a)}>Move</Button>}
+        {doctor && a.status === 'scheduled' && <Button size="sm" variant="secondary" onClick={() => onAction('done', a)}><CheckCircle2 className="h-3.5 w-3.5" /> Done</Button>}
+        {['requested', 'scheduled'].includes(a.status) && (a.mine || a.for_me) && <Button size="sm" variant="ghost" onClick={() => onAction('cancel', a)}><XCircle className="h-3.5 w-3.5" /> Cancel</Button>}
+      </div>
+    </li>
+  )
+}
+
+function Messages() {
+  const [rows, setRows] = useState(null)
+  const [err, setErr] = useState('')
+  const load = () => chatApi.inbox().then(setRows).catch((e) => setErr(errorMessage(e)))
+  useEffect(() => { load() }, [])
+  useLiveEvent(['case.message'], () => load())
+  if (err) return <div className="p-5"><ErrorAlert message={err} onRetry={load} /></div>
+  if (!rows) return <div className="space-y-3 p-5"><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
+  if (!rows.length) return <EmptyState icon={MessageSquare} title="No messages yet" text="Open any analysis and use “Messages about this case” at the bottom to talk with the patient or the doctor." />
+  return (
+    <ul className="divide-y divide-line">
+      {rows.map((c) => (
+        <li key={c.case}>
+          <Link to={`/report/${c.case}?chat=1`} className="flex items-center gap-4 px-5 py-4 hover:bg-subtle">
+            <img src={mediaUrl(c.image_url)} alt="" className="h-12 w-12 flex-none rounded-2xl object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold text-ink">{c.patient || 'Patient'}{c.patient_ref ? ` · ${c.patient_ref}` : ''} <span className="font-normal text-muted">· {c.class_name}</span></p>
+              <p className={`truncate text-sm ${c.unread ? 'font-semibold text-ink' : 'text-muted'}`}>{c.preview}</p>
+            </div>
+            <div className="flex flex-none flex-col items-end gap-1">
+              <span className="text-xs text-muted">{new Date(c.last_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
+              {c.unread > 0 && <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[11px] font-bold text-white">{c.unread}</span>}
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Check-ups (patients ask, doctors book) and the inbox of case messages. */
+export default function Appointments() {
+  const { user } = useAuth()
+  const toast = useToast()
+  const doctor = DOCTOR.includes(user?.role)
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') || (doctor ? 'requests' : 'upcoming')
+  const [rows, setRows] = useState(null)
+  const [err, setErr] = useState('')
+  const [book, setBook] = useState(null)
+
+  const load = () => {
+    if (tab === 'messages') return
+    setErr('')
+    appointmentApi.list(tab).then(setRows).catch((e) => setErr(errorMessage(e)))
+  }
+  useEffect(() => { setRows(null); load() }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
+  useLiveEvent(['appointment.'], () => load())
+
+  const act = async (kind, a) => {
+    try {
+      if (kind === 'decline') {
+        const note = window.prompt('Reason for the patient (optional)', '')
+        if (note === null) return
+        await appointmentApi.decline(a.id, note || null); toast.success('Request declined')
+      } else if (kind === 'cancel') {
+        if (!window.confirm('Cancel this check-up?')) return
+        await appointmentApi.cancel(a.id); toast.success('Check-up cancelled')
+      } else if (kind === 'done') {
+        await appointmentApi.done(a.id); toast.success('Marked as done')
+      }
+      load()
+    } catch (e) { toast.error(errorMessage(e)) }
+  }
+
+  const tabs = [['upcoming', 'Upcoming', CalendarCheck], ['requests', doctor ? 'Requests' : 'Waiting', Inbox], ['past', 'Past', History], ['messages', 'Messages', MessageSquare]]
+  return (
+    <div>
+      <PageHeader eyebrow="Care team" title={doctor ? 'Appointments & messages' : 'My check-ups'}
+        subtitle={doctor ? 'Book check-ups that patients ask for, and answer messages about their cases.' : 'Ask a doctor for a check-up from any result, and talk with them about it.'}>
+        {!doctor && <Link to="/history" className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">Ask from a result</Link>}
+      </PageHeader>
+      <EmberSummary caption={tab === 'requests' ? (doctor ? 'Requests waiting' : 'Waiting for a doctor') : tab === 'past' ? 'Past check-ups' : tab === 'messages' ? 'Case messages' : 'Upcoming check-ups'} value={rows?.length ?? 0}
+        chips={tab === 'upcoming' && rows ? [['Video ', rows.filter((a) => a.mode === 'video').length, 'bg-[#FF4F1A]'], ['In person ', rows.filter((a) => a.mode !== 'video').length, 'bg-white']] : []} />
+      <Card>
+        <div className="px-3 pt-1"><Tabs tabs={tabs} value={tab} onChange={(v) => setParams({ tab: v })} /></div>
+        {tab === 'messages' ? <Messages /> : err ? <div className="p-5"><ErrorAlert message={err} onRetry={load} /></div>
+          : !rows ? <div className="space-y-3 p-5"><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
+            : !rows.length ? (
+              <EmptyState icon={CalendarClock} title={tab === 'requests' ? (doctor ? 'No requests waiting' : 'Nothing waiting') : tab === 'past' ? 'Nothing here yet' : 'No upcoming check-ups'}
+                text={doctor ? 'Requests from patients appear here as soon as they are sent.' : 'Open a result and choose “Ask for a check-up”.'} />
+            ) : <ul className="divide-y divide-line">{rows.map((a) => <Row key={a.id} a={a} doctor={doctor && !a.mine} onBook={setBook} onAction={act} />)}</ul>}
+      </Card>
+      {book && <BookModal a={book} onClose={() => setBook(null)} onDone={(m) => { setBook(null); toast.success(m); load() }} />}
+    </div>
+  )
+}

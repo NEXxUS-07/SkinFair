@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ start screen: the SkinFair logo (black tile, white mark, green plus) in the middle -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+    <group android:translateX="94" android:translateY="94" android:scaleX="1" android:scaleY="1">
+        <path android:fillColor="#000000" android:strokeColor="#2A2A2E" android:strokeWidth="1.5"
+            android:pathData="M22,0 L78,0 Q100,0 100,22 L100,78 Q100,100 78,100 L22,100 Q0,100 0,78 L0,22 Q0,0 22,0 Z"/>
+        <group android:translateX="19" android:translateY="36.9" android:scaleX="0.62" android:scaleY="0.62">
+            <path android:fillColor="#FFFFFF" android:pathData="M46.2,0.9 L0,38.7 L0,52.8 L32.7,27 L33,44.7 L46.2,54.7 Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M99.7,0 L65.7,27 L65.1,11 L51.6,0.3 L51.6,53.1 L99.7,15.4 Z"/>
+        </group>
+        <path android:fillColor="#22C55E" android:pathData="M73.7,13.2h3.2v5.4h5.4v3.2h-5.4v5.4h-3.2v-5.4h-5.4v-3.2h5.4z"/>
+    </group>
+</vector>

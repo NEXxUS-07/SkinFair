@@ -1,0 +1,43 @@
+{
+ "members": [
+  "EfficientNet-B0",
+  "DINOv2",
+  "CLIP head",
+  "PanDerm head"
+ ],
+ "today": {
+  "settings": {
+   "a": 0.5,
+   "T": 0.6,
+   "wc": 0.15,
+   "wp": 0.35
+  },
+  "validation": {
+   "bal_acc": 0.7988,
+   "melanoma_recall": 0.6964
+  },
+  "test (reported once)": {
+   "bal_acc": 0.7631,
+   "melanoma_recall": 0.7289,
+   "acc": 0.8669
+  }
+ },
+ "combined": {
+  "settings": {
+   "a": 0.4,
+   "T": 1.0,
+   "wc": 0.25,
+   "wp": 0.25
+  },
+  "validation": {
+   "bal_acc": 0.8099,
+   "melanoma_recall": 0.7262
+  },
+  "test (reported once)": {
+   "bal_acc": 0.7738,
+   "melanoma_recall": 0.7349,
+   "acc": 0.853
+  }
+ },
+ "adopted": true
+}

@@ -1,0 +1,5 @@
+#!/bin/sh
+echo "2026-11-26T10:00:00Z INF Requesting new quick Tunnel on trycloudflare.com..." >&2
+echo "2026-11-26T10:00:01Z ERR Error unmarshaling QuickTunnel response: error code: 1015 error=\"tunnel provisioning failed with status 429\"" >&2
+echo "failed to unmarshal quick Tunnel: invalid character 'e' looking for beginning of value" >&2
+exit 1

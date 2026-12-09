@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for SkinFair notifications: a medical cross (white; Android tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M9.5,3h5a1,1 0,0 1,1 1v5.5H21a1,1 0,0 1,1 1v3a1,1 0,0 1,-1 1h-5.5V20a1,1 0,0 1,-1 1h-5a1,1 0,0 1,-1 -1v-5.5H3a1,1 0,0 1,-1 -1v-3a1,1 0,0 1,1 -1h5.5V4a1,1 0,0 1,1 -1z"/>
+</vector>

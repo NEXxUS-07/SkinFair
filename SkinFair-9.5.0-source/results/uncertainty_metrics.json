@@ -1,0 +1,69 @@
+{
+  "thresholds": {
+    "t_conf": 0.5479636192321777,
+    "t_disagree": 0.6000000000000001,
+    "t_ood": 29.185510635375977,
+    "coverage_target": 0.9,
+    "ood_percentile": 99.0,
+    "quality": {
+      "min_blur_var": 25.0,
+      "min_mean": 35,
+      "max_mean": 230,
+      "min_std": 12
+    }
+  },
+  "validation": {
+    "coverage": 0.8596141051230871,
+    "accuracy_all": 0.8376580172987359,
+    "accuracy_answered": 0.8947368421052632,
+    "accuracy_abstained": 0.4881516587677725,
+    "balanced_accuracy_all": 0.7668989010010494,
+    "balanced_accuracy_answered": 0.8166434107100994,
+    "errors_caught": 0.4426229508196721,
+    "melanoma_flagged_or_detected": 0.6904761904761905,
+    "reasons": {
+      "low_confidence": 0.10046573519627412,
+      "disagreement": 0.11909514304723885,
+      "out_of_distribution": 0.010645375914836993
+    },
+    "error_detection_auroc": 0.8582956809333455
+  },
+  "test": {
+    "coverage": 0.8775781769793746,
+    "accuracy_all": 0.8589487691284099,
+    "accuracy_answered": 0.9075056861258529,
+    "accuracy_abstained": 0.5108695652173914,
+    "balanced_accuracy_all": 0.7232749898939338,
+    "balanced_accuracy_answered": 0.7649111307123714,
+    "errors_caught": 0.42452830188679247,
+    "melanoma_flagged_or_detected": 0.7409638554216867,
+    "reasons": {
+      "low_confidence": 0.08782435129740519,
+      "disagreement": 0.10246174318030606,
+      "out_of_distribution": 0.005988023952095809
+    },
+    "error_detection_auroc": 0.8575405930754278
+  },
+  "ood_check": {
+    "heavy_blur": {
+      "n": 200,
+      "flagged": 1.0,
+      "auroc_vs_ham_test": 1.0
+    },
+    "grayscale_flat": {
+      "n": 200,
+      "flagged": 1.0,
+      "auroc_vs_ham_test": 1.0
+    },
+    "random_noise": {
+      "n": 200,
+      "flagged": 1.0,
+      "auroc_vs_ham_test": 1.0
+    },
+    "clinical_photos_and_objects": {
+      "n": 5,
+      "flagged": 1.0,
+      "auroc_vs_ham_test": 1.0
+    }
+  }
+}

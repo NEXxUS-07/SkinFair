@@ -1,0 +1,6 @@
+#!/bin/sh
+echo "ARGS $*" >&2
+echo "INF |  https://quiet-river-sample-test.trycloudflare.com  |" >&2
+echo "ERR Failed to dial a quic connection error=\"failed to dial to edge with quic: timeout: no recent network activity\"" >&2
+echo "ERR Unable to establish connection with Cloudflare edge error=\"DialContext error: dial tcp 198.41.192.7:7844: connect: connection refused\"" >&2
+sleep 30

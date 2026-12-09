@@ -1,0 +1,202 @@
+@import './themes.css';
+@import './glass.css';
+@import './ember.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --canvas: 226 232 232;   /* page behind the app frame */
+    --frame: 244 246 246;    /* app frame */
+    --surface: 255 255 255;  /* cards */
+    --subtle: 241 244 243;
+    --line: 230 234 232;
+    --ink: 17 23 20;
+    --ink2: 61 70 67;
+    --muted: 110 119 115;    /* 4.6:1 on white */
+    color-scheme: light;
+  }
+  .dark {
+    --canvas: 6 9 8;
+    --frame: 10 14 13;
+    --surface: 18 24 22;
+    --subtle: 26 34 31;
+    --line: 38 48 44;
+    --ink: 240 245 243;
+    --ink2: 212 221 217;   /* brighter secondary text: readable on dark glass */
+    --muted: 168 180 175;  /* hints and labels: AA contrast on dark panels */
+    color-scheme: dark;
+  }
+  /* larger base size (17 px) and a slightly heavier body weight for readability */
+  html { -webkit-tap-highlight-color: transparent; font-size: 106.25%; }
+  body { @apply bg-canvas text-ink antialiased; font-weight: 450; font-feature-settings: 'cv11', 'ss01'; letter-spacing: -0.005em; }
+  h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; }
+  ::selection { background: rgb(var(--brand-600) / .2); }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .input {
+    @apply block w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm text-ink ring-1 ring-inset ring-line
+      placeholder:text-muted focus:ring-2 focus:ring-inset focus:ring-brand-500 transition;
+  }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-ink2; }
+  .kbd { @apply rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted; }
+  .pill-btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-surface px-4 text-sm font-medium text-ink2 shadow-card
+      ring-1 ring-black/[.03] transition hover:text-ink hover:shadow-pop dark:ring-line;
+  }
+  .icon-btn {
+    @apply inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-ink2 shadow-card ring-1
+      ring-black/[.03] transition hover:text-ink hover:shadow-pop dark:ring-line;
+  }
+  .sr-only-focusable { @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-surface focus:px-4 focus:py-2 focus:shadow-pop; }
+}
+
+/* dark mode: dark map tiles (OpenStreetMap tiles are light; inverting keeps roads and labels readable) */
+.dark .leaflet-container { background: #0f1412; }
+.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9) saturate(0.6); }
+.dark .leaflet-control-attribution, .dark .leaflet-bar a { background: #1b2420 !important; color: #c8d2cc !important; }
+.dark .leaflet-popup-content-wrapper, .dark .leaflet-popup-tip { background: #1b2420; color: #e5ece8; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff !important; }
+  .app-shell, .app-frame, .app-scroll { height: auto !important; overflow: visible !important; display: block !important; }
+  .no-print { display: none !important; }
+}
+
+/* ---------- phone: notch / gesture bar (Capacitor sets --safe-area-inset-*, browsers use env()) ---------- */
+:root {
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 1023px) {
+  .app-shell { padding-top: var(--sat); }
+  .bottom-nav { padding-bottom: max(var(--sab), 12px); }
+  /* the floating assistant button sits above the tab bar */
+  .chat-fab { bottom: calc(84px + var(--sab)) !important; }
+  .toast-stack { bottom: calc(92px + var(--sab)) !important; }
+  /* larger touch targets on phones */
+  .input { min-height: 48px; font-size: 16px; }
+}
+
+/* grid cells may shrink below their content's natural width (long titles truncate instead of widening the page) */
+.app-scroll .grid > * { min-width: 0; }
+@media (max-width: 1023px) {
+  .app-scroll { overflow-x: hidden; }
+}
+@media (max-width: 639px) {
+  header .icon-btn { height: 2.375rem; width: 2.375rem; }
+  header .report-btn { height: 2.375rem; width: 2.375rem; }
+}
+
+/* page transitions: a short fade and rise on every page change (skipped when the user prefers less motion) */
+@keyframes page-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.page-enter { animation: page-in .22s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .page-enter, .animate-pop, .animate-fadein { animation: none !important; } }
+
+/* ---------- smoothness ----------
+   Background blur is recalculated whenever anything behind it moves. On phones (Android WebView) and over the
+   live camera video that costs frames, so it is switched off there; those surfaces are already nearly opaque. */
+@media (pointer: coarse) {
+  /* except the phone menu bar and slide-out menu: one small blurred surface is cheap (the iOS glass look) */
+  *:not(.ios-glass):not(.ios-drawer), *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+.live-cam *, .live-cam *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* the page scrolls on the compositor; momentum scrolling on iOS; no grey flash when tapping on Android */
+html { -webkit-tap-highlight-color: transparent; }
+main, [data-scroll] { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* respect "reduce motion" everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+/* the admin menu fits a normal screen; on a very short window it still scrolls, without a visible bar */
+.admin-nav { scrollbar-width: none; }
+.admin-nav::-webkit-scrollbar { display: none; }
+/* sign-in: floating glass facts and a fine gradient edge on the card */
+.auth-chip { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: auth-float 7s ease-in-out infinite; will-change: transform; }
+@keyframes auth-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -10px, 0); } }
+.auth-card { background: linear-gradient(140deg, rgb(94 234 212 / .7), rgb(255 255 255 / .15) 35%, rgb(167 139 250 / .6)); box-shadow: 0 30px 80px -30px rgb(6 20 42 / .45); }
+.dark .auth-card { background: linear-gradient(140deg, rgb(94 234 212 / .45), rgb(255 255 255 / .06) 35%, rgb(167 139 250 / .4)); }
+
+/* urgent alert: a slow red glow around the card */
+@keyframes alert-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(239 68 68 / .55); } 50% { box-shadow: 0 0 0 18px rgb(239 68 68 / 0); } }
+.alert-pulse { animation: alert-pulse 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .alert-pulse { animation: none; } }
+
+/* Text weight (Settings → Appearance → Zoom & text). "Bold" is the default; headings and buttons stay a step above. */
+html[data-weight='bold'] body { font-weight: 520; }
+html[data-weight='bold'] .font-normal { font-weight: 500; }
+html[data-weight='bold'] .font-medium { font-weight: 600; }
+html[data-weight='bold'] .font-semibold { font-weight: 680; }
+html[data-weight='bolder'] body { font-weight: 600; }
+html[data-weight='bolder'] .font-normal { font-weight: 580; }
+html[data-weight='bolder'] .font-medium { font-weight: 680; }
+html[data-weight='bolder'] .font-semibold { font-weight: 750; }
+html[data-weight='bolder'] .font-bold, html[data-weight='bolder'] h1, html[data-weight='bolder'] h2, html[data-weight='bolder'] h3 { font-weight: 800; }
+html[data-weight='regular'] body { font-weight: 420; }
+/* alignment: icons never shrink, numbers line up in columns */
+svg.lucide { flex-shrink: 0; }
+.tabular-nums, td, th { font-variant-numeric: tabular-nums; }
+
+/* heartbeat line under the 3D body: drifts slowly; still for people who prefer less motion */
+.sf-ecg path { stroke-dasharray: 600; animation: sf-ecg 6s linear infinite; }
+@keyframes sf-ecg { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .sf-ecg path { animation: none; stroke-dasharray: none; } }
+
+/* ---------- phone menu: iOS-style frosted glass ---------- */
+.ios-glass {
+  background: rgb(255 255 255 / .68);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid rgb(255 255 255 / .65);
+  box-shadow: 0 10px 34px -8px rgb(15 23 42 / .28), 0 2px 6px rgb(15 23 42 / .06), inset 0 1px 0 rgb(255 255 255 / .85);
+}
+.dark .ios-glass {
+  background: rgb(28 30 36 / .66);
+  border-color: rgb(255 255 255 / .09);
+  box-shadow: 0 12px 36px -8px rgb(0 0 0 / .65), inset 0 1px 0 rgb(255 255 255 / .07);
+}
+.ios-tab { transition: color .2s ease, transform .2s ease; }
+.ios-tab .ios-pill { transition: opacity .25s ease, transform .25s cubic-bezier(.2, .8, .2, 1); opacity: 0; transform: scale(.7); }
+.ios-tab[aria-current="page"] .ios-pill { opacity: 1; transform: scale(1); }
+.ios-tab[aria-current="page"] svg { transform: translateY(-1px) scale(1.06); }
+.ios-tab svg { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.ios-tab:active svg { transform: scale(.9); }
+@media (prefers-reduced-motion: reduce) { .ios-tab, .ios-tab svg, .ios-tab .ios-pill { transition: none; } }
+/* the phone's slide-out menu: the same glass */
+@media (max-width: 1023px) {
+  .ios-drawer { background: rgb(255 255 255 / .78); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px);
+    border-right: 1px solid rgb(255 255 255 / .6); border-radius: 0 28px 28px 0; }
+  .dark .ios-drawer { background: rgb(22 24 30 / .78); border-right-color: rgb(255 255 255 / .08); }
+}
+
+/* ---------- phones: smoothness ----------
+   The glass bar is redrawn over moving content on every scroll frame: a smaller blur radius costs a fraction and
+   looks the same at this size; it gets its own compositor layer. Decorative loops stop (they repaint every frame). */
+@media (pointer: coarse) {
+  .ios-glass { -webkit-backdrop-filter: saturate(170%) blur(12px); backdrop-filter: saturate(170%) blur(12px); transform: translateZ(0); }
+  /* the slide-out menu: a solid panel that only slides (a blur behind a moving panel is recalculated every frame,
+     which made opening the menu stutter); it keeps its own GPU layer so the slide costs no repaint */
+  .ios-drawer { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgb(var(--surface)) !important;
+    transition: transform .26s cubic-bezier(.2, .8, .2, 1) !important; will-change: transform; contain: layout paint;
+    box-shadow: 0 0 40px -8px rgb(0 0 0 / .35); }
+  .sf-ecg path { animation: none; stroke-dasharray: none; }
+  .auth-chip { animation: none; will-change: auto; }
+  .alert-pulse { animation-iteration-count: 3; }
+  main img { content-visibility: auto; }
+}
+
+/* admin panel: one fixed size (no pinch-zoom, no sideways drift, no rubber-band scrolling of the whole page) */
+html.fixed-size, html.fixed-size body { overflow: hidden; overscroll-behavior: none; }
+html.fixed-size .admin-main { min-width: 0; }
+
+/* phones: the background heartbeat line is drawn still (its endless animation repaints the whole width every
+   frame, which keeps the phone's graphics chip busy and warm) */
+@media (pointer: coarse) { .sf-ecg path { animation: none; stroke-dasharray: none; } }

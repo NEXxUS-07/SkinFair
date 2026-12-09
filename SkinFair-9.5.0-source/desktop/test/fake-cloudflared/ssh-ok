@@ -1,0 +1,5 @@
+#!/bin/sh
+# stand-in for ssh -R to localhost.run: prints the address it was given, then stays up; opens nothing
+echo "Connect to http://sample-test-1234.lhr.life or https://sample-test-1234.lhr.life"
+echo "sample-test-1234.lhr.life tunneled with tls termination, https://sample-test-1234.lhr.life"
+sleep 60
