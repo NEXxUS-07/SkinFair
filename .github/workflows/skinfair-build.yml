@@ -1,0 +1,154 @@
+name: Build SkinFair Android and Linux release artifacts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: SkinFair-9.5.0-source
+
+jobs:
+  android:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: SkinFair-9.5.0-source/frontend/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+
+      - name: Firebase config for push notifications (optional secret GOOGLE_SERVICES_JSON, base64)
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: if [ -n "$GSJ" ]; then echo "$GSJ" | base64 -d > frontend/android/app/google-services.json; fi
+
+      - name: Build the web UI into the Android project
+        working-directory: SkinFair-9.5.0-source/frontend
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Configure Android release signing
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Configure the existing Android release signing secrets before building an upgrade."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/release.jks" "$KS_PASS" "$KEY_ALIAS" "$KEY_PASS" > frontend/android/keystore.properties
+
+      - name: Build the APK
+        working-directory: SkinFair-9.5.0-source/frontend/android
+        run: |
+          trap 'rm -f keystore.properties "$RUNNER_TEMP/release.jks"' EXIT
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../../SkinFair-AI.apk
+
+      - name: Verify the APK can upgrade the published 9.5.0 app
+        run: |
+          set -o pipefail
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          certificate() {
+            "$APKSIGNER" verify --print-certs "$1" | sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' | sort
+          }
+          previous=$(certificate ../SkinFair-9.5.0.apk)
+          current=$(certificate SkinFair-AI.apk)
+          if [ -z "$previous" ] || [ "$previous" != "$current" ]; then
+            echo "::error::The release APK signer does not match the published 9.5.0 APK."
+            exit 1
+          fi
+
+      - name: Name it with the version
+        run: |
+          V=$(node -p "require('./frontend/package.json').version")
+          cp SkinFair-AI.apk "SkinFair-AI-$V.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: SkinFair-9.5.0-source/SkinFair-AI*.apk
+          if-no-files-found: error
+
+  build:
+    needs: android
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: SkinFair-9.5.0-source/backend/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Python dependencies
+        shell: bash
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r backend/requirements.txt "pyinstaller>=6.10"
+
+      - name: Offline CLIP weights for the skin screener
+        run: python scripts/export_clip.py
+
+      - name: Build the web UI
+        working-directory: SkinFair-9.5.0-source/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Bundle the backend (PyInstaller)
+        working-directory: SkinFair-9.5.0-source/backend
+        run: pyinstaller --noconfirm skinfair-server.spec
+
+      - name: Copy backend into the desktop app
+        shell: bash
+        run: |
+          mkdir -p desktop/backend-dist
+          cp -R backend/dist/skinfair-server desktop/backend-dist/
+
+      - name: Bundle the Android app (offered to phones that scan the desktop QR code)
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: SkinFair-9.5.0-source/apk
+      - shell: bash
+        run: |
+          mkdir -p desktop/android && cp apk/SkinFair-AI.apk desktop/android/SkinFair-AI.apk
+          V=$(node -p "require('./frontend/package.json').version")
+          printf '{"version":"%s","versionCode":%s}\n' "$V" "$(grep -o 'versionCode [0-9]*' frontend/android/app/build.gradle | grep -o '[0-9]*')" > desktop/android/SkinFair-AI.json
+
+      - name: Build Linux AppImage
+        working-directory: SkinFair-9.5.0-source/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm ci
+          npx electron-builder --linux AppImage --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: SkinFair-9.5.0-source/desktop/dist/*.AppImage
+          if-no-files-found: error
