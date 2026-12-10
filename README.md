@@ -68,6 +68,14 @@ Both heads are logistic-regression classifiers on frozen CLIP ViT-B/32 embedding
 - **Model card.** Architecture, data, training curves, metrics, intended use and limitations.
 - **Interface.** Light, dark or system theme. A ⌘K / Ctrl+K command palette, a collapsible sidebar, toast notifications, skeleton loading states, and layouts that work on phones.
 
+## What's new in v9.6
+
+- **Melanoma is called more often when it might be there.** An analysis now reports melanoma first whenever its probability reaches 20%, even if another class scores higher. On the HAM10000 test split this raises melanoma recall from 57% to 84%, while precision falls from 70% to 51% (more referrals that turn out benign). Balanced accuracy goes from 0.707 to 0.721. The threshold was chosen on the validation split by `ml/tune_melanoma.py` and is stored in `models/ensemble.json` (`melanoma_threshold`). It applies to full analyses and the live camera.
+- **Changeable fixed internet address in the phone app.** Settings → Phone → *Fixed internet address*: enter the clinic's https address, tap *Test and save*. The phone checks that it is a SkinFair server, then uses it in place of the address built into the app when it looks for the server and when it shares the app. *Use the built-in address* goes back.
+- **Continuous integration runs again.** The GitHub Actions workflows are at the repository root, so tests, dependency audits and release builds run on every push.
+- **More tests.** New frontend tests for Predict, Settings and Dashboard, and backend tests for the melanoma threshold.
+- **Signing key removed from the repository.** The Android signing key is no longer in the repository, and a `.gitignore` keeps keys and keystores out.
+
 ## What's new in v9.5
 
 - **Phone app updates for everyone:**
