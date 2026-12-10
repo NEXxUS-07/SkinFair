@@ -24,8 +24,8 @@ import { useDashboard } from '../hooks/useMetrics'
 import { mediaUrl, metricsApi } from '../utils/api'
 import { CLASS_META, fmtDay, num, pct, timeAgo } from '../utils/classes'
 
-const firstName = (n) => (n || '').split(' ').filter((p) => !/^(dr|prof|mr|ms|mrs)\.?$/i.test(p))[0] || 'there'
-const grade = (s) => (s == null ? '—' : s >= 0.85 ? 'A' : s >= 0.75 ? 'B' : s >= 0.65 ? 'C' : 'D')
+export const firstName = (n) => (n || '').split(' ').filter((p) => !/^(dr|prof|mr|ms|mrs)\.?$/i.test(p))[0] || 'there'
+export const grade = (s) => (s == null ? '—' : s >= 0.85 ? 'A' : s >= 0.75 ? 'B' : s >= 0.65 ? 'C' : 'D')
 const Scale = ShieldCheck
 
 /* ---------- tiny inline charts for the metric tiles (reference: vitals cards) ---------- */
