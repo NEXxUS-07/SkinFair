@@ -1,4 +1,4 @@
-import { ONLINE_SERVER, getServer, isNative, nativeShare } from './native'
+import { getServer, homeServer, isNative, nativeShare } from './native'
 
 const local = (u) => /\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(u || '')
 
@@ -6,7 +6,7 @@ const local = (u) => /\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(u || '')
  *  else the clinic's fixed internet address (a desktop-only address like 127.0.0.1 is no use to anyone else). */
 export function appBase() {
   const here = isNative ? getServer() : window.location.origin
-  return (here && !local(here) ? here : ONLINE_SERVER).replace(/\/+$/, '')
+  return (here && !local(here) ? here : homeServer()).replace(/\/+$/, '')
 }
 
 /** Links for the app: the landing page (on the Android-app or web-app choice), the APK file and the web app. */

@@ -16,6 +16,7 @@ const KEY_BIOMETRIC = 'skinfair_biometric'
 const KEY_KNOWN = 'skinfair_known_servers'   // every address this server was reached at (Wi-Fi, internet, fixed name)
 const KEY_SERVER_ID = 'skinfair_server_id'   // the server's stable id, to be sure a new address is the same server
 const KEY_PROFILE = 'skinfair_profile'
+const KEY_HOME = 'skinfair_home_server'      // the clinic's fixed internet address, if the user changed it
 const KEY_DEVICE = 'skinfair_device_id'      // this phone's own random id (an administrator approves each phone once)       // last signed-in profile: the app opens signed in even when offline
 
 let server = ''
@@ -23,6 +24,9 @@ let server = ''
 // and always tries it when looking for the computer again
 export const ONLINE_SERVER = (import.meta.env.VITE_ONLINE_SERVER || 'https://garland-speller-applaud.ngrok-free.dev').replace(/\/+$/, '')
 // the channel where clinic computers that chose "Go live for phones" announce their address
+let home = ''   // the fixed address saved in Settings -> Phone; empty: the built-in ONLINE_SERVER
+/** The clinic's fixed internet address: the one saved in Settings, otherwise the one built into the app. */
+export const homeServer = () => home || ONLINE_SERVER
 export const PUBLIC_CHANNEL = 'skinfair-clinic-5b393183c65394518ac45b489ba91016'
 let accessToken = null
 let refreshToken = null
@@ -45,11 +49,12 @@ export async function initNative() {
   if (!isNative) return
   const { P } = await prefsModule()
   // all saved values at once (one bridge round each, in parallel), so the app opens faster
-  const [sv, rt, rl, sid, kn, pf, dv] = await Promise.all([KEY_SERVER, KEY_REFRESH, KEY_RELAY, KEY_SERVER_ID, KEY_KNOWN, KEY_PROFILE, KEY_DEVICE]
+  const [sv, rt, rl, sid, kn, pf, dv, hm] = await Promise.all([KEY_SERVER, KEY_REFRESH, KEY_RELAY, KEY_SERVER_ID, KEY_KNOWN, KEY_PROFILE, KEY_DEVICE, KEY_HOME]
     .map((key) => P.get({ key }).then((r) => r.value).catch(() => null)))
-  server = sv || ONLINE_SERVER
+  home = hm ? normalizeServer(hm) : ''
+  server = sv || homeServer()
   // an old one-time tunnel address (trycloudflare) never comes back: use the clinic's fixed address instead
-  if (/trycloudflare\.com/i.test(server)) server = ONLINE_SERVER
+  if (/trycloudflare\.com/i.test(server)) server = homeServer()
   refreshToken = rt || null
   relay = rl || ''
   serverId = sid || ''
@@ -58,7 +63,7 @@ export async function initNative() {
   deviceId = dv || ''
   // open the connection (DNS, TLS) to the server now, while the app draws its first screen
   warmUp(server)
-  if (server !== ONLINE_SERVER) warmUp(ONLINE_SERVER)
+  if (server !== homeServer()) warmUp(homeServer())
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(deviceId)) {
     const b = new Uint8Array(18)
     crypto.getRandomValues(b)
@@ -110,17 +115,18 @@ async function useAddress(url) {
 export async function findServer() {
   if (!isNative || !server) return { ok: false }
   const same = (r) => r.ok && (!serverId || !r.id || r.id === serverId)
-  const tries = [...new Set([server, ONLINE_SERVER, ...known].filter(Boolean))]
+  const fixed = homeServer()
+  const tries = [...new Set([server, fixed, ...known].filter(Boolean))]
   const first = await new Promise((resolve) => {
     let left = tries.length
     if (!left) resolve(null)
     tries.forEach((u) => probeServer(u, 6000).then((r) => {
-      if (same(r) || (u === ONLINE_SERVER && r.ok)) resolve(u)
+      if (same(r) || (u === fixed && r.ok)) resolve(u)
       else if (--left === 0) resolve(null)
     }))
   })
   if (first) {
-    if (first === ONLINE_SERVER) {
+    if (first === fixed) {
       const r = await probeServer(first, 6000)
       if (r.id && r.id !== serverId) { serverId = r.id; const { P } = await prefsModule(); await P.set({ key: KEY_SERVER_ID, value: serverId }) }
     }
@@ -200,6 +206,27 @@ export async function setServer(url, channel) {
   if (server) await saveKnown([server]); else await saveKnown([])
   serverId = ''
   await P.remove({ key: KEY_SERVER_ID })
+}
+
+/**
+ * Save the clinic's fixed internet address (Settings -> Phone), used in place of the one built into the app when
+ * looking for the server. The address must answer as a SkinFair server. An empty url goes back to the built-in one.
+ * Returns {ok, message, url}.
+ */
+export async function setHomeServer(url) {
+  const { P } = await prefsModule()
+  if (!String(url || '').trim()) {
+    home = ''
+    await P.remove({ key: KEY_HOME })
+    return { ok: true, message: 'Using the built-in address.', url: ONLINE_SERVER }
+  }
+  const u = normalizeServer(url)
+  if (!/^https:\/\//.test(u)) return { ok: false, message: 'The fixed internet address must start with https://.' }
+  const r = await probeServer(u, 8000)
+  if (!r.ok) return { ok: false, message: r.message || 'That address did not answer.' }
+  home = u
+  await P.set({ key: KEY_HOME, value: home })
+  return { ok: true, message: r.message, url: home }
 }
 
 /** The private channel name in a desktop QR code (…/get-app#rc=skinfair-…), if any. */

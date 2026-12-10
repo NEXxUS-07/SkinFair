@@ -140,3 +140,63 @@ describe('phone app finds its server again', () => {
     expect(await n.discoverClinic()).toBe('http://192.168.5.23:8787')
   })
 })
+
+describe('fixed internet address (Settings -> Phone)', () => {
+  beforeEach(() => { store.clear(); vi.resetModules(); netInfo = { addresses: [], gateways: [] } })
+
+  it('uses the built-in address until one is saved', async () => {
+    const n = await import('./native')
+    await n.initNative()
+    expect(n.homeServer()).toBe(n.ONLINE_SERVER)
+    expect(n.getServer()).toBe(n.ONLINE_SERVER)
+  })
+
+  it('saves an address that answers as a SkinFair server and uses it on the next start', async () => {
+    globalThis.fetch = vi.fn(async (url) => {
+      if (url.startsWith('https://clinic.example.com/api/health')) return health('srv1')
+      throw new Error('unreachable')
+    })
+    let n = await import('./native')
+    await n.initNative()
+    const r = await n.setHomeServer('clinic.example.com')
+    expect(r).toMatchObject({ ok: true, url: 'https://clinic.example.com' })
+    expect(store.get('skinfair_home_server')).toBe('https://clinic.example.com')
+    vi.resetModules()
+    n = await import('./native')
+    await n.initNative()
+    expect(n.homeServer()).toBe('https://clinic.example.com')
+    expect(n.getServer()).toBe('https://clinic.example.com')
+  })
+
+  it('refuses an address that does not answer, or that is not https', async () => {
+    globalThis.fetch = vi.fn(async () => { throw new Error('unreachable') })
+    const n = await import('./native')
+    await n.initNative()
+    expect((await n.setHomeServer('https://nobody.example.com')).ok).toBe(false)
+    expect((await n.setHomeServer('http://192.168.1.5:8787')).ok).toBe(false)
+    expect(store.has('skinfair_home_server')).toBe(false)
+  })
+
+  it('finds the server at the saved fixed address when the current one is gone', async () => {
+    store.set('skinfair_home_server', 'https://clinic.example.com')
+    store.set('skinfair_server', 'https://old.example.com')
+    store.set('skinfair_refresh', 'R1')
+    globalThis.fetch = vi.fn(async (url) => {
+      if (url.startsWith('https://clinic.example.com')) return health('srv1')
+      throw new Error('unreachable')
+    })
+    const n = await import('./native')
+    await n.initNative()
+    expect(await n.findServer()).toMatchObject({ ok: true, changed: true, url: 'https://clinic.example.com' })
+    expect(n.getRefreshToken()).toBe('R1')
+  })
+
+  it('an empty address goes back to the built-in one', async () => {
+    store.set('skinfair_home_server', 'https://clinic.example.com')
+    const n = await import('./native')
+    await n.initNative()
+    await n.setHomeServer('')
+    expect(n.homeServer()).toBe(n.ONLINE_SERVER)
+    expect(store.has('skinfair_home_server')).toBe(false)
+  })
+})

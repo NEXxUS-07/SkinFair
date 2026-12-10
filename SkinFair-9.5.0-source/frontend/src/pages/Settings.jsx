@@ -14,7 +14,7 @@ import useAsync from '../hooks/useAsync'
 import api, { adminApi, authApi, download, errorMessage, metricsApi, myDataApi, notificationApi, passkeyApi } from '../utils/api'
 import { createPasskey, passkeyError, passkeysSupported } from '../utils/webauthn'
 import { desktop, isDesktop } from '../utils/desktop'
-import { biometricAvailable, biometricEnabled, getServer, instantAlertsOn, isNative, setBiometric, setInstantAlerts, setServer, startBackgroundCheck, unlockWithBiometric } from '../utils/native'
+import { ONLINE_SERVER, biometricAvailable, biometricEnabled, getServer, homeServer, instantAlertsOn, isNative, setBiometric, setHomeServer, setInstantAlerts, setServer, startBackgroundCheck, unlockWithBiometric } from '../utils/native'
 import { fmtDate, timeAgo } from '../utils/classes'
 import { WEIGHTS, ZOOM_MAX, ZOOM_MIN, getWeight, getZoom, onDisplayChange, setWeight, setZoom, zoomBy } from '../utils/display'
 import { deviceTimeZone, setTimeSettings, timeZones, tzOptions, useNow, useTimeSettings } from '../utils/clock'
@@ -872,6 +872,37 @@ function InstantAlerts() {
   )
 }
 
+/** The clinic's fixed internet address the phone falls back to when it looks for its server. */
+export function FixedAddress() {
+  const toast = useToast()
+  const [addr, setAddr] = useState(() => homeServer())
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const save = async (value) => {
+    setBusy(true); setErr('')
+    const r = await setHomeServer(value)
+    setBusy(false)
+    if (!r.ok) return setErr(r.message)
+    setAddr(r.url)
+    toast.success('Fixed address saved', r.message)
+  }
+  return (
+    <Card>
+      <CardHeader icon={Globe2} title="Fixed internet address" subtitle="Where the phone looks for the clinic's server when it can't find it on the Wi-Fi" />
+      <div className="space-y-3 p-5 text-[15px]">
+        <label className="block"><span className="label">Address</span>
+          <input className="input font-mono" value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="https://my-clinic.example.com" aria-label="Fixed internet address" />
+        </label>
+        {err && <ErrorAlert title="Not saved" message={err} />}
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => save(addr)} disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Test and save</Button>
+          {addr !== ONLINE_SERVER && <Button variant="secondary" onClick={() => save('')} disabled={busy}>Use the built-in address</Button>}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
 function Phone() {
   const toast = useToast()
   const { logout } = useAuth()
@@ -895,6 +926,7 @@ function Phone() {
           <Button variant="secondary" onClick={change}>Change server</Button>
         </div>
       </Card>
+      <FixedAddress />
       <InstantAlerts />
       <Card>
         <CardHeader icon={Fingerprint} title="App lock" subtitle="Ask for your fingerprint, face or screen lock when the app opens" />
