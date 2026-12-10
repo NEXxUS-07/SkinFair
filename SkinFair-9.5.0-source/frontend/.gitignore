@@ -5,4 +5,5 @@ test-results/
 public/models/*
 !public/models/body.bin
 !public/models/body.json
+!public/models/avatar-figure.glb
 public/ort/

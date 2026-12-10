@@ -1,2 +1,4 @@
 *.AppImage.part* filter=lfs diff=lfs merge=lfs -text
 *.zip filter=lfs diff=lfs merge=lfs -text
+SkinFair-9.5.0-source/models/detector/best.onnx filter=lfs diff=lfs merge=lfs -text
+SkinFair-9.5.0-source/models/clip-vision/model.safetensors filter=lfs diff=lfs merge=lfs -text

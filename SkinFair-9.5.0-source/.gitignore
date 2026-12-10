@@ -24,12 +24,10 @@ certs/
 *.pem
 backend/.secret_key
 backend/outbox/
-models/clip-vision/
 
 # Android release signing key and its password (keep a private backup; never commit)
 android-signing/
 frontend/android/keystore.properties
 models/panderm/
-models/detector/*.onnx
 backend/skinfair.db-shm
 backend/skinfair.db-wal
