@@ -22,7 +22,8 @@ ROLES = ["super_admin", "admin", "clinician", "researcher", "patient"]
 # patients get the simple app: camera, finding care and the assistant (not batch analysis or the image generator)
 PATIENT_FEATURES = {"assistant", "live_camera", "care_finder", "messages", "appointments", "spot_finder", "second_opinion",
                     "pdf_report", "share", "lesion_tracking", "library", "weather", "body_map",
-                    "look_switch", "share_app", "instant_alerts", "motion_background", "update_prompt"}
+                    "look_switch", "share_app", "instant_alerts", "motion_background", "update_prompt",
+                    "deep_analysis", "photo_guide"}
 FEATURES = {"assistant": "AI assistant", "generator": "Synthetic generator", "live_camera": "Live camera",
             "care_finder": "Find care nearby", "batch": "Batch analysis",
             "messages": "Messages with the care team", "send_alerts": "Send alerts (with tones)",
@@ -35,7 +36,9 @@ FEATURES = {"assistant": "AI assistant", "generator": "Synthetic generator", "li
             "full_dashboard": "Full dashboard (charts, AI and data)", "look_switch": "Switch between new and old look",
             "share_app": "Share the app button", "instant_alerts": "Instant alerts switch",
             "motion_background": "Moving dot background", "swipe_review": "Swipe to approve reviews on phones",
-            "update_prompt": "Update prompt in the phone app"}
+            "update_prompt": "Update prompt in the phone app",
+            # 9.7.1
+            "deep_analysis": "Deep analysis (heat map, spots, skin conditions)", "photo_guide": "Photo guide before the camera"}
 
 
 def _defaults() -> dict:

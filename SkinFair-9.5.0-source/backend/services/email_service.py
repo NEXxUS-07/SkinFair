@@ -18,6 +18,7 @@ import ssl
 import threading
 import time
 import uuid
+from pathlib import Path
 from urllib.parse import urlparse
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -43,6 +44,19 @@ class Email:
 
 
 # ------------------------------------------------------------------ layout
+EMBER = "#FF4F1A"
+HEADER_CID = "sf-header@skinfair"
+_ART = Path(__file__).resolve().parents[1] / "email_art" / "header.gif"
+
+
+def _with_art(e: Email) -> Email:
+    """Attach the animated header (backend/email_art/header.gif, made by tools/make_email_art.py) when the e-mail
+    shows it. Missing file: the header's dark background and alt text still show."""
+    if f"cid:{HEADER_CID}" in e.html and not any(c == HEADER_CID for c, _, _ in e.images) and _ART.is_file():
+        e.images = [*e.images, (HEADER_CID, _ART.read_bytes(), "gif")]
+    return e
+
+
 def _layout(title: str, intro: str, button: tuple[str, str] | None = None, body: str = "", footer: str = "",
             cards: tuple[str, str] | None = None) -> str:
     """The SkinFair e-mail: a gradient header, the sender's ID card (the care team when no person sent it), the
@@ -53,30 +67,37 @@ def _layout(title: str, intro: str, button: tuple[str, str] | None = None, body:
         button = None
     if button:
         label, url = button
-        btn = (f'<table cellpadding="0" cellspacing="0" role="presentation" style="margin:26px 0 8px"><tr><td style="border-radius:14px;'
-               f'background:{BRAND};background-image:linear-gradient(135deg,#22C55E 0%,{BRAND} 50%,#0F766E 100%)">'
-               f'<a href="{html.escape(url, quote=True)}" style="display:inline-block;padding:14px 26px;color:#fff;'
-               f'text-decoration:none;font-weight:700;font-size:15px;letter-spacing:.02em">{html.escape(label)} &rarr;</a></td></tr></table>'
+        btn = (f'<table cellpadding="0" cellspacing="0" role="presentation" style="margin:26px 0 8px"><tr><td class="sf-btn" style="border-radius:999px;'
+               f'background:{EMBER};background-image:linear-gradient(135deg,#FF7A4D 0%,{EMBER} 55%,#E8400F 100%)">'
+               f'<a href="{html.escape(url, quote=True)}" style="display:inline-block;padding:15px 30px;color:#fff;'
+               f'text-decoration:none;font-weight:800;font-size:15px;letter-spacing:.01em">{html.escape(label)} &rarr;</a></td></tr></table>'
                f'<p style="font-size:12px;color:#94A3B8;margin:10px 0 0">If the button does not work, copy this link:<br>'
                f'<span style="word-break:break-all;color:#64748B">{html.escape(url)}</span></p>')
     sender, patient = cards if cards else (email_cards.sender_html(email_cards.sender_card(None, None), None), "")
     app = html.escape(settings.APP_NAME)
     return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light"></head>
-<body style="margin:0;background:#E9EEF3;font-family:{email_cards.FONT};color:#0F172A">
+<meta name="color-scheme" content="light">
+<style>
+@keyframes sf-in{{from{{opacity:0;transform:translateY(14px)}}to{{opacity:1;transform:none}}}}
+@keyframes sf-pulse{{0%{{box-shadow:0 0 0 0 rgba(255,79,26,.55)}}100%{{box-shadow:0 0 0 16px rgba(255,79,26,0)}}}}
+@keyframes sf-bar{{from{{background-position:0 0}}to{{background-position:200% 0}}}}
+.sf-card{{animation:sf-in .8s cubic-bezier(.16,1,.3,1) both}}
+.sf-body{{animation:sf-in .8s .25s cubic-bezier(.16,1,.3,1) both}}
+.sf-btn{{animation:sf-pulse 2.2s 1.2s ease-out infinite}}
+.sf-bar{{background-size:200% 100%!important;animation:sf-bar 3s linear infinite}}
+@media (prefers-reduced-motion:reduce){{.sf-card,.sf-body,.sf-btn,.sf-bar{{animation:none}}}}
+</style></head>
+<body style="margin:0;background:#EDEDED;font-family:{email_cards.FONT};color:#0F172A">
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="padding:28px 10px"><tr><td align="center">
-<table width="600" cellpadding="0" cellspacing="0" role="presentation" style="max-width:600px;width:100%;background:#fff;border-radius:24px;
-overflow:hidden;box-shadow:0 24px 60px -30px rgba(15,23,42,.45)">
-<tr><td style="background:#064E3B;background-image:linear-gradient(135deg,#052e2b 0%,#065F46 45%,#0D9488 100%);padding:26px 30px 24px">
-<table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
-<td><span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border-radius:10px;background:#fff;
-color:{BRAND};font-weight:900;font-size:20px;vertical-align:middle">&#10010;</span>
-<span style="font-size:19px;font-weight:800;color:#fff;vertical-align:middle;margin-left:8px;letter-spacing:.02em">{app}</span></td>
-<td align="right" style="font-size:11px;font-weight:700;letter-spacing:.18em;color:#A7F3D0;text-transform:uppercase">Skin health</td>
-</tr></table>
-<h1 style="font-size:24px;line-height:1.25;margin:22px 0 0;color:#fff;font-weight:800">{html.escape(title)}</h1>
+<table class="sf-card" width="600" cellpadding="0" cellspacing="0" role="presentation" style="max-width:600px;width:100%;background:#fff;border-radius:28px;
+overflow:hidden;box-shadow:0 24px 60px -30px rgba(0,0,0,.45)">
+<tr><td style="background:#0B0B0C;line-height:0;font-size:0"><img src="cid:{HEADER_CID}" width="600" alt="{app} - AI skin check"
+style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#fff;font-size:20px;font-weight:800;line-height:1.4;background:#0B0B0C"></td></tr>
+<tr><td style="background:#0B0B0C;padding:4px 30px 28px">
+<h1 style="font-size:26px;line-height:1.2;margin:0;color:#fff;font-weight:800;letter-spacing:-.01em">{html.escape(title)}</h1>
+<div class="sf-bar" style="margin-top:16px;height:4px;border-radius:4px;background:{EMBER};background-image:linear-gradient(90deg,{EMBER} 0%,#FFB199 25%,{EMBER} 50%,#FFB199 75%,{EMBER} 100%)"></div>
 </td></tr>
-<tr><td style="padding:26px 30px 8px">
+<tr><td class="sf-body" style="padding:26px 30px 8px">
 {sender}
 <p style="font-size:15px;line-height:1.65;color:#334155;margin:0">{intro}</p>
 {patient}{btn}{body}
@@ -266,11 +287,13 @@ def digest_email(to: str, name: str, stats: dict) -> Email:
 
 def drift_alert_email(to: str, name: str, report: dict) -> Email:
     link = f"{settings.PUBLIC_URL}/automations"
-    return Email(to, "Model monitoring alert: prediction mix changed",
-                 _layout("Prediction distribution drift", f"Hi {html.escape(name)}, the class mix of recent predictions "
-                         f"differs from the training data (total variation {report['tv_distance']:.2f}, threshold "
-                         f"{report['threshold']:.2f}). Check image quality and the patient population.", ("Open automations", link)),
-                 _text(f"Hi {name},", f"Drift detected: TV distance {report['tv_distance']:.2f}", link), link, "drift_alert")
+    reasons = report.get("reasons") or [f"class mix (total variation {report['tv_distance']:.2f})"]
+    why = " and ".join(reasons)
+    return Email(to, "Model monitoring alert: recent photos look different",
+                 _layout("Drift in recent analyses", f"Hi {html.escape(name)}, recent analyses differ from the training "
+                         f"data: {html.escape(why)}. Check the camera, lighting and the photo guide, and record biopsy "
+                         "results in Doctor review: they help retrain the model.", ("Open automations", link)),
+                 _text(f"Hi {name},", f"Drift detected: {why}", link), link, "drift_alert")
 
 
 # ------------------------------------------------------------------ transport
@@ -315,6 +338,7 @@ def normalize(cfg: dict) -> dict:
 
 
 def _build(e: Email, cfg: dict) -> EmailMessage:
+    e = _with_art(e)
     m = EmailMessage()
     m["Subject"] = e.subject
     name, addr = parseaddr(cfg.get("from") or settings.MAIL_FROM)
@@ -458,6 +482,7 @@ def friendly_error(exc: BaseException, cfg: dict) -> str:
 
 
 def _write_outbox(e: Email) -> None:
+    e = _with_art(e)
     d = settings.outbox_dir
     d.mkdir(parents=True, exist_ok=True)
     mid = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%S}-{uuid.uuid4().hex[:8]}"

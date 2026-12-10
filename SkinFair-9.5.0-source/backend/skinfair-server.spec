@@ -30,13 +30,14 @@ datas += [
     (str(BACKEND / "alembic"), "alembic"),
     (str(BACKEND / "gallery"), "gallery"),
     (str(BACKEND / "similar"), "similar"),
+    (str(BACKEND / "email_art"), "email_art"),   # the animated e-mail header
     (str(BACKEND / "alembic.ini"), "."),
     (str(ML), "ml"),                       # ml modules are imported from ML_DIR at runtime
     (str(ROOT / "sample_images"), "sample_images"),   # showcase data (Admin panel)
 ]
 binaries, hiddenimports = [], []
 for pkg in ("onnxruntime", "segno", "torchvision", "timm", "transformers", "safetensors", "pytorch_grad_cam", "shap", "diffusers", "albumentations",
-            "uvicorn", "sklearn", "jwt", "email_validator", "slowapi", "alembic", "cv2", "sentencepiece", "huggingface_hub"):
+            "uvicorn", "sklearn", "jwt", "email_validator", "slowapi", "alembic", "cv2", "sentencepiece", "huggingface_hub", "kernels"):
     d, b, h = collect_all(pkg)
     datas += d
     binaries += b
@@ -45,7 +46,7 @@ for pkg in ("onnxruntime", "segno", "torchvision", "timm", "transformers", "safe
 for pkg in ("requests", "tqdm", "regex", "packaging", "filelock", "numpy", "tokenizers", "huggingface-hub", "safetensors",
             "pyyaml", "torch", "torchvision", "transformers", "diffusers", "timm", "pillow", "fastapi", "starlette",
             "pydantic", "uvicorn", "sqlalchemy", "alembic", "scikit-learn", "scipy", "shap", "grad-cam", "anthropic",
-            "httpx", "email-validator", "importlib-metadata", "onnxruntime", "segno", "sentencepiece"):
+            "httpx", "email-validator", "importlib-metadata", "onnxruntime", "segno", "sentencepiece", "kernels", "peft"):
     try:
         datas += copy_metadata(pkg)
     except Exception:  # noqa: BLE001 - optional packages

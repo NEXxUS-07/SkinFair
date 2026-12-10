@@ -27,7 +27,7 @@ setup_logging()
 
 from database import SessionLocal, init_db  # noqa: E402
 from limiter import limiter  # noqa: E402
-from routers import (admin, analytics, appointments, assistant, auth, automations, care, conditions, dashboard, generate, history,  # noqa: E402
+from routers import (admin, maintenance, analytics, appointments, assistant, auth, automations, care, conditions, dashboard, generate, history,  # noqa: E402
                      casechat, live, messages, metrics, mydata, notifications, passkeys, predict, remotecam, review, share, skin_analyses, spots, superadmin)
 from services import automation_service, email_service, settings_service  # noqa: E402
 from services.auth_service import ensure_admin  # noqa: E402
@@ -78,7 +78,7 @@ app.add_middleware(SecurityMiddleware)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.TRUSTED_HOSTS)
 
 for r in (auth.router, predict.router, history.router, metrics.router, generate.router, dashboard.router,
-          admin.router, superadmin.router, superadmin.auth_router, care.router, review.router, share.router, passkeys.router, assistant.router, conditions.router, automations.router, live.router, review.public_router, remotecam.router, appointments.router, casechat.router, messages.router, mydata.router, analytics.router, spots.router, skin_analyses.router, notifications.router):
+          admin.router, superadmin.router, superadmin.auth_router, care.router, review.router, share.router, passkeys.router, assistant.router, conditions.router, automations.router, live.router, review.public_router, remotecam.router, appointments.router, casechat.router, messages.router, mydata.router, analytics.router, spots.router, skin_analyses.router, notifications.router, maintenance.router):
     app.include_router(r, prefix=settings.API_PREFIX)
 
 
@@ -205,6 +205,10 @@ def get_app(request: Request, app_: str = Query("", alias="app")):
     tips_apk, tips_web = [], ["Tap <b>Open the web app</b>, then sign in or create a patient account.",
                               "Add it to the home screen from the browser menu to open it like an app."]
     if apk:
+        if _apk_meta_reinstall():
+            tips_apk.append(f"<b>Had SkinFair before version {_h.escape(_apk_meta_reinstall())}?</b> Uninstall the old app first (long-press its icon, "
+                            "then Uninstall): this version is signed differently and Android will not install it over the old one. "
+                            "Your account and analyses stay on the server.")
         tips_apk.append("After the download, open the file and allow <b>Install unknown apps</b> when Android asks (only once).")
         tips_apk.append(f"Open SkinFair, tap <b>Scan the QR code</b> and scan the same code again, or type <code>{_h.escape(server)}</code>.")
     if "ngrok" in host:
@@ -282,7 +286,9 @@ def app_version():
         except ValueError:
             meta = {}
     return {"available": True, "version": meta.get("version"), "version_code": meta.get("versionCode"),
-            "size": apk.stat().st_size, "url": "/download/skinfair-ai.apk", "sha256": meta.get("sha256")}
+            "size": apk.stat().st_size, "url": "/download/skinfair-ai.apk", "sha256": meta.get("sha256"),
+            # older apps were signed with another key: Android only installs this one after the old app is removed
+            "reinstall_below": meta.get("reinstallBelow")}
 
 
 @app.get(f"{settings.API_PREFIX}/admin/app-update", tags=["app"])
@@ -300,6 +306,16 @@ def app_update_announce(me=Depends(require_admin)):
         raise HTTPException(404, "No phone app is included in this installation")
     with SessionLocal() as db:
         return app_update.announce(db, _apk(), me.email)
+
+
+def _apk_meta_reinstall() -> str | None:
+    import json as _json
+    apk = _apk()
+    side = apk.with_suffix(".json") if apk else None
+    try:
+        return _json.loads(side.read_text()).get("reinstallBelow") if side and side.is_file() else None
+    except ValueError:
+        return None
 
 
 @app.get("/download/skinfair-ai.apk", include_in_schema=False)

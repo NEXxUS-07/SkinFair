@@ -233,7 +233,7 @@ export default function Login() {
   const googleApp = async () => {
     setError(''); setGBusy(true)
     try {
-      const res = await googleNativeSignIn(providers.google_app_client_id)
+      const res = await googleNativeSignIn(providers.google_app_client_id, { browser: !!providers.google_app_browser })
       if (res?.mfa_required) setMfa(res)
       else { setUser(res.user); done() }
     } catch (err) {
@@ -253,7 +253,7 @@ export default function Login() {
     setResent(true)
   }
 
-  const showGoogle = isNative ? !!providers.google_app_client_id : !!providers.google
+  const showGoogle = isNative ? !!(providers.google_app_client_id || providers.google_app_browser) : !!providers.google
   if (providers.setup_required) return <AuthShell><FirstAccount /></AuthShell>
   if (mfa) return <AuthShell><MfaStep challenge={mfa} onDone={done} onCancel={() => { setMfa(null); setForm((f) => ({ ...f, password: '' })) }} /></AuthShell>
 

@@ -41,7 +41,7 @@ export default function AskDoctor({ predictionId, skinId, summary, ownerId, owne
       const body = [head, q].filter(Boolean).join('\n') || (staff ? 'About your analysis.' : 'Please have a look at my analysis.')
       await dmApi.send(thread, { body, predictionId: skinId ? undefined : predictionId })
       setSent(true); setText(''); playTone('message'); onSent?.()
-      toast.success(staff ? `Sent to ${ownerName || 'the patient'}` : 'Sent to your care team', staff ? 'It is in their messages with the analysis.' : 'You will be notified when a doctor replies.')
+      toast.success(staff ? `Sent to ${ownerName || 'the patient'}` : 'Sent to your care team', staff ? 'It is in their messages with the analysis.' : 'An admin passes it to a doctor. You are notified when they reply.')
     } catch (e) { toast.error('Could not send', errorMessage(e)) } finally { setBusy(false) }
   }
 
@@ -53,8 +53,8 @@ export default function AskDoctor({ predictionId, skinId, summary, ownerId, owne
           {online > 0 && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-surface" />}
         </span>
         <div className="min-w-0">
-          <p className="text-[15px] font-bold text-ink">{staff ? `Message ${ownerName || 'the patient'}` : 'Message your doctor'}</p>
-          <p className="text-xs text-muted">{staff ? 'They get this analysis with your note in their messages' : online > 0 ? 'A doctor is online now — replies come straight to Messages' : 'Your care team gets this analysis with your question'}</p>
+          <p className="text-[15px] font-bold text-ink">{staff ? `Message ${ownerName || 'the patient'}` : 'Message the clinic'}</p>
+          <p className="text-xs text-muted">{staff ? 'They get this analysis with your note in their messages' : online > 0 ? 'A doctor is online now — replies come straight to Messages' : 'An admin reads it first and passes it to the right doctor'}</p>
         </div>
       </div>
       {sent ? (

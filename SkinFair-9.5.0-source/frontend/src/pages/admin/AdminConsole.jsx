@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useLiveEvent } from '../../utils/live'
 import { Link, NavLink, Navigate, useParams } from 'react-router-dom'
-import { Activity as ActivityIcon, Archive, Building2, ArrowLeft, BellRing, Bot, ChevronDown, Cpu, FileSearch, Gauge, HeartPulse, Mail, MailCheck, Menu, ScrollText, ShieldAlert, ShieldHalf, SlidersHorizontal, Smartphone, ToggleLeft, Users as UsersIcon, X, UserCheck, BrainCircuit, KeyRound, Hospital, Cloud } from 'lucide-react'
+import { Activity as ActivityIcon, Archive, BarChart3, Construction, Building2, Megaphone, ArrowLeft, BellRing, Bot, ChevronDown, Cpu, FileSearch, Gauge, HeartPulse, Mail, MailCheck, Menu, ScrollText, ShieldAlert, ShieldHalf, SlidersHorizontal, Smartphone, ToggleLeft, Users as UsersIcon, X, UserCheck, BrainCircuit, KeyRound, Hospital, Cloud } from 'lucide-react'
 import Avatar from '../../components/Avatar'
 import { LogoMark } from '../../components/Logo'
 import { Skeleton } from '../../components/ui'
@@ -35,17 +35,23 @@ const Clinics = lazy(() => import('./Clinics'))
 const HospitalLink = lazy(() => import('./HospitalLink'))
 const CloudServer = lazy(() => import('./CloudServer'))
 const Overview = lazy(() => import('./Overview'))
+const Usage = lazy(() => import('./Usage'))
+const Maintenance = lazy(() => import('./Maintenance'))
+const Announce = lazy(() => import('./Announce'))
 
 // [key, label, icon, component, super-admin only, subtitle]
 const GROUPS = [
   ['Overview', [
     ['home', 'Overview', Gauge, Overview, false, 'Everything that needs attention, at a glance.'],
+    ['maintenance', 'Shut down / maintenance', Construction, Maintenance, false, 'Close the phone app (or all apps) with an under-construction screen.'],
+    ['usage', 'Usage', BarChart3, Usage, false, 'Analyses per day, active people, speed and phones in use.'],
     ['activity', 'Sign-in activity', ActivityIcon, Activity, false, 'Who signed in and out, when and from where, and who is online now.'],
     ['monitoring', 'Monitoring', HeartPulse, Monitoring, false, 'Health checks, errors, speed and alerts.'],
     ['system', 'System', Cpu, System, true, 'Version, model, runtime, disk and background jobs.'],
   ]],
   ['People & data', [
     ['users', 'Users', UsersIcon, Users, false, 'Add, edit, disable, delete and reset accounts.'],
+    ['announce', 'Send an alert', Megaphone, Announce, false, 'Tell everyone, patients, doctors or chosen people (bell and phone).'],
     ['requests', 'Account requests', UserCheck, RoleRequests, true, 'Approve or reject clinician and researcher accounts.'],
     ['phones', 'Phones & connections', Smartphone, Phones, false, 'Approve new phones, see connected phones, go live for phones.'],
     ['cloud', 'Cloud server', Cloud, CloudServer, true, 'Run on an always-on server and move the clinic there.'],

@@ -35,5 +35,18 @@
     "before_test_bal_acc": 0.7631,
     "tuned_by": "ml/tune_ensemble.py"
   },
-  "melanoma_threshold": 0.2
+  "melanoma_threshold": 0.21,
+  "dino_isic2019": {
+    "extra_head_weight": 0.15,
+    "test_effnet_dino_bal_acc": {
+      "before": 0.7066,
+      "after": 0.7165
+    },
+    "phone_dino_test_bal_acc": {
+      "before": 0.6781,
+      "after": 0.6884
+    },
+    "source": "results/isic2019_dino.json",
+    "version": "9.7.0"
+  }
 }

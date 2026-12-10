@@ -361,7 +361,7 @@ class MLService:
             p = torch.softmax(torch.log(p.clamp_min(1e-8)) / self.temperature, -1)
         return p.cpu().numpy(), main.cpu().numpy(), (member.cpu().numpy() if member is not None else None)
 
-    def screen(self, img: Image.Image, locate: bool = True) -> dict | None:
+    def screen(self, img: Image.Image, locate: bool = True, deep: bool = False) -> dict | None:
         """Image-type gate (dermoscopic / skin photo / not skin) + skin-condition prediction and, for skin photos,
         where on the photo the condition is (pointer, area, spots). The live camera skips the pointer (speed)."""
         self.wait_ready()
@@ -369,7 +369,7 @@ class MLService:
             return None
         t = time.perf_counter()
         with self._infer_lock:
-            out = self.screener.route(img, locate=locate)
+            out = self.screener.route(img, locate=locate, deep=deep)
         loc = out.get("location")
         if loc is not None and loc.get("condition") == "Acne and Rosacea":
             # spot finder (RF-DETR, trained on clinical photos) boxes each pimple: added to the pointer's spots

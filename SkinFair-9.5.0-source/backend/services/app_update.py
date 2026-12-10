@@ -34,7 +34,8 @@ def meta(apk: Path | None) -> dict | None:
             m = {}
     if not m.get("version"):
         return None
-    return {"version": m["version"], "version_code": m.get("versionCode"), "size": apk.stat().st_size}
+    return {"version": m["version"], "version_code": m.get("versionCode"), "size": apk.stat().st_size,
+            "reinstall_below": m.get("reinstallBelow")}
 
 
 def status(apk: Path | None) -> dict:
@@ -52,6 +53,9 @@ def announce(db: Session, apk: Path | None, actor_email: str | None = None) -> d
     ids = [i for (i,) in db.query(User.id).filter(User.is_active.is_(True)).all()]
     title = f"SkinFair {m['version']} is ready"
     text = "A new version of the phone app is available. Open the app and tap Download; your data stays."
+    if m.get("reinstall_below"):
+        text = (f"A new version of the phone app is available. It is signed with a new key: uninstall the old SkinFair app "
+                f"first, then install {m['version']}. Your account and analyses stay on the server.")
     from services import care_service, push_service
     care_service.save_notifications(db, ids, {"type": "app.update", "id": m["version"]}, title, text, "/?update=1")
     try:

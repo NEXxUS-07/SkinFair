@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, Pencil, BellRing, CheckCheck, Info, Volume2, ImagePlus, Lock, MessageSquarePlus, MessagesSquare, Microscope, Search, Send, Stethoscope, Trash2, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Pencil, BellRing, CheckCheck, Info, Volume2, ImagePlus, Lock, MessageSquarePlus, MessagesSquare, Microscope, Search, Send, Stethoscope, Trash2, UserCheck, X } from 'lucide-react'
 import Avatar from '../components/Avatar'
 import { goBack } from '../components/BackButton'
 import { Button, ClassBadge, Modal, PageHeader, Segmented } from '../components/ui'
@@ -273,6 +273,34 @@ function NewChatModal({ open, onClose, onPick }) {
   )
 }
 
+/** Admin: pass this conversation to one of the clinic's doctors (messages reach the admins first). */
+function PassToDoctor({ uid, assigned, onDone }) {
+  const toast = useToast()
+  const [docs, setDocs] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const load = () => { if (!docs) dmApi.doctors(uid).then(setDocs).catch(() => setDocs([])) }
+  const pick = async (id) => {
+    setBusy(true)
+    try {
+      const r = await dmApi.assign(uid, id)
+      toast.success(r.assigned ? `Passed to ${r.assigned.name}` : 'Taken back by the admins', r.assigned ? 'They are told and see this conversation now.' : '')
+      onDone?.()
+    } catch (e) { toast.error('Could not assign', errorMessage(e)) } finally { setBusy(false) }
+  }
+  return (
+    <label className="flex items-center gap-1.5 text-xs font-semibold text-muted" data-testid="pass-to-doctor">
+      <UserCheck className="h-4 w-4 flex-none text-accent" />
+      <span className="sr-only">Pass to a doctor</span>
+      <select value={assigned?.id || ''} disabled={busy} onFocus={load} onMouseDown={load} onChange={(e) => pick(e.target.value)}
+        className="input h-9 max-w-[11rem] py-0 text-xs" aria-label="Pass to a doctor">
+        <option value="">{assigned ? 'Back to admins' : 'Pass to a doctor…'}</option>
+        {assigned && !(docs || []).some((d) => d.id === assigned.id) && <option value={assigned.id}>{assigned.name}</option>}
+        {(docs || []).map((d) => <option key={d.id} value={d.id}>{d.name}{d.online ? ' · online' : ''}</option>)}
+      </select>
+    </label>
+  )
+}
+
 function Conversation({ uid, staff, onBack, onChanged }) {
   const toast = useToast()
   const { user } = useAuth()
@@ -362,7 +390,9 @@ function Conversation({ uid, staff, onBack, onChanged }) {
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-bold text-ink">{u?.name || '…'}</p>
               <p className="truncate text-xs text-muted">{typing ? <span className="font-semibold text-accent">typing…</span> : u ? `${u.online ? 'Online now' : 'Offline'} · ${u.role.replace('_', ' ')} · ${u.email}` : ''}</p>
+              {data?.assigned && !data?.can_assign && <p className="truncate text-[11px] font-semibold text-accent">Assigned to {data.assigned.name}</p>}
             </div>
+            {data?.can_assign && u?.role === 'patient' && <PassToDoctor uid={uid} assigned={data.assigned} onDone={load} />}
             {u && u.id !== String(user?.id) && <Button size="sm" variant="secondary" onClick={() => setAlerting(true)} disabled={!data}><BellRing className="h-4 w-4 text-red-500" /><span className="hidden sm:inline">Alert</span></Button>}
             <Button size="sm" onClick={() => setDiagnose(true)} disabled={!data}><Stethoscope className="h-4 w-4" /><span className="hidden sm:inline">Diagnose</span></Button>
           </>
@@ -371,7 +401,7 @@ function Conversation({ uid, staff, onBack, onChanged }) {
             <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-accent text-white"><Stethoscope className="h-5 w-5" />{data?.team_online > 0 && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-surface" />}</span>
             <div className="min-w-0 flex-1">
               <p className="text-base font-bold text-ink">Your care team</p>
-              <p className="text-xs text-muted" data-testid="team-online">{typing ? <span className="font-semibold text-accent">{typing} is typing…</span> : data?.team_online > 0 ? <span className="font-semibold text-emerald-600 dark:text-emerald-400">{data.team_online === 1 ? 'A doctor is online now' : `${data.team_online} of the care team online now`}</span> : 'Doctors of your clinic answer here'}</p>
+              <p className="text-xs text-muted" data-testid="team-online">{typing ? <span className="font-semibold text-accent">{typing} is typing…</span> : data?.team_online > 0 ? <span className="font-semibold text-emerald-600 dark:text-emerald-400">{data.team_online === 1 ? 'A doctor is online now' : `${data.team_online} of the care team online now`}</span> : data?.assigned ? `${data.assigned.name} answers your messages` : 'An admin reads first and passes it to a doctor'}</p>
             </div>
           </>
         )}
@@ -509,6 +539,7 @@ export default function Messages() {
                     <span className={`truncate text-xs ${t.unread ? 'font-semibold text-ink' : 'text-muted'}`}>{t.from_me ? 'You: ' : ''}{t.preview}</span>
                     {t.unread > 0 && <span className="flex h-5 min-w-5 flex-none items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-white">{t.unread}</span>}
                   </span>
+                  {t.user.role === 'patient' && <span className={`mt-1 inline-flex max-w-full items-center gap-1 truncate rounded-full px-2 py-0.5 text-[10px] font-bold ${t.assigned ? 'bg-accent/10 text-accent' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`}>{t.assigned ? `→ ${t.assigned.name}` : 'Needs a doctor'}</span>}
                 </span>
               </button>
             ))}

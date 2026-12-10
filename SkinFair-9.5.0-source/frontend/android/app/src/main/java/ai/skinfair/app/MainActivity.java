@@ -3,6 +3,8 @@ package ai.skinfair.app;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -28,8 +30,23 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DisplayPlugin.class);
         registerPlugin(BackgroundCheckPlugin.class);
         super.onCreate(savedInstanceState);
+        tuneWebView();
         handleShare(getIntent());
         handleLink(getIntent());
+    }
+
+    /** Smooth scrolling and a renderer Android keeps alive while the app is open (no reload after a camera trip). */
+    private void tuneWebView() {
+        try {
+            WebView w = getBridge().getWebView();
+            WebSettings ws = w.getSettings();
+            ws.setOffscreenPreRaster(true);
+            ws.setAllowFileAccessFromFileURLs(false);
+            ws.setAllowUniversalAccessFromFileURLs(false);
+            w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        } catch (Exception ignored) {
+            // an older WebView without these settings: the defaults are fine
+        }
     }
 
     @Override

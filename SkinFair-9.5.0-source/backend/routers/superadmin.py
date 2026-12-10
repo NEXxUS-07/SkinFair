@@ -166,7 +166,7 @@ def phones_settings(body: PhonePolicy, request: Request, db: Session = Depends(g
 
 # ------------------------------------------------------------------ Sign-in with Google
 APP_PACKAGE = "ai.skinfair.app"
-APP_SHA1 = "0C:1C:B7:83:3E:6B:1B:9C:4D:99:50:45:59:59:11:64:8B:4A:78:E0"   # the phone app's signing certificate
+APP_SHA1 = "02:5E:DE:44:68:55:A0:58:55:7B:54:7F:C5:CD:6E:A8:31:18:04:39"   # the phone app's signing certificate (new key from 9.7)
 
 
 class GoogleSigninIn(BaseModel):
@@ -751,7 +751,7 @@ def put_features(body: dict[str, list[str]], request: Request, db: Session = Dep
     for k, roles in body.items():
         if k not in settings_service.FEATURES:
             raise AuthError(422, "unknown_feature", f"Unknown feature: {k}")
-        clean[k] = sorted({r for r in roles if r in settings_service.ROLES} | {"super_admin"})
+        clean[k] = sorted({r for r in roles if r in settings_service.ROLES} | {"super_admin", "admin"})
     out = settings_service.set_value(db, "features", {**settings_service.get("features"), **clean}, admin.email)
     audit(db, request, "admin.features_update", admin, details=clean)
     return out

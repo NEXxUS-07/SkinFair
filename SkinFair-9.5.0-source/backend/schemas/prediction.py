@@ -247,6 +247,7 @@ class PredictionResponse(PatientInfo):
     class_name: str
     confidence: float
     similar: list[dict] | None = None   # closest labelled reference pictures
+    skin_conditions: list[dict] | None = None   # deep analysis: skin-condition model on the same photo
     confidence_range: list[float] | None = None   # [low, high]: where the AI's models agree
     all_class_scores: dict[str, float]
     top_3_classes: list[dict]

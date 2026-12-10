@@ -36,6 +36,9 @@ import { SecondOpinion, SummaryCard } from '../components/AiExtras'
 import { ReviewPanel, SecureShare, SpecialistConsult } from '../components/CaseTools'
 import { CONDITIONS, IMAGE_TYPES, URGENCY, certaintyOf, skinLabel } from '../utils/conditions'
 import { assessImage, shrinkImage } from '../utils/imageQuality'
+import { BarList, BigNum, Caption, DotProgress, ECard } from '../components/EmberKit'
+import { useTheme } from '../context/ThemeContext'
+import PhotoGuide, { PhotoTips, guideSeen } from '../components/PhotoGuide'
 
 const LiveCamera = lazy(() => import('./LiveCamera'))
 
@@ -165,7 +168,8 @@ const LIGHT = {
 }
 
 /** One plain answer first: traffic light + one sentence. */
-function TrafficLight({ r, alts }) {
+function TrafficLight({ r, alts, photo }) {
+  const look = useTheme()?.uiStyle
   const meta = CLASS_META[r.predicted_class]
   const changed = r.change_check?.verdict === 'changed'
   const unsure = r.uncertainty?.status === 'uncertain' || r.low_confidence
@@ -180,6 +184,39 @@ function TrafficLight({ r, alts }) {
         : `This looks like ${meta.full.toLowerCase()}. It is usually not dangerous but should be checked by a doctor.`,
     green: `This looks like ${meta.full.toLowerCase()}, which is usually harmless. Keep an eye on it and check again if it changes.`,
   }[level]
+  if (look === 'ember') {
+    const DOT = { red: '#ef4444', amber: '#f59e0b', green: '#10b981' }[level]
+    const top = Object.entries(r.all_class_scores || {}).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    return (
+      <ECard dark className="relative overflow-hidden !p-5 animate-pop sm:!p-6" role="status" data-testid="ember-result">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full blur-3xl" style={{ background: `${DOT}33` }} />
+        <div className="relative flex items-start gap-4">
+          {photo && <img src={photo} alt="" className="h-20 w-20 flex-none rounded-2xl object-cover ring-2 ring-white/10 sm:h-24 sm:w-24" />}
+          <div className="min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12px] font-bold ring-1 ring-white/10">
+              <span className="h-2 w-2 rounded-full" style={{ background: DOT, boxShadow: `0 0 10px ${DOT}` }} />{L.label}
+            </span>
+            <h2 className="mt-2 text-[26px] font-extrabold leading-tight tracking-tight">{meta.full}</h2>
+            <p className="mt-1 flex items-baseline gap-2 text-white/60" data-testid="likely-range">
+              <span className="text-[34px] font-extrabold leading-none text-white"><BigNum value={r.confidence * 100} decimals={1} suffix="%" /></span>
+              <span className="text-[12px] font-medium">likely{r.confidence_range ? ` · range ${pctRange(r.confidence, r.confidence_range)}` : ''}</span>
+            </p>
+          </div>
+        </div>
+        <div className="relative mt-4"><DotProgress value={r.confidence} n={30} dark /></div>
+        <p className="relative mt-4 text-[15px] leading-relaxed text-white/85">{sentence}</p>
+        {top.length > 1 && (
+          <div className="relative mt-5 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+            <Caption dark className="mb-3">Top possibilities</Caption>
+            <BarList items={top.map(([c, v]) => ({ label: CLASS_META[c].name, value: Math.round(v * 100), total: 100, right: `${(v * 100).toFixed(1)}%` }))} />
+          </div>
+        )}
+        <div className="relative mt-5 flex flex-wrap items-center gap-2">
+          <ListenButton text={summaryText(r)} /><AskButton />{r.id && <PdfButton id={r.id} createdAt={r.created_at} className="!bg-white !px-3 !py-1.5 text-xs font-semibold !text-[#111] !ring-0" />}
+        </div>
+      </ECard>
+    )
+  }
   return (
     <div className={`rounded-[28px] p-5 ring-1 sm:p-6 ${L.bg} ${L.ring} ${L.text} animate-pop`} role="status">
       <div className="flex items-start gap-4">
@@ -291,6 +328,54 @@ function AbcdeCheck({ r, preview }) {
   )
 }
 
+
+/** Deep analysis, shown open on every lesion result: the heat map (where the AI looked), the spot finder (a box
+ *  on each spot) and which everyday skin conditions (acne, ringworm, eczema...) the same photo also resembles. */
+function DeepAnalysis({ r, preview, can }) {
+  const conds = (r.skin_conditions || []).filter((c) => c.probability >= 0.03).slice(0, 5)
+  const views = [
+    r.gradcam_image_url && ['heat', 'Heat map', Flame],
+    r.id && can('spot_finder') && ['spots', 'Spots', Crosshair],
+    conds.length > 0 && ['skin', 'Skin conditions', ScanSearch],
+  ].filter(Boolean)
+  const [view, setView] = useState(views[0]?.[0])
+  if (!views.length || !can('deep_analysis')) return null
+  const cur = views.some((v) => v[0] === view) ? view : views[0][0]
+  return (
+    <Card className="overflow-hidden" data-testid="deep-analysis">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4">
+        <p className="flex items-center gap-2 text-sm font-bold text-ink"><Microscope className="h-4 w-4 text-accent" /> Deep analysis</p>
+        <span className="text-[11px] text-muted">dermoscopic AI · explained</span>
+      </div>
+      <div className="px-5 pt-2"><Tabs value={cur} onChange={setView} tabs={views} /></div>
+      <div className="p-5 pt-4">
+        {cur === 'heat' && (
+          <div data-testid="deep-heat">
+            <p className="mb-3 text-xs text-muted">Red and yellow show where the AI looked to decide “{CLASS_META[r.predicted_class].name}”. Drag the slider to compare with the photo.</p>
+            <HeatmapViewer image={preview || r.image_url} heatmap={r.gradcam_image_url} />
+            {(r.top_regions || []).length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {r.top_regions.slice(0, 3).map((g, i) => <Badge key={i} tone="neutral">Area {i + 1} · {(g.share * 100).toFixed(0)}% of the evidence</Badge>)}
+              </div>
+            )}
+          </div>
+        )}
+        {cur === 'spots' && <SpotFinder id={r.id} image={preview || r.image_url} className="!bg-transparent !p-0" />}
+        {cur === 'skin' && (
+          <div data-testid="deep-skin">
+            <p className="mb-3 text-xs text-muted">The skin-condition model (23 everyday conditions such as acne, ringworm, eczema, psoriasis, warts) also looked at this photo. It is trained on ordinary skin photos, so take it as “what else this resembles”.</p>
+            {CONDITIONS[conds[0].name] && <p className="mb-3 rounded-xl bg-subtle p-3 text-sm text-ink2"><b className="text-ink">{skinLabel(conds[0].name)}:</b> {CONDITIONS[conds[0].name].text}</p>}
+            <BarList items={conds.map((c) => ({ label: skinLabel(c.name), value: Math.round(c.probability * 100), total: 100, right: `${(c.probability * 100).toFixed(1)}%` }))} />
+            <div className="mt-3 flex flex-wrap gap-2">
+              {conds.slice(0, 2).map((c) => <LibraryLink key={c.name} to={`/library/${encodeURIComponent(c.name)}`} label={`About ${skinLabel(c.name).toLowerCase()}`} />)}
+            </div>
+          </div>
+        )}
+      </div>
+    </Card>
+  )
+}
+
 export function Results({ r, preview, onSave, onUpdate }) {
   const { can } = useAuth()
   const meta = CLASS_META[r.predicted_class]
@@ -310,8 +395,8 @@ export function Results({ r, preview, onSave, onUpdate }) {
   const [details, setDetails] = useState(['clinician', 'admin', 'super_admin'].includes(user?.role))
   return (
     <div className="animate-fadein space-y-5">
-      <TrafficLight r={r} alts={alts} />
-      {r.id && can('spot_finder') && <Card className="p-4"><SpotFinder id={r.id} image={preview || r.image_url} className="!bg-transparent !p-0" /></Card>}
+      <TrafficLight r={r} alts={alts} photo={preview || (r.image_url ? mediaUrl(r.image_url) : null)} />
+      <DeepAnalysis r={r} preview={preview} can={can} />
               {r.id && can('second_opinion') && <Card className="p-4"><MedsiglipOpinion id={r.id} mainClass={r.predicted_class} /></Card>}
       <BodyLocation r={r} />
       <Examples r={r} preview={preview} alts={alts} />
@@ -480,8 +565,27 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
   const healthy = top?.name === 'Healthy skin'
   const sure = certaintyOf(r.skin_conditions)
   const unsure = !rejected && sure === 'unsure'
+  const look = useTheme()?.uiStyle
   return (
     <div className="animate-fadein space-y-5">
+      {look === 'ember' && !rejected && top && (
+        <ECard dark className="relative overflow-hidden !p-5 animate-pop sm:!p-6" data-testid="ember-skin-result">
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#FF4F1A]/25 blur-3xl" />
+          <Caption dark className="relative">{IMAGE_TYPES[r.image_type]} · skin photo analysis</Caption>
+          <h2 className="relative mt-1 text-[26px] font-extrabold leading-tight tracking-tight">{unsure ? 'Not sure what this is' : healthy ? 'No visible skin condition' : skinLabel(top.name)}</h2>
+          <p className="relative mt-1 flex items-baseline gap-2 text-white/60">
+            <span className="text-[34px] font-extrabold leading-none text-white"><BigNum value={top.probability * 100} decimals={1} suffix="%" /></span>
+            <span className="text-[12px] font-medium">{unsure ? 'closest match' : sure === 'sure' ? 'clear match' : 'likely'}{urg ? ` · ${urg.label}` : ''}</span>
+          </p>
+          <div className="relative mt-4"><DotProgress value={top.probability} n={30} dark /></div>
+          {r.skin_conditions.length > 1 && (
+            <div className="relative mt-5 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+              <Caption dark className="mb-3">Closest matches</Caption>
+              <BarList items={r.skin_conditions.slice(0, 3).map((c) => ({ label: skinLabel(c.name), value: Math.round(c.probability * 100), total: 100, right: `${(c.probability * 100).toFixed(1)}%` }))} />
+            </div>
+          )}
+        </ECard>
+      )}
       <Card className="overflow-hidden">
         <div className={`h-1 ${rejected ? 'bg-slate-400' : 'bg-teal-500'}`} />
         <div className="flex flex-col gap-5 p-6 sm:flex-row">
@@ -573,8 +677,8 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
 
       {onForce && (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <div className="text-sm"><p className="font-semibold text-ink">Is this actually a dermoscopic lesion image?</p><p className="text-muted">You can override the automatic image-type check and run the 7-class lesion model. Administrators are informed when the check is overridden.</p></div>
-          <Button variant="secondary" onClick={onForce} disabled={forcing}>{forcing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Microscope className="h-4 w-4" />} Analyze as dermoscopic</Button>
+          <div className="text-sm"><p className="flex items-center gap-1.5 font-semibold text-ink"><Microscope className="h-4 w-4 text-accent" /> Deep analysis of one spot</p><p className="text-muted">Close-up of a single mole or spot? Run the dermoscopic lesion AI on it too: 7 lesion types (melanoma, BCC, moles...) with a heat map and spot boxes. Administrators are told when the photo-type check is overridden.</p></div>
+          <Button variant="secondary" onClick={onForce} disabled={forcing}>{forcing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Microscope className="h-4 w-4" />} Run deep analysis</Button>
         </Card>
       )}
     </div>
@@ -622,6 +726,7 @@ export default function Predict() {
     predictApi.check(f).then(setPhotoCheck).catch(() => setPhotoCheck(null))
   }, [reset])
   const cameraInput = useRef(null)
+  const [guide, setGuide] = useState(false)
   const nav = useNavigate()
   goResults.current = () => { setLast({ result, preview, file, meta }); nav('/results') }
   useEffect(() => { if (result && !loading) goResults.current() }, [result, loading])
@@ -689,11 +794,11 @@ export default function Predict() {
                 <input {...getInputProps()} />
                 <div className={`grid gap-2 ${TOUCH ? 'grid-cols-3' : 'grid-cols-2'}`}>
                   <AddOption icon={UploadCloud} title="Upload" text={TOUCH ? 'From gallery' : 'JPG or PNG'} onClick={browse} />
-                  {TOUCH && <AddOption icon={Camera} title="Take photo" text="Phone camera" onClick={() => cameraInput.current?.click()} />}
+                  {TOUCH && <AddOption icon={Camera} title="Take photo" text="Phone camera" onClick={() => (guideSeen() || !can('photo_guide') ? cameraInput.current?.click() : setGuide(true))} />}
                   <AddOption icon={Video} title="Live camera" text="Real-time check" onClick={() => nav('/live')} />
                 </div>
                 <p className="mt-3 text-center text-xs text-muted">{isDragActive ? 'Drop the image here' : 'or drag a photo here'}</p>
-                <p className="mt-2 rounded-xl bg-subtle px-3 py-2 text-center text-[11px] leading-relaxed text-ink2">For a good result: daylight, about 10 cm away, the spot in the middle, tap the screen to focus, no flash glare.</p>
+                <div className="mt-3"><PhotoTips compact /></div>
               </div>
             ) : (
               <div>
@@ -707,6 +812,7 @@ export default function Predict() {
               </div>
             )}
             {reject && <p className="mt-3 text-sm text-red-600">{reject}</p>}
+            <PhotoGuide open={guide} onClose={() => { setGuide(false); setTimeout(() => cameraInput.current?.click(), 150) }} />
           </Card>
 
           <Card className="p-0">

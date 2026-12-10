@@ -40,8 +40,14 @@ export default function GoogleSignin() {
             <div className="mt-1.5"><Row label="Redirect URI" value={d.redirect_uri} /></div></li>
           <li>For the phone app, create a second OAuth client ID of type <b>Android</b> with:
             <div className="mt-1.5 space-y-1.5"><Row label="Package name" value={d.android_package} /><Row label="SHA-1 fingerprint" value={d.android_sha1} /></div></li>
-          <li>Paste the <b>Web</b> client's ID and secret below. The secret is stored encrypted and never shown again.</li>
+          <li>Paste the <b>Web</b> client's ID and secret below (never the Android client's ID). The secret is stored encrypted and never shown again.</li>
+          <li>Both clients must be in the <b>same Google Cloud project</b>. On the <b>OAuth consent screen</b>, publish the app (or add each Google account as a test user).</li>
         </ol>
+        {!/^https:\/\//.test(d.redirect_uri || '') && (
+          <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-100 dark:ring-amber-500/20" data-testid="google-local-note">
+            This server's address is local ({(d.redirect_uri || '').split('/api')[0]}). Google sign-in in a browser works only on this computer, and phones use Android's
+            account picker (step 2). Signing in through the phone's browser needs a public https address for the server.</p>
+        )}
         <form onSubmit={save} className="space-y-3">
           <input className="input" placeholder="1234567890-abc….apps.googleusercontent.com" value={cid} onChange={(e) => setCid(e.target.value)} disabled={d.from_environment} aria-label="Client ID" />
           <input className="input" type="password" autoComplete="off" placeholder={d.has_secret ? 'Client secret saved (leave empty to keep it)' : 'Client secret'} value={secret} onChange={(e) => setSecret(e.target.value)} disabled={d.from_environment} aria-label="Client secret" />

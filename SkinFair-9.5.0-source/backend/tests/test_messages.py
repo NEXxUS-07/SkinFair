@@ -24,6 +24,11 @@ def test_messages_between_user_and_care_team(client, sample_image):
     assert other.post(f"/api/messages/{me['id']}", data={"body": "hi"}, headers=csrf(other)).status_code == 404
     assert pat.get("/api/messages/contacts").status_code == 403                  # only staff start conversations
 
+    # 9.7: it reaches the admins first; an admin passes it to the doctor
+    assert not any(x["user"]["id"] == me["id"] for x in doc.get("/api/messages/threads").json())
+    docme = doc.get("/api/auth/me").json()
+    assert sa.post(f"/api/messages/{me['id']}/assign", json={"doctor_id": docme["id"]}, headers=csrf(sa)).status_code == 200
+
     # the doctor sees it unread in the inbox, opens it with the user's analyses
     inbox = doc.get("/api/messages/threads").json()
     t = next(x for x in inbox if x["user"]["id"] == me["id"])

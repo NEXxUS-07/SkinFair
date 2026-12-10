@@ -15,7 +15,7 @@ function Viewer({ img, onClose }) {
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label={img.caption}>
       <button className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label="Close"><X className="h-6 w-6" /></button>
       <figure className="max-h-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
-        <img src={mediaUrl(img.url)} alt={img.caption} className="max-h-[78vh] w-auto rounded-2xl bg-black object-contain" />
+        <img src={mediaUrl(img.url)} alt={img.caption} referrerPolicy="no-referrer" onError={(e) => { if (img.direct && e.currentTarget.src !== img.direct) e.currentTarget.src = img.direct }} className="max-h-[78vh] w-auto rounded-2xl bg-black object-contain" />
         <figcaption className="mt-3 text-center text-sm text-white">
           <p className="font-semibold">{img.caption}</p>
           <p className="mt-1 text-xs text-white/70">{img.source} · {img.credit} · {img.license}
@@ -27,11 +27,16 @@ function Viewer({ img, onClose }) {
 }
 
 export function ImageGrid({ images, onOpen }) {
+  const [bad, setBad] = useState(() => new Set())
+  const [direct, setDirect] = useState(() => new Set())   // the server could not fetch it: load it straight from Wikimedia
+  const failed = (img) => (img.direct && !direct.has(img.url) ? setDirect((d) => new Set(d).add(img.url)) : setBad((b) => new Set(b).add(img.url)))
+  const shown = images.filter((img) => !bad.has(img.url))
+  if (!shown.length) return <p className="rounded-xl bg-subtle p-3 text-xs text-muted">These pictures could not be loaded right now.</p>
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      {images.map((img) => (
+      {shown.map((img) => (
         <button key={img.url} onClick={() => onOpen(img)} className="group overflow-hidden rounded-2xl bg-subtle text-left ring-1 ring-line focus-visible:ring-2 focus-visible:ring-brand-500">
-          <img src={mediaUrl(img.url)} alt={img.caption} loading="lazy" className="aspect-square w-full object-cover transition group-hover:scale-105" />
+          <img src={direct.has(img.url) ? img.direct : mediaUrl(img.url)} alt={img.caption} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => failed(img)} className="aspect-square w-full object-cover transition group-hover:scale-105" />
           <p className="truncate px-2 py-1.5 text-[11px] font-medium text-ink2" title={img.caption}>{img.caption}</p>
         </button>
       ))}

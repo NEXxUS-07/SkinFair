@@ -318,9 +318,18 @@ def queue(status_: Literal["pending", "confirmed", "corrected", "inconclusive"] 
                       for p in rows]}
 
 
+SOURCES = ("clinical", "dermoscopy", "histopathology", "follow_up")
+
+
 @router.get("/reviews/performance")
-def performance(db: Session = Depends(get_db), user: User = Depends(require_reviewer)) -> dict:
-    rows = _scope(db, user).filter(Prediction.review_status.in_(["confirmed", "corrected"])).all()
+def performance(source: Literal["clinical", "dermoscopy", "histopathology", "follow_up"] | None = Query(None),
+                db: Session = Depends(get_db), user: User = Depends(require_reviewer)) -> dict:
+    """Real-world accuracy from reviewed cases. source=histopathology: only cases whose diagnosis a biopsy (lab
+    result) established, the most reliable reference."""
+    q = _scope(db, user).filter(Prediction.review_status.in_(["confirmed", "corrected"]))
+    if source:
+        q = q.filter(Prediction.review_source == source)
+    rows = q.all()
     classes = list(CLASS_INFO)
     confusion = {t: {p: 0 for p in classes} for t in classes}
     by_month: dict[str, list[int]] = defaultdict(lambda: [0, 0])
@@ -358,9 +367,37 @@ def performance(db: Session = Depends(get_db), user: User = Depends(require_revi
         "per_class": per_class, "confusion": confusion, "classes": classes,
         "by_month": [{"month": k, "n": v[0], "agreement": v[1] / v[0]} for k, v in sorted(by_month.items())],
         "calibration": [{"confidence": (b + 0.5) / 10, "n": v[0], "accuracy": v[1] / v[0]} for b, v in sorted(buckets.items())],
-        "by_source": dict(by_source),
+        "by_source": dict(by_source), "source": source,
+        "biopsy_confirmed": _scope(db, user).filter(Prediction.review_status.in_(["confirmed", "corrected"]),
+                                                     Prediction.review_source == "histopathology").count(),
         "note": "Computed only from analyses a clinician has reviewed; small numbers are noisy.",
     }
+
+
+@router.get("/reviews/training-export.csv")
+def training_export(request: Request, source: Literal["clinical", "dermoscopy", "histopathology", "follow_up", "all"] = Query("histopathology"),
+                    db: Session = Depends(get_db), user: User = Depends(require_reviewer)):
+    """Reviewed cases as a labelled list for retraining the model: the photo, the diagnosis a doctor recorded
+    (biopsy-confirmed only by default), and what the model said. No names or patient details."""
+    import csv
+    import io
+
+    from fastapi.responses import Response
+
+    q = _scope(db, user).filter(Prediction.review_status.in_(["confirmed", "corrected"]))
+    if source != "all":
+        q = q.filter(Prediction.review_source == source)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["analysis_id", "image_file", "label", "model_prediction", "model_confidence", "review_source", "lesion_site", "reviewed_at"])
+    n = 0
+    for p in q.order_by(Prediction.reviewed_at).all():
+        w.writerow([p.id, (p.image_path or "").replace("\\", "/").split("/")[-1], p.reviewed_class, p.predicted_class,
+                    round(float(p.confidence), 4), p.review_source, p.lesion_site or "", p.reviewed_at.isoformat() if p.reviewed_at else ""])
+        n += 1
+    audit(db, request, "review.training_export", user, details={"rows": n, "source": source})
+    return Response(buf.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="skinfair-training-{source}.csv"'})
 
 
 # ------------------------------------------------------------------ skin type and the fairness check

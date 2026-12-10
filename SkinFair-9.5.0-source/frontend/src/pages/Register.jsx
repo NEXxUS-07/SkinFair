@@ -72,11 +72,11 @@ export default function Register() {
     <AuthShell>
       <h2 className="text-[28px] font-extrabold tracking-tight text-ink">Create your account</h2>
       <p className="mt-1.5 text-sm text-muted">Check your skin, keep your results and talk to your clinic. We will e-mail you a link to verify your address.</p>
-      {(isNative ? providers.google_app_client_id : providers.google) && (
+      {(isNative ? (providers.google_app_client_id || providers.google_app_browser) : providers.google) && (
         <div className="mt-8">
           {isNative ? <GoogleButton busy={gBusy} onClick={async () => {
             setError(''); setGBusy(true)
-            try { const res = await googleNativeSignIn(providers.google_app_client_id); if (res?.user) { setUser(res.user); nav('/', { replace: true }) } else nav('/login') }
+            try { const res = await googleNativeSignIn(providers.google_app_client_id, { browser: !!providers.google_app_browser }); if (res?.user) { setUser(res.user); nav('/', { replace: true }) } else nav('/login') }
             catch (err) { if (!/cancel/i.test(String(err?.message))) setError(errorMessage(err)) } finally { setGBusy(false) }
           }} /> : <GoogleButton href={authApi.googleUrl()} />}
           <p className="mt-2 text-center text-xs text-muted">A Google sign-up is a patient account.</p>

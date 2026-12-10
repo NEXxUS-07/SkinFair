@@ -1,4 +1,4 @@
-"""Saved everyday skin-photo analyses: the owner and the care team of their clinic can open them again."""
+"""Saved everyday skin-photo analyses. Each person sees only their own; admins see their clinic's, super admins all."""
 from __future__ import annotations
 
 import uuid
@@ -12,13 +12,13 @@ from services import clinic_service
 from services.auth_service import get_current_user
 
 router = APIRouter(prefix="/skin-analyses", tags=["skin analyses"])
-STAFF = {"clinician", "admin", "super_admin"}
+ADMINS = {"admin", "super_admin"}
 
 
 def _may_see(me: User, a: SkinAnalysis, owner: User | None) -> bool:
     if a.user_id == me.id or clinic_service.is_global(me):
         return True
-    return me.role in STAFF and owner is not None and owner.clinic_id == me.clinic_id
+    return me.role in ADMINS and owner is not None and owner.clinic_id == me.clinic_id
 
 
 def _out(a: SkinAnalysis, owner: User | None) -> dict:
@@ -28,9 +28,9 @@ def _out(a: SkinAnalysis, owner: User | None) -> dict:
 
 @router.get("")
 def recent(limit: int = Query(30, ge=1, le=100), db: Session = Depends(get_db), me: User = Depends(get_current_user)) -> list[dict]:
-    """Mine (patients); the clinic's (clinicians, admins); everyone's (super admins). Newest first."""
+    """Mine (patients and clinicians); the clinic's (admins); everyone's (super admins). Newest first."""
     q = db.query(SkinAnalysis, User).outerjoin(User, User.id == SkinAnalysis.user_id)
-    if me.role not in STAFF:
+    if me.role not in ADMINS:
         q = q.filter(SkinAnalysis.user_id == me.id)
     elif not clinic_service.is_global(me):
         q = q.filter(User.clinic_id == me.clinic_id)

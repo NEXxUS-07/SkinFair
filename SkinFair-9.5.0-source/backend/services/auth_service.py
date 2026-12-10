@@ -391,7 +391,7 @@ def feature_required(feature: str):
     """Dependency: the current user's role must be allowed to use this feature (admin console switches)."""
     def dep(user: User = Depends(get_current_user)) -> User:
         from services.settings_service import get
-        if user.role not in get("features").get(feature, [user.role]):
+        if user.role not in ADMIN_ROLES and user.role not in get("features").get(feature, [user.role]):
             raise AuthError(403, "feature_disabled", "This feature is turned off for your role by an administrator.")
         return user
     return dep

@@ -12,14 +12,16 @@ from __future__ import annotations
 
 import logging
 import secrets
+import time
+from html import escape as html_escape
 import uuid
 from urllib.parse import urlencode
 
 import httpx
 from typing import Literal
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, status
-from fastapi.responses import RedirectResponse
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile, status
+from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from config import settings
@@ -45,6 +47,7 @@ log = logging.getLogger("skinfair.auth")
 LIMIT = settings.RATE_LIMIT_AUTH
 GENERIC_SENT = "If an account exists for that e-mail, we have sent a link to it."
 OAUTH_STATE_COOKIE = "sf_oauth_state"
+OAUTH_APP_COOKIE = "sf_oauth_app"
 MFA_COOKIE = "sf_mfa"
 
 
@@ -114,6 +117,8 @@ def providers() -> dict:
     """What the sign-in page should offer."""
     from services import google_signin
     return {"google": google_signin.web_enabled(), "google_app_client_id": google_signin.client_id() or None,
+            # the phone app's browser fallback works only through a public https address (Google refuses others)
+            "google_app_browser": google_signin.web_enabled() and settings.PUBLIC_URL.startswith("https://"),
             "email_verification": verification_required(),
             "email_delivery": "smtp" if email_service.is_configured() else "outbox",
             # true only outside production while the seeded admin still has the documented default password
@@ -412,7 +417,8 @@ def my_features(request: Request, user: User = Depends(get_current_user)) -> dic
     allowed = get("features")
     imp = getattr(request.state, "impersonated_by", None)
     legacy = user.role == "patient" and not any("patient" in v for v in allowed.values())  # saved before patients existed
-    return {"features": {k: (k in PATIENT_FEATURES) if legacy else user.role in allowed.get(k, [user.role]) for k in FEATURES},
+    full = user.role in ("admin", "super_admin")   # admins always have every feature, the newest included
+    return {"features": {k: True if full else (k in PATIENT_FEATURES) if legacy else user.role in allowed.get(k, [user.role]) for k in FEATURES},
             "read_only": imp is not None, "viewing_as": user.email if imp else None, "version": settings.APP_VERSION}
 
 
@@ -588,26 +594,92 @@ def google_idtoken(request: Request, response: Response, body: GoogleIdTokenIn, 
     return _auth_out(user, issued)
 
 
+# Phone app, browser sign-in: Android's account picker needs the app's signing key registered with Google. When it is
+# not (or fails), the app opens /auth/google/login?app=<secret> in the phone's browser and asks /auth/google/app-claim
+# with the same secret until the browser sign-in has finished. The browser itself is not signed in.
+_APP_PENDING: dict[str, tuple] = {}     # sha256(secret) -> (user id, created)
+_APP_TTL = 300
+
+
+def _app_key(secret_: str) -> str:
+    import hashlib
+    return hashlib.sha256(secret_.encode()).hexdigest()
+
+
+def _app_prune() -> None:
+    cut = time.monotonic() - _APP_TTL
+    for k in [k for k, (_, t) in _APP_PENDING.items() if t < cut]:
+        _APP_PENDING.pop(k, None)
+
+
+def _app_done_page(ok: bool, text: str) -> HTMLResponse:
+    title = "Signed in" if ok else "Google sign-in failed"
+    colour = "#FF4F1A" if ok else "#ef4444"
+    return HTMLResponse(f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><style>body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0b0c;color:#fff;
+font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}}.b{{width:76px;height:76px;border-radius:24px;background:{colour};
+display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:38px}}p{{color:rgba(255,255,255,.65)}}</style></head>
+<body><main><div class="b">{'&#10003;' if ok else '!'}</div><h1>{title}</h1><p>{html_escape(text)}</p></main></body></html>""")
+
+
 @router.get("/google/login", include_in_schema=False)
-def google_login() -> RedirectResponse:
+def google_login(app: str | None = Query(None, min_length=32, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")) -> RedirectResponse:
     from services import google_signin
     if not google_signin.web_enabled():
+        if app:
+            return _app_done_page(False, "Google sign-in in the browser is not set up on this server (an administrator adds the "
+                                         "Google client secret in Admin panel → Google sign-in).")
         raise AuthError(404, "not_configured", "Google sign-in is not configured")
-    state = secrets.token_urlsafe(24)
+    if app and not settings.PUBLIC_URL.startswith("https://"):
+        return _app_done_page(False, "Google sign-in in the phone's browser needs the server's public https address "
+                                     "(PUBLIC_URL). Google refuses local addresses. Use the Google button in the app "
+                                     "after an administrator registers the app in Google Cloud (Admin panel > Google sign-in).")
+    state = secrets.token_urlsafe(24) + (".app" if app else "")
     q = urlencode({"client_id": google_signin.client_id(), "redirect_uri": _google_redirect_uri(), "response_type": "code",
                    "scope": "openid email profile", "state": state, "prompt": "select_account"})
     r = RedirectResponse(f"{GOOGLE_AUTH}?{q}", status_code=302)
     # Lax so the cookie comes back on the top-level redirect from accounts.google.com
     r.set_cookie(OAUTH_STATE_COOKIE, state, max_age=600, httponly=True, secure=settings.COOKIE_SECURE, samesite="lax",
                  path=f"{settings.API_PREFIX}/auth/google")
+    if app:
+        r.set_cookie(OAUTH_APP_COOKIE, app, max_age=600, httponly=True, secure=settings.COOKIE_SECURE, samesite="lax",
+                     path=f"{settings.API_PREFIX}/auth/google")
     return r
+
+
+class GoogleAppClaimIn(BaseModel):
+    secret: str = Field(min_length=32, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+@router.post("/google/app-claim")
+@limiter.limit("90/minute")
+def google_app_claim(request: Request, response: Response, body: GoogleAppClaimIn, db: Session = Depends(get_db)):
+    """Phone app: finish a Google sign-in done in the phone's browser. {"pending": true} until it is done."""
+    _app_prune()
+    got = _APP_PENDING.pop(_app_key(body.secret), None)
+    if got is None:
+        return {"pending": True}
+    user = db.get(User, got[0])
+    if user is None or not user.is_active:
+        raise AuthError(403, "account_disabled", "This account is disabled.")
+    if mfa_service.methods(user) and not mfa_service.is_trusted(db, user, request):
+        audit(db, request, "auth.login", user, outcome="mfa_required", details={"method": "google_browser"})
+        return _challenge(db, user, "google")
+    issued = start_session(db, user, request, response, method="google")
+    audit(db, request, "auth.login", user, details={"method": "google_browser"})
+    return _auth_out(user, issued)
 
 
 @router.get("/google/callback", include_in_schema=False)
 def google_callback(request: Request, code: str = "", state: str = "", error: str = "",
                     db: Session = Depends(get_db)) -> RedirectResponse:
     from services import google_signin
-    fail = lambda reason: RedirectResponse(f"/login?error={reason}", status_code=302)  # noqa: E731
+    app_secret = request.cookies.get(OAUTH_APP_COOKIE) if state.endswith(".app") else None
+    if app_secret:   # started from the phone app: the result goes back to the app, not to this browser
+        fail = lambda reason: _app_done_page(False, {"google_email_unverified": "Google has not verified this e-mail address.",  # noqa: E731
+                                                     "account_disabled": "This account is disabled."}.get(reason, "Please go back to SkinFair and try again."))
+    else:
+        fail = lambda reason: RedirectResponse(f"/login?error={reason}", status_code=302)  # noqa: E731
     if not google_signin.web_enabled():
         return fail("google_not_configured")
     expected = request.cookies.get(OAUTH_STATE_COOKIE)
@@ -631,6 +703,13 @@ def google_callback(request: Request, code: str = "", state: str = "", error: st
     if not user.is_active:
         return fail("account_disabled")
     db.commit()
+    if app_secret:
+        _app_prune()
+        _APP_PENDING[_app_key(app_secret)] = (user.id, time.monotonic())
+        r = _app_done_page(True, "Go back to the SkinFair app: it finishes signing you in by itself.")
+        r.delete_cookie(OAUTH_STATE_COOKIE, path=f"{settings.API_PREFIX}/auth/google")
+        r.delete_cookie(OAUTH_APP_COOKIE, path=f"{settings.API_PREFIX}/auth/google")
+        return r
     if mfa_service.methods(user) and not mfa_service.is_trusted(db, user, request):  # 2FA still applies after Google
         if "email" in mfa_service.methods(user) and "totp" not in mfa_service.methods(user):
             mfa_service.send_code(db, user)

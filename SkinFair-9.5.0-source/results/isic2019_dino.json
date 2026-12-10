@@ -1,0 +1,85 @@
+{
+  "weight_new": 0.15,
+  "adopt": true,
+  "val_curve": {
+    "0.0": {
+      "acc": 0.8377,
+      "bal_acc": 0.7476,
+      "macro_f1": 0.7502,
+      "mel_recall": 0.5476
+    },
+    "0.1": {
+      "acc": 0.841,
+      "bal_acc": 0.7606,
+      "macro_f1": 0.7628,
+      "mel_recall": 0.5476
+    },
+    "0.15": {
+      "acc": 0.8417,
+      "bal_acc": 0.7615,
+      "macro_f1": 0.7645,
+      "mel_recall": 0.5536
+    },
+    "0.2": {
+      "acc": 0.8377,
+      "bal_acc": 0.7582,
+      "macro_f1": 0.7614,
+      "mel_recall": 0.5298
+    },
+    "0.25": {
+      "acc": 0.8397,
+      "bal_acc": 0.7593,
+      "macro_f1": 0.7637,
+      "mel_recall": 0.5298
+    },
+    "0.3": {
+      "acc": 0.841,
+      "bal_acc": 0.7596,
+      "macro_f1": 0.7664,
+      "mel_recall": 0.5298
+    },
+    "0.35": {
+      "acc": 0.8403,
+      "bal_acc": 0.756,
+      "macro_f1": 0.7643,
+      "mel_recall": 0.5298
+    },
+    "0.4": {
+      "acc": 0.8403,
+      "bal_acc": 0.7552,
+      "macro_f1": 0.764,
+      "mel_recall": 0.5238
+    },
+    "0.5": {
+      "acc": 0.8403,
+      "bal_acc": 0.7487,
+      "macro_f1": 0.7583,
+      "mel_recall": 0.5179
+    }
+  },
+  "val_before": {
+    "acc": 0.8377,
+    "bal_acc": 0.7476,
+    "macro_f1": 0.7502,
+    "mel_recall": 0.5476
+  },
+  "val_after": {
+    "acc": 0.8417,
+    "bal_acc": 0.7615,
+    "macro_f1": 0.7645,
+    "mel_recall": 0.5536
+  },
+  "test_before": {
+    "acc": 0.8543,
+    "bal_acc": 0.7066,
+    "macro_f1": 0.7394,
+    "mel_recall": 0.5663
+  },
+  "test_after": {
+    "acc": 0.8583,
+    "bal_acc": 0.7165,
+    "macro_f1": 0.7544,
+    "mel_recall": 0.5783
+  },
+  "note": "EfficientNet-B0 + DINOv2 mix with models/ensemble.json weights; CLIP/PanDerm not included"
+}

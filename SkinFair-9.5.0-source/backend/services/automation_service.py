@@ -10,7 +10,8 @@ Jobs
     weekly_digest        weekly activity summary e-mail
     security_cleanup     purge expired/used e-mail tokens, dead sessions and old run logs
     database_backup      SQLite online backup with rotation (PostgreSQL: use the provider's backups)
-    drift_monitor        compare the recent prediction class mix with the training data, alert admins on drift
+    drift_monitor        compare recent analyses with the training data (class mix, "not sure" share), alert admins
+    self_check_reminders monthly skin self-check reminder for patients
     model_health         check the models are loaded; reload them if not
     upload_retention     (off by default) delete image files of *unsaved* analyses older than the retention period
 """
@@ -200,7 +201,22 @@ DRIFT_THRESHOLD = 0.30
 DRIFT_MIN_SAMPLES = 30
 
 
+UNCERTAIN_THRESHOLD = 0.35   # more than this share of recent analyses marked "not sure": photos unlike the training data
+
+
+def _uncertain_rate(db: Session, since) -> tuple[float | None, int]:
+    """Share of recent lesion analyses the model marked "not sure" (out-of-distribution photo, models disagree...)."""
+    rows = [u for (u,) in db.query(Prediction.uncertainty).filter(Prediction.created_at >= since).all()]
+    rows = [u for u in rows if isinstance(u, dict) and u.get("status")]
+    if not rows:
+        return None, 0
+    return sum(u.get("status") == "uncertain" for u in rows) / len(rows), len(rows)
+
+
 def drift_monitor(db: Session) -> tuple[str, dict]:
+    """Two drift signals over the last 30 days: the mix of predicted classes against the training data, and the share
+    of photos the model was "not sure" about (new cameras, lighting or skin tones the model has not seen). Either one
+    alerts the admins by e-mail and on the bell."""
     since = _now() - timedelta(days=30)
     rows = dict(db.query(Prediction.predicted_class, func.count()).filter(Prediction.created_at >= since)
                 .group_by(Prediction.predicted_class).all())
@@ -210,14 +226,68 @@ def drift_monitor(db: Session) -> tuple[str, dict]:
     base = _training_mix()
     recent = {k: rows.get(k, 0) / n for k in base}
     tv = 0.5 * sum(abs(recent[k] - base[k]) for k in base)
+    unsure, n_unsure = _uncertain_rate(db, since)
     report = {"samples": n, "tv_distance": round(tv, 3), "threshold": DRIFT_THRESHOLD,
+              "uncertain_rate": round(unsure, 3) if unsure is not None else None,
+              "uncertain_threshold": UNCERTAIN_THRESHOLD,
               "recent": {k: round(v, 3) for k, v in recent.items()}, "training": {k: round(v, 3) for k, v in base.items()}}
+    reasons = []
     if tv > DRIFT_THRESHOLD:
-        for admin in db.query(User).filter(User.role.in_(["admin", "super_admin"]), User.is_active.is_(True)).all():
+        reasons.append(f"class mix (TV {tv:.2f} > {DRIFT_THRESHOLD})")
+    if unsure is not None and n_unsure >= DRIFT_MIN_SAMPLES and unsure > UNCERTAIN_THRESHOLD:
+        reasons.append(f"{unsure:.0%} of photos marked not sure (> {UNCERTAIN_THRESHOLD:.0%})")
+    if reasons:
+        admins = db.query(User).filter(User.role.in_(["admin", "super_admin"]), User.is_active.is_(True)).all()
+        for admin in admins:
             email_service.deliver(email_service.drift_alert_email(admin.email, admin.full_name, report))
+        try:
+            from services import care_service
+            care_service.save_notifications(
+                db, [a.id for a in admins], {"type": "model.drift", "id": _now().date().isoformat()},
+                "Recent photos look different from the training data",
+                "Drift found in " + " and ".join(reasons) + ". Check the camera, lighting and photo guide; "
+                "biopsy-confirmed reviews help retrain the model.", "/admin?tab=monitoring")
+        except Exception:  # noqa: BLE001 - the e-mail already went out
+            log.exception("drift bell alert failed")
         report["alerted"] = True
-        return f"drift detected (TV {tv:.2f} > {DRIFT_THRESHOLD}); admins alerted", report
-    return f"no drift (TV {tv:.2f} on {n} analyses)", report
+        report["reasons"] = reasons
+        return "drift detected: " + "; ".join(reasons) + "; admins alerted", report
+    extra = f", {unsure:.0%} not sure" if unsure is not None else ""
+    return f"no drift (TV {tv:.2f} on {n} analyses{extra})", report
+
+
+SELF_CHECK_DAYS = 30
+
+
+def self_check_reminders(db: Session) -> tuple[str, dict]:
+    """Once a month, remind each patient (who has reminders on) to check their skin and photograph any spot that
+    changed: when they have made no analysis for SELF_CHECK_DAYS days and were not reminded in that time. Bell and
+    phone notification; no e-mail."""
+    from models.db_models import Notification, SkinAnalysis
+    from services import care_service, push_service
+
+    cut = _now() - timedelta(days=SELF_CHECK_DAYS)
+    due = []
+    for u in db.query(User).filter(User.role == "patient", User.is_active.is_(True), User.notify_reminders.is_(True)).all():
+        if u.created_at and _aware(u.created_at) > cut:
+            continue
+        if db.query(Prediction.id).filter(Prediction.user_id == u.id, Prediction.created_at >= cut).first():
+            continue
+        if db.query(SkinAnalysis.id).filter(SkinAnalysis.user_id == u.id, SkinAnalysis.created_at >= cut).first():
+            continue
+        if db.query(Notification.id).filter(Notification.user_id == u.id, Notification.kind == "self_check",
+                                            Notification.created_at >= cut).first():
+            continue
+        due.append(u.id)
+    if due:
+        title = "Time for your monthly skin check"
+        text = "Look over your skin in good light. Photograph any spot that is new or has changed (ABCDE)."
+        care_service.save_notifications(db, due, {"type": "self_check", "id": _now().date().isoformat()}, title, text, "/predict")
+        try:
+            push_service.notify_users(db, due, title, text, {"type": "self_check"})
+        except Exception:  # noqa: BLE001 - the bell alert is saved
+            log.exception("self-check push failed")
+    return f"{len(due)} patient(s) reminded", {"reminded": len(due)}
 
 
 def model_health(db: Session) -> tuple[str, dict]:
@@ -267,8 +337,12 @@ JOBS: dict[str, JobDef] = {j.key: j for j in (
            f"Makes a consistent copy of the SQLite database and keeps the last {settings.BACKUP_KEEP}.",
            24 * 60, True, database_backup, True),
     JobDef("drift_monitor", "Model drift monitor",
-           "Compares the class mix of the last 30 days of predictions with the training data and e-mails admins when "
-           "it drifts (total-variation distance > 0.30).", 24 * 60, True, drift_monitor, True),
+           "Compares the last 30 days of analyses with the training data: the class mix (total-variation distance > "
+           "0.30) and the share of photos the model was not sure about (> 35 %). Alerts admins by e-mail and on the bell.",
+           24 * 60, True, drift_monitor, True),
+    JobDef("self_check_reminders", "Monthly skin self-check",
+           "Reminds patients (bell and phone) to check their skin when they have made no analysis for 30 days.",
+           24 * 60, True, self_check_reminders),
     JobDef("health_watch", "Health watch",
            "Every 5 minutes checks the database, AI model, disk space, e-mail, backups and server errors, and e-mails "
            "the super admins when something fails (at most once an hour per problem).", 5, True, _health_watch, True),

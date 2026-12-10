@@ -45,3 +45,48 @@ def test_google_signin_settings_and_phone_id_token(client, monkeypatch):
     # same Google account again: same user, signed in
     again = browser().post("/api/auth/google/idtoken", json={"id_token": "good" + pad}, headers=APP).json()
     assert again["user"]["id"] == d["user"]["id"]
+
+
+def test_google_browser_fallback_for_the_app(client, monkeypatch):
+    """The phone app's picker can fail (signing key not registered): it signs in in the browser and claims the session."""
+    sa = super_browser()
+    sa.put("/api/admin/google-signin", json={"client_id": CID, "client_secret": "s3cret-value"}, headers=csrf(sa))
+    secret = "A" * 20 + "b-_" * 6
+    app = browser()
+    assert app.post("/api/auth/google/app-claim", json={"secret": secret}, headers=APP).json() == {"pending": True}
+
+    web = browser()
+    from config import settings
+    local = web.get(f"/api/auth/google/login?app={secret}", follow_redirects=False)
+    assert local.status_code == 200 and "public https address" in local.text   # Google refuses local redirect addresses
+    assert client.get("/api/auth/providers").json()["google_app_browser"] is False
+    monkeypatch.setattr(settings, "PUBLIC_URL", "https://skin.example.org")
+    monkeypatch.setattr(settings, "COOKIE_SECURE", False)
+    assert client.get("/api/auth/providers").json()["google_app_browser"] is True
+    r = web.get(f"/api/auth/google/login?app={secret}", follow_redirects=False)
+    assert r.status_code == 302 and "accounts.google.com" in r.headers["location"]
+    state = r.headers["location"].split("state=")[1].split("&")[0]
+    assert state.endswith(".app")
+
+    class FakeClient:
+        def __init__(self, *a, **k): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def post(self, *a, **k): return R({"access_token": "t"})
+        def get(self, *a, **k): return R({"sub": "g-77", "email": "browser.user@gmail.com", "email_verified": True, "name": "B U"})
+
+    class R:
+        def __init__(self, d): self.d = d
+        def raise_for_status(self): pass
+        def json(self): return self.d
+
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+    done = web.get(f"/api/auth/google/callback?code=c&state={state}", follow_redirects=False)
+    assert done.status_code == 200 and "Go back to the SkinFair app" in done.text
+    assert "sf_access" not in str(done.cookies)            # the browser itself is not signed in
+
+    assert app.post("/api/auth/google/app-claim", json={"secret": "Z" * 40}, headers=APP).json() == {"pending": True}
+    got = app.post("/api/auth/google/app-claim", json={"secret": secret}, headers=APP).json()
+    assert got["user"]["email"] == "browser.user@gmail.com" and got["user"]["role"] == "patient" and got["access_token"]
+    # one use only
+    assert app.post("/api/auth/google/app-claim", json={"secret": secret}, headers=APP).json() == {"pending": True}

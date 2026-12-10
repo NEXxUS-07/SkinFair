@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CalendarCheck, CalendarClock, CheckCircle2, Download, History, Inbox, MessageSquare, Video, XCircle } from 'lucide-react'
+import { CalendarCheck, CalendarClock, CheckCircle2, Download, History, Inbox, MessageSquare, Plus, Video, XCircle } from 'lucide-react'
 import { Badge, Button, Card, EmptyState, ErrorAlert, Modal, PageHeader, Skeleton, Tabs } from '../components/ui'
 import { EmberSummary } from '../components/EmberKit'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import { appointmentApi, chatApi, errorMessage, mediaUrl } from '../utils/api'
+import { appointmentApi, chatApi, dmApi, errorMessage, mediaUrl } from '../utils/api'
 import { useLiveEvent } from '../utils/live'
 import { MODES, saveCalendar, when } from '../components/CheckupPanel'
 
@@ -47,6 +47,76 @@ function BookModal({ a, onClose, onDone }) {
         <label className="text-xs font-semibold text-muted sm:col-span-2">Note for the patient (optional)
           <textarea className={input} rows={2} maxLength={1000} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="For example: bring earlier photos" /></label>
       </div>
+      {err && <p className="mt-3 text-sm text-red-600" role="alert">{err}</p>}
+    </Modal>
+  )
+}
+
+/** Admin or doctor: book a check-up for any patient of the clinic, without waiting for a request.
+ *  The patient (and the doctor) are told straight away, on the bell, by push and by e-mail. */
+function NewCheckupModal({ me, onClose, onDone }) {
+  const tomorrow = (() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); return d })()
+  const [q, setQ] = useState('')
+  const [people, setPeople] = useState([])
+  const [patient, setPatient] = useState(null)
+  const [doctors, setDoctors] = useState([])
+  const [f, setF] = useState({ at: localInput(tomorrow), duration_min: 20, mode: 'video', location: '', reason: '', doctor_id: me.role === 'clinician' ? String(me.id) : '' })
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { appointmentApi.doctors().then(setDoctors).catch(() => setDoctors([])) }, [])
+  useEffect(() => {
+    const t = setTimeout(() => dmApi.contacts(q).then((r) => setPeople(r.filter((u) => u.role === 'patient'))).catch(() => setPeople([])), 250)
+    return () => clearTimeout(t)
+  }, [q])
+  const save = async () => {
+    if (!patient) { setErr('Choose a patient first.'); return }
+    setBusy(true); setErr('')
+    try {
+      await appointmentApi.book({ patient_id: patient.id, doctor_id: f.doctor_id || null, scheduled_at: new Date(f.at).toISOString(),
+        duration_min: Number(f.duration_min), mode: f.mode, location: f.location || null, reason: f.reason || null })
+      onDone(`Check-up booked for ${patient.name}`)
+    } catch (e) { setErr(errorMessage(e)) } finally { setBusy(false) }
+  }
+  const input = 'mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink'
+  return (
+    <Modal open onClose={onClose} title="Book a check-up for a patient"
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={busy || !patient || (!f.doctor_id && me.role !== 'clinician')}>{busy ? 'Booking…' : 'Book and tell them'}</Button></>}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <p className="text-xs font-semibold text-muted">Patient</p>
+          {patient ? (
+            <div className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-accent-soft px-3 py-2 text-sm">
+              <span className="min-w-0 truncate font-semibold text-ink">{patient.name} <span className="font-normal text-muted">· {patient.email}</span></span>
+              <button type="button" className="text-xs font-semibold text-accent" onClick={() => setPatient(null)}>Change</button>
+            </div>
+          ) : (
+            <>
+              <input className={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or e-mail" aria-label="Search patients" />
+              <ul className="mt-1 max-h-40 overflow-y-auto rounded-xl ring-1 ring-line">
+                {people.length ? people.map((u) => (
+                  <li key={u.id}><button type="button" onClick={() => setPatient(u)} className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-subtle">
+                    <span className="truncate font-semibold text-ink">{u.name}</span><span className="truncate text-xs text-muted">{u.email}</span></button></li>
+                )) : <li className="px-3 py-2 text-sm text-muted">No patients found</li>}
+              </ul>
+            </>
+          )}
+        </div>
+        <label className="text-xs font-semibold text-muted sm:col-span-2">Doctor
+          <select className={input} value={f.doctor_id} onChange={(e) => setF({ ...f, doctor_id: e.target.value })}>
+            <option value="">{me.role === 'clinician' ? 'Me' : 'Choose a doctor…'}</option>
+            {doctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select></label>
+        <label className="text-xs font-semibold text-muted sm:col-span-2">Date and time<input type="datetime-local" className={input} value={f.at} onChange={(e) => setF({ ...f, at: e.target.value })} /></label>
+        <label className="text-xs font-semibold text-muted">Length
+          <select className={input} value={f.duration_min} onChange={(e) => setF({ ...f, duration_min: e.target.value })}>{[10, 15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} minutes</option>)}</select></label>
+        <label className="text-xs font-semibold text-muted">How
+          <select className={input} value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}>{Object.entries(MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        {f.mode !== 'video' && <label className="text-xs font-semibold text-muted sm:col-span-2">{f.mode === 'phone' ? 'Phone number to call' : 'Where'}
+          <input className={input} maxLength={300} value={f.location} onChange={(e) => setF({ ...f, location: e.target.value })} placeholder={f.mode === 'phone' ? 'We will call you on…' : 'Clinic, room'} /></label>}
+        <label className="text-xs font-semibold text-muted sm:col-span-2">Reason (the patient sees this)
+          <textarea className={input} rows={2} maxLength={1000} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} placeholder="For example: follow-up of the mole on your back" /></label>
+      </div>
+      {f.mode === 'video' && <p className="mt-3 text-xs text-muted">A private video link is made automatically.</p>}
       {err && <p className="mt-3 text-sm text-red-600" role="alert">{err}</p>}
     </Modal>
   )
@@ -125,6 +195,7 @@ export default function Appointments() {
   const [rows, setRows] = useState(null)
   const [err, setErr] = useState('')
   const [book, setBook] = useState(null)
+  const [fresh, setFresh] = useState(false)
 
   const load = () => {
     if (tab === 'messages') return
@@ -155,6 +226,7 @@ export default function Appointments() {
     <div>
       <PageHeader eyebrow="Care team" title={doctor ? 'Appointments & messages' : 'My check-ups'}
         subtitle={doctor ? 'Book check-ups that patients ask for, and answer messages about their cases.' : 'Ask a doctor for a check-up from any result, and talk with them about it.'}>
+        {doctor && <Button onClick={() => setFresh(true)} data-testid="book-new"><Plus className="h-4 w-4" /> Book for a patient</Button>}
         {!doctor && <Link to="/history" className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">Ask from a result</Link>}
       </PageHeader>
       <EmberSummary caption={tab === 'requests' ? (doctor ? 'Requests waiting' : 'Waiting for a doctor') : tab === 'past' ? 'Past check-ups' : tab === 'messages' ? 'Case messages' : 'Upcoming check-ups'} value={rows?.length ?? 0}
@@ -168,6 +240,7 @@ export default function Appointments() {
                 text={doctor ? 'Requests from patients appear here as soon as they are sent.' : 'Open a result and choose “Ask for a check-up”.'} />
             ) : <ul className="divide-y divide-line">{rows.map((a) => <Row key={a.id} a={a} doctor={doctor && !a.mine} onBook={setBook} onAction={act} />)}</ul>}
       </Card>
+      {fresh && <NewCheckupModal me={user} onClose={() => setFresh(false)} onDone={(m) => { setFresh(false); toast.success(m); setParams({ tab: 'upcoming' }); load() }} />}
       {book && <BookModal a={book} onClose={() => setBook(null)} onDone={(m) => { setBook(null); toast.success(m); load() }} />}
     </div>
   )

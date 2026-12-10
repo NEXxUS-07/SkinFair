@@ -176,6 +176,52 @@ def schedule(aid: uuid.UUID, body: ScheduleIn, request: Request, db: Session = D
     return _out(db, a, me)
 
 
+class BookIn(ScheduleIn):
+    patient_id: uuid.UUID
+    doctor_id: uuid.UUID | None = None
+    prediction_id: uuid.UUID | None = None
+    reason: str | None = Field(None, max_length=1000)
+
+
+@router.post("/book", status_code=201)
+def book(body: BookIn, request: Request, db: Session = Depends(get_db), me: User = Depends(get_current_user)) -> dict:
+    """An admin or doctor books a check-up for a patient directly (no request first). The patient is told on the bell,
+    live and on the phone; the doctor too when an admin booked it for them."""
+    if not (is_admin(me) or _is_doctor(me)):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only admins and doctors can book check-ups")
+    from services.clinic_service import clinic_user_ids, is_global
+    patient = db.get(User, body.patient_id)
+    if patient is None or not patient.is_active or (not is_global(me) and patient.id not in set(clinic_user_ids(me))):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Choose a patient from your clinic")
+    doctor = db.get(User, body.doctor_id) if body.doctor_id else (me if _is_doctor(me) else None)
+    if doctor is None or not doctor.is_active or not _is_doctor(doctor):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Choose a doctor from the list")
+    p = _get(db, me, body.prediction_id) if body.prediction_id else None
+    when = body.scheduled_at if body.scheduled_at.tzinfo else body.scheduled_at.replace(tzinfo=timezone.utc)
+    if when < now() - timedelta(minutes=5):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Choose a time in the future")
+    mode = body.mode or "in_person"
+    location = clean_text(body.location, 300) or None
+    if mode == "video" and not location:
+        location = f"https://meet.jit.si/SkinFair-{secrets.token_urlsafe(12)}"
+    a = Appointment(prediction_id=p.id if p else None, patient_id=patient.id, doctor_id=doctor.id, status="scheduled",
+                    reason=clean_text(body.reason, 1000, multiline=True) or None, mode=mode, scheduled_at=when,
+                    duration_min=body.duration_min, location=location,
+                    doctor_note=clean_text(body.note, 1000, multiline=True) or None, reminded=False)
+    db.add(a)
+    db.commit()
+    audit(db, request, "appointment.book", me, target_type="appointment", target_id=a.id,
+          details={"patient": patient.email, "doctor": doctor.email, "at": when.isoformat()})
+    text = f"{doctor.full_name} will see you on {when.strftime('%a %d %b %Y, %H:%M')} UTC ({MODES[mode]})."
+    tell(db, [patient.id], {"type": "appointment.scheduled", "id": str(a.id), "by_id": str(me.id)},
+         "Check-up booked", text, "/appointments", "See the appointment")
+    if doctor.id != me.id:
+        tell(db, [doctor.id], {"type": "appointment.scheduled", "id": str(a.id), "by_id": str(me.id)},
+             "Check-up booked for you", f"{patient.full_name}, {when.strftime('%a %d %b %Y, %H:%M')} UTC ({MODES[mode]}).",
+             "/appointments", "See the appointment")
+    return _out(db, a, me)
+
+
 class NoteIn(BaseModel):
     note: str | None = Field(None, max_length=1000)
 

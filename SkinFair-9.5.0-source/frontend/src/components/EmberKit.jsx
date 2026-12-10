@@ -158,7 +158,7 @@ export function BarList({ items }) {
     <ul className="space-y-3.5">
       {items.map(({ label, value, total, right }) => (
         <li key={label}>
-          <div className="flex items-baseline justify-between text-[13px]"><span className="font-semibold">{label}</span><span className="tabular-nums"><b>{right ?? value}</b><span className="text-white/45"> / {total}</span></span></div>
+          <div className="flex items-baseline justify-between text-[13px]"><span className="font-semibold">{label}</span><span className="tabular-nums"><b>{right ?? value}</b>{right == null && <span className="text-white/45"> / {total}</span>}</span></div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#FF4F1A]" style={{ width: `${Math.min(100, total ? (value / total) * 100 : 0)}%` }} /></div>
         </li>
       ))}
@@ -173,13 +173,14 @@ const GLYPHS = {
   O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
   K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
 }
-export function DotArt({ text = 'SF', size = 9, className = '' }) {
+export function DotArt({ text = 'SF', size = 9, className = '', animate = false, delay = 0 }) {
   const cols = text.length * 6 - 1
   return (
     <svg viewBox={`0 0 ${cols * size} ${7 * size}`} className={className} aria-hidden="true">
       {[...text].flatMap((ch, gi) => (GLYPHS[ch] || GLYPHS.O).flatMap((row, r) => [...row].map((b, c) => {
         const x = (gi * 6 + c) * size + size / 2, y = r * size + size / 2
-        return <circle key={`${gi}-${r}-${c}`} cx={x} cy={y} r={b === '1' ? size * 0.4 : size * 0.12} fill={b === '1' ? (gi % 2 ? EMBER : 'currentColor') : 'rgb(var(--line))'} />
+        const anim = animate ? { className: 'intro-dot', style: { animationDelay: `${delay + (b === '1' ? 300 : 0) + ((gi * 6 + c) * 34 + r * 22)}ms` } } : {}
+        return <circle key={`${gi}-${r}-${c}`} cx={x} cy={y} r={b === '1' ? size * 0.4 : size * 0.12} fill={b === '1' ? (gi % 2 ? EMBER : 'currentColor') : 'rgb(var(--line))'} {...anim} />
       })))}
     </svg>
   )

@@ -45,7 +45,7 @@ export const refreshSession = () => {
   refreshing ||= api.post('/auth/refresh', body, { _noRetry: true }).finally(() => { setTimeout(() => { refreshing = null }, 0) })
   return refreshing
 }
-const NO_REFRESH = ['/auth/setup', '/public/', '/auth/passkeys/login', '/auth/login', '/auth/2fa/verify', '/auth/register', '/auth/refresh', '/auth/logout', '/auth/token', '/auth/verify-email',
+const NO_REFRESH = ['/auth/setup', '/auth/google/app-claim', '/public/', '/auth/passkeys/login', '/auth/login', '/auth/2fa/verify', '/auth/register', '/auth/refresh', '/auth/logout', '/auth/token', '/auth/verify-email',
   '/auth/forgot-password', '/auth/reset-password', '/auth/resend-verification']
 
 api.interceptors.response.use(
@@ -102,6 +102,7 @@ export const errorMessage = (e) => {
 export const mediaUrl = (u) => (!u ? null : /^(https?:|data:|blob:)/.test(u) ? u : `${apiBase()}${u}`)
 
 export const authApi = {
+  googleAppClaim: (secret) => api.post('/auth/google/app-claim', { secret }, { _noRetry: true, timeout: 15000 }).then((r) => r.data),
   googleIdToken: (idToken) => api.post('/auth/google/idtoken', { id_token: idToken }).then((r) => r.data),
   connectInfo: () => api.get('/connect-info', { timeout: 10000 }).then((r) => r.data),
   providers: () => api.get('/auth/providers').then((r) => r.data),
@@ -143,6 +144,8 @@ export const authApi = {
 }
 
 export const adminApi = {
+  usage: (days = 30) => api.get('/admin/usage', { params: { days } }).then((r) => r.data),
+  announce: (body) => api.post('/admin/announce', body).then((r) => r.data),
   users: () => api.get('/admin/users').then((r) => r.data),
   update: (id, body) => api.patch(`/admin/users/${id}`, body).then((r) => r.data),
   outbox: () => api.get('/admin/outbox').then((r) => r.data),
@@ -278,7 +281,8 @@ export const reviewApi = {
   get: (id) => api.get(`/history/${id}/review`).then((r) => r.data),
   save: (id, body) => api.post(`/history/${id}/review`, body).then((r) => r.data),
   queue: (params) => api.get('/reviews/queue', { params }).then((r) => r.data),
-  performance: () => api.get('/reviews/performance').then((r) => r.data),
+  performance: (source) => api.get('/reviews/performance', { params: source ? { source } : {} }).then((r) => r.data),
+  trainingExport: (source = 'histopathology') => api.get('/reviews/training-export.csv', { params: { source }, responseType: 'blob' }).then((r) => r.data),
   reviewers: () => api.get('/reviewers').then((r) => r.data),
   assign: (id, user_id) => api.post(`/history/${id}/assign`, { user_id }).then((r) => r.data),
   verification: (id) => api.get(`/history/${id}/verification`).then((r) => r.data),
@@ -308,6 +312,7 @@ export const appointmentApi = {
   decline: (id, note) => api.post(`/appointments/${id}/decline`, { note }).then((r) => r.data),
   cancel: (id, note) => api.post(`/appointments/${id}/cancel`, { note }).then((r) => r.data),
   done: (id) => api.post(`/appointments/${id}/done`).then((r) => r.data),
+  book: (body) => api.post('/appointments/book', body).then((r) => r.data),
   calendar: (id) => api.get(`/appointments/${id}/calendar.ics`, { responseType: 'blob' }).then((r) => r.data),
 }
 
@@ -342,6 +347,8 @@ export const dmApi = {
   alert: (uid, payload) => api.post(`/messages/${uid}/alert`, payload).then((r) => r.data),
   ack: (uid, mid) => api.post(`/messages/${uid}/${mid}/ack`).then((r) => r.data),
   pendingAlerts: () => api.get('/messages/alerts/pending').then((r) => r.data),
+  doctors: (uid) => api.get(`/messages/${uid}/doctors`).then((r) => r.data),
+  assign: (uid, doctorId) => api.post(`/messages/${uid}/assign`, { doctor_id: doctorId || null }).then((r) => r.data),
   photo: (uid, mid) => api.get(`/messages/${uid}/${mid}/photo`, { responseType: 'blob' }).then((r) => r.data),
   remove: (uid, mid) => api.delete(`/messages/${uid}/${mid}`).then((r) => r.data),
 }
@@ -402,6 +409,7 @@ export const conditionsApi = {
   get: (key) => api.get(`/conditions/${encodeURIComponent(key)}`).then((r) => r.data),
   images: (slug) => api.get(`/conditions/${encodeURIComponent(slug)}/images`).then((r) => r.data),
   imageSearch: (q) => api.get('/conditions/image-search', { params: { q }, timeout: 30000 }).then((r) => r.data),
+  medicinePhotos: () => api.get('/conditions/medicine-photos', { timeout: 30000 }).then((r) => r.data),
 }
 
 export const assistantApi = {

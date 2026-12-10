@@ -52,10 +52,38 @@ def _thread_user(db: Session, me: User, uid: uuid.UUID) -> User:
     return u
 
 
+ADMINS = {"admin", "super_admin"}
+ASSIGN_KEY = "dm_assign"   # app setting: {thread (user id): doctor id} - which doctor an admin passed the conversation to
+
+
+def assigned_doctor(db: Session, tid) -> User | None:
+    from services.settings_service import get as _get_setting
+    did = _get_setting(ASSIGN_KEY).get(str(tid))
+    if not did:
+        return None
+    d = db.get(User, uuid.UUID(did))
+    return d if d is not None and d.is_active and d.role in STAFF else None
+
+
 def _staff_ids(db: Session, owner: User) -> set:
-    q = db.query(User.id).filter(User.role.in_(STAFF), User.is_active.is_(True))
+    """Who on the care team hears about this conversation: the clinic's admins (and super admins) first, plus the
+    doctor an admin assigned it to and any clinician who already wrote in it."""
+    q = db.query(User.id).filter(User.role.in_(ADMINS), User.is_active.is_(True))
     q = q.filter(or_(User.clinic_id == owner.clinic_id, User.role == "super_admin"))
-    return {r[0] for r in q.all()}
+    ids = {r[0] for r in q.all()}
+    d = assigned_doctor(db, owner.id)
+    if d is not None:
+        ids.add(d.id)
+    wrote = (db.query(DirectMessage.sender_id).join(User, User.id == DirectMessage.sender_id)
+             .filter(DirectMessage.thread_id == owner.id, User.role == "clinician", User.is_active.is_(True)).distinct())
+    return ids | {r[0] for r in wrote.all()} - {owner.id}
+
+
+def _may_see(db: Session, me: User, owner: User) -> bool:
+    """Clinicians see only the conversations an admin passed to them or that they joined; admins see all."""
+    if me.role in ADMINS:
+        return True
+    return me.id in _staff_ids(db, owner)
 
 
 def _read(db: Session, tid, me: User) -> None:
@@ -117,6 +145,8 @@ def threads(q: str | None = None, db: Session = Depends(get_db), me: User = Depe
         u = users.get(tid)
         if u is None or (is_staff(me) and not clinic_service.is_global(me) and u.clinic_id != me.clinic_id):
             continue
+        if is_staff(me) and not _may_see(db, me, u):
+            continue
         if q and q.lower() not in f"{u.full_name} {u.email}".lower():
             continue
         latest = (db.query(DirectMessage).filter(DirectMessage.thread_id == tid)
@@ -126,7 +156,8 @@ def threads(q: str | None = None, db: Session = Depends(get_db), me: User = Depe
             preview = ("🚨 Alert: " + str(latest.alert.get("title", ""))) if latest.alert else \
                 ("🩺 Diagnosis: " + str(latest.diagnosis.get("condition", ""))) if latest.diagnosis else \
                 (latest.body or ("📷 Photo" if latest.photo else "🔬 Analysis"))[:120]
-        out.append({"user": _user_card(u), "last_at": last_at, "messages": n, "unread": _unread(db, tid, me),
+        doc = assigned_doctor(db, tid)
+        out.append({"assigned": _user_card(doc) if doc else None, "user": _user_card(u), "last_at": last_at, "messages": n, "unread": _unread(db, tid, me),
                     "preview": preview, "from_me": bool(latest and latest.sender_id == me.id)})
     out.sort(key=lambda r: r["last_at"], reverse=True)
     return out
@@ -237,8 +268,59 @@ def conversation(uid: uuid.UUID, before: datetime | None = None, db: Session = D
                     .order_by(Prediction.created_at.desc()).limit(12).all()]
     # patients: how many of their care team are online right now (the green dot on "Your care team")
     team_online = 0 if is_staff(me) else len({str(i) for i in _staff_ids(db, u)} & live_service.online_ids())
+    doc = assigned_doctor(db, u.id)
     return {"user": _user_card(u), "messages": [_out(db, m, me, names) for m in rows], "analyses": analyses,
-            "staff": is_staff(me), "team_online": team_online}
+            "staff": is_staff(me), "team_online": team_online, "assigned": _user_card(doc) if doc else None,
+            "can_assign": me.role in ADMINS}
+
+
+class AssignIn(BaseModel):
+    doctor_id: uuid.UUID | None = None
+
+
+@router.post("/{uid}/assign")
+def assign(uid: uuid.UUID, body: AssignIn, request: Request, db: Session = Depends(get_db),
+           me: User = Depends(get_current_user)) -> dict:
+    """Admin: pass a patient's conversation to a doctor (or take it back with doctor_id null). Messages reach the
+    admins first; from now on the doctor sees the conversation and is told about each new message."""
+    if me.role not in ADMINS:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only an administrator can assign a conversation")
+    u = _thread_user(db, me, uid)
+    doc = None
+    if body.doctor_id:
+        doc = db.get(User, body.doctor_id)
+        if doc is None or not doc.is_active or doc.role != "clinician" or \
+                (not clinic_service.is_global(me) and doc.clinic_id != me.clinic_id):
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Doctor not found")
+    from services.settings_service import get as _get_setting, set_value
+    cur = _get_setting(ASSIGN_KEY)
+    if doc:
+        cur[str(u.id)] = str(doc.id)
+    else:
+        cur.pop(str(u.id), None)
+    set_value(db, ASSIGN_KEY, cur, me.email)
+    audit(db, request, "message.assign", me, target_type="user", target_id=u.id,
+          details={"doctor": str(doc.id) if doc else None})
+    if doc:
+        tell(db, [doc.id], {"type": "dm.assigned", "thread": str(u.id), "by_id": str(me.id)},
+             "Conversation passed to you", f"{me.full_name} asked you to answer {u.full_name}.", "/messages",
+             "Open the conversation", clinic=u.clinic_id)
+        tell(db, [u.id], {"type": "dm.assigned", "thread": str(u.id), "by_id": str(me.id)},
+             "A doctor joined your conversation", f"Dr {doc.full_name} will answer your messages.", "/messages",
+             "Open messages", clinic=u.clinic_id)
+    return {"assigned": _user_card(doc) if doc else None}
+
+
+@router.get("/{uid}/doctors")
+def doctors(uid: uuid.UUID, db: Session = Depends(get_db), me: User = Depends(get_current_user)) -> list[dict]:
+    """Admin: the clinic's doctors this conversation can be passed to."""
+    if me.role not in ADMINS:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only an administrator can assign a conversation")
+    u = _thread_user(db, me, uid)
+    q = db.query(User).filter(User.role == "clinician", User.is_active.is_(True))
+    if not clinic_service.is_global(me) or u.clinic_id:
+        q = q.filter(User.clinic_id == u.clinic_id)
+    return [_user_card(d) for d in q.order_by(User.full_name).limit(100).all()]
 
 
 @router.post("/{uid}", status_code=201)

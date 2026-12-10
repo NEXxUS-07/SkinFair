@@ -1,11 +1,11 @@
 import { useLiveEvent } from '../utils/live'
 import { useEffect, useState } from 'react'
-import { AlertTriangle, ClipboardCheck, Gauge, PenLine, Stethoscope, Users } from 'lucide-react'
+import { AlertTriangle, ClipboardCheck, Download, Gauge, PenLine, Stethoscope, Users } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ReviewPanel } from '../components/CaseTools'
 import PredictionDrawer from '../components/PredictionDrawer'
 import SwipeReview from '../components/SwipeReview'
-import { Card, CardHeader, ClassBadge, EmptyState, ErrorAlert, PageHeader, RiskBadge, Segmented, Skeleton, Tabs } from '../components/ui'
+import { Button, Card, CardHeader, ClassBadge, EmptyState, ErrorAlert, PageHeader, RiskBadge, Segmented, Skeleton, Tabs } from '../components/ui'
 import useAsync from '../hooks/useAsync'
 import { errorMessage, mediaUrl, reviewApi } from '../utils/api'
 import { useToast } from '../context/ToastContext'
@@ -105,13 +105,29 @@ function SkinToneFairness() {
 }
 
 function Performance() {
-  const { data: d, loading, error, reload } = useAsync(() => reviewApi.performance(), [])
-  if (loading) return <Skeleton className="h-96" />
+  const [biopsy, setBiopsy] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const { data: d, loading, error, reload } = useAsync(() => reviewApi.performance(biopsy ? 'histopathology' : undefined), [biopsy])
+  const bar = (
+    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+      <Segmented value={biopsy ? 'biopsy' : 'all'} onChange={(v) => setBiopsy(v === 'biopsy')} options={[['all', 'All reviews'], ['biopsy', 'Biopsy-confirmed only']]} />
+      <Button size="sm" variant="secondary" disabled={exporting} onClick={async () => {
+        setExporting(true)
+        try {
+          const blob = await reviewApi.trainingExport(biopsy ? 'histopathology' : 'all')
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `skinfair-training-${biopsy ? 'biopsy' : 'reviewed'}.csv`; a.click()
+          setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+        } catch { /* the error toast comes from the api layer */ } finally { setExporting(false) }
+      }}><Download className="h-4 w-4" /> Export training data</Button>
+    </Card>
+  )
+  if (loading) return <div className="space-y-6">{bar}<Skeleton className="h-96" /></div>
   if (error) return <ErrorAlert message={error} onRetry={reload} />
-  if (!d.reviewed) return <Card><EmptyState icon={Gauge} title="No reviewed analyses yet" text="Confirm or correct some results in the review queue to see how the model performs on your patients." /></Card>
+  if (!d.reviewed) return <div className="space-y-6">{bar}<Card><EmptyState icon={Gauge} title={biopsy ? 'No biopsy-confirmed reviews yet' : 'No reviewed analyses yet'} text={biopsy ? 'When you review a case, choose “Histopathology (biopsy)” as the source once the lab result is back.' : 'Confirm or correct some results in the review queue to see how the model performs on your patients.'} /></Card></div>
   const max = Math.max(1, ...d.classes.flatMap((t) => d.classes.map((p) => d.confusion[t][p])))
   return (
     <div className="space-y-6">
+      {bar}
       <SkinToneFairness />
       <div className="grid gap-4 sm:grid-cols-4">
         {[['Reviewed analyses', d.reviewed, `${d.counts.pending || 0} still to review`],

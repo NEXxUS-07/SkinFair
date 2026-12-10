@@ -35,14 +35,14 @@ UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
 # endpoints that do not rely on an existing session cookie, so they need no CSRF token
 CSRF_EXEMPT = {f"{settings.API_PREFIX}/auth/{p}" for p in (
     "login", "register", "setup", "token", "forgot-password", "reset-password", "verify-email", "resend-verification", "logout",
-    "passkeys/login/options", "passkeys/login/verify")}
+    "passkeys/login/options", "passkeys/login/verify", "google/app-claim")}
 STATUS_CODES = {400: "bad_request", 401: "not_authenticated", 403: "forbidden", 404: "not_found", 405: "method_not_allowed",
                 409: "conflict", 413: "payload_too_large", 415: "unsupported_media_type", 422: "validation_error",
                 423: "locked", 429: "rate_limited", 500: "internal_error", 503: "unavailable"}
 
 # 'wasm-unsafe-eval' lets the offline quick check run its WebAssembly model; it does not allow JavaScript eval
 CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
-       "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://tiles.openfreemap.org; "
+       "img-src 'self' data: blob: https://upload.wikimedia.org https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://tiles.openfreemap.org; "
        "font-src 'self' data:; connect-src 'self' blob: https://tiles.openfreemap.org; media-src 'self' blob:; worker-src 'self' blob:; "
        "manifest-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self' "
        "https://accounts.google.com; object-src 'none'")

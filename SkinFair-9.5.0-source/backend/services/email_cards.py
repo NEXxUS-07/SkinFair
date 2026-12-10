@@ -19,7 +19,7 @@ log = logging.getLogger("skinfair.email")
 
 ROLE = {"super_admin": "Chief administrator", "admin": "Clinic administrator", "clinician": "Doctor",
         "researcher": "Researcher", "patient": "Patient"}
-TEAL, TEAL_DARK, BLUE, BLUE_LIGHT = "#14B8A6", "#0F766E", "#1D4ED8", "#60A5FA"
+TEAL, TEAL_DARK, BLUE, BLUE_LIGHT = "#FF4F1A", "#C2410C", "#1D4ED8", "#60A5FA"   # staff badge in the Ember orange (9.7)
 FONT = "Urbanist,Segoe UI,Helvetica,Arial,sans-serif"
 
 
@@ -173,7 +173,7 @@ def details_html(rows: list[tuple[str, str]]) -> str:
                     for k, v in rows if v)
     return (f'<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin:22px 0 0;background:#F8FAFC;'
             f'border-radius:16px;padding:6px 18px 10px"><tr><td style="padding:8px 0 2px;font:800 12px {FONT};letter-spacing:.16em;'
-            f'color:#0F766E;text-transform:uppercase">About this e-mail</td></tr><tr><td><table width="100%" cellpadding="0" '
+            f'color:#C2410C;text-transform:uppercase">About this e-mail</td></tr><tr><td><table width="100%" cellpadding="0" '
             f'cellspacing="0" role="presentation">{cells}</table></td></tr></table>')
 
 

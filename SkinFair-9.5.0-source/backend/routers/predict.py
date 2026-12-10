@@ -62,7 +62,8 @@ def _save_skin_analysis(db: Session, request: Request, user: User, out: Screenin
     conds = [c.model_dump() for c in (out.skin_conditions or [])]
     what = (f"Not sure; closest match {label(a.top_condition)} ({round(a.probability * 100)}%)" if certainty(conds) == "unsure"
             else f"{label(a.top_condition)} ({round(a.probability * 100)}%)")
-    _tell_staff_analysis(db, user, "analysis.skin", a.id, f"Skin photo analysed by {user.full_name}", what, f"/skin-analysis/{a.id}")
+    _tell_staff_analysis(db, user, "analysis.skin", a.id, f"Skin photo analysed by {user.full_name}", what, f"/skin-analysis/{a.id}",
+                         admins_only=True)
     # the person's other devices and the care team's open history lists add it at once
     from services import live_service
     live_service.publish({"type": "skin.create", "id": str(a.id), "by_id": str(user.id)}, user_ids=[user.id], staff=True,
@@ -70,12 +71,20 @@ def _save_skin_analysis(db: Session, request: Request, user: User, out: Screenin
     return a.id
 
 
-def _tell_staff_analysis(db: Session, user: User, kind: str, aid, title: str, text: str, link: str) -> None:
-    """Every analysis reaches the administrators and clinicians of the clinic: live in the app, kept in their bell
-    (also on devices that were closed), and on their phone (push / background check). Never breaks the analysis."""
+def _tell_staff_analysis(db: Session, user: User, kind: str, aid, title: str, text: str, link: str,
+                         admins_only: bool = False) -> None:
+    """Every analysis reaches the administrators (and, for lesion analyses, the clinicians) of the clinic: live in the
+    app, kept in their bell (also on devices that were closed), and on their phone (push / background check). Skin-photo
+    analyses are private to their owner and the admins, so only admins are told. Never breaks the analysis."""
     from services.care_service import staff_of, tell
     try:
-        tell(db, staff_of(db, user.clinic_id, exclude=user.id),
+        ids = staff_of(db, user.clinic_id, exclude=user.id)
+        if admins_only:
+            from sqlalchemy import or_
+            admins = {i for (i,) in db.query(User.id).filter(User.is_active.is_(True), or_(
+                User.role == "super_admin", (User.role == "admin") & (User.clinic_id == user.clinic_id))).all()}
+            ids = [i for i in ids if i in admins]
+        tell(db, ids,
              {"type": kind, "id": str(aid), "by_id": str(user.id), "link": link}, title, text, link, "Open the report",
              clinic=user.clinic_id)
     except Exception:  # noqa: BLE001
@@ -131,9 +140,10 @@ def predict(request: Request, background: BackgroundTasks, file: UploadFile = Fi
         stem = uuid.uuid4().hex
         img_url = f"/static/uploads/{stem}.jpg"
         img.save(settings.STATIC_DIR / "uploads" / f"{stem}.jpg", quality=92)
-        screen = None if force_dermoscopic else svc.screen(img)
+        screen = None if force_dermoscopic else svc.screen(img, deep=True)
         # "Analyze as dermoscopic": note what the image-type check said, to tell the administrators
-        override = svc.screen(img, locate=False) if force_dermoscopic else None
+        override = svc.screen(img, locate=False, deep=True) if force_dermoscopic else None
+        forced = override
         if override and override.get("image_type") == "dermoscopic":
             override = None
         if screen and screen["image_type"] != "dermoscopic":
@@ -199,6 +209,9 @@ def predict(request: Request, background: BackgroundTasks, file: UploadFile = Fi
         announce_result(remote_session, user, p.id, p.predicted_class)
     out = to_response(p)
     out.image_type_scores = screen["image_type_scores"] if screen else None
+    deep = (screen or forced or {}).get("skin_conditions")
+    if deep:   # deep analysis: which everyday skin conditions this close-up also resembles
+        out.skin_conditions = deep
     try:
         emb = screen.get("_embedding") if screen else (svc.screener.embed(img).numpy()[0] if svc.screener is not None else None)
         out.similar = similar_service.find(emb, "dermoscopy")

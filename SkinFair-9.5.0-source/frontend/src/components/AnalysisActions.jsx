@@ -32,7 +32,7 @@ export default function AnalysisActions({ id, kind = 'lesion', ownerId, ownerNam
           <MessageCircle className="h-4 w-4" /> {short ? 'Message' : user?.role === 'patient' ? 'Message doctor' : 'Message patient'}
         </button>
       )}
-      <Modal open={open} onClose={() => setOpen(false)} title={user?.role === 'patient' ? 'Message your doctor' : `Message ${ownerName || 'the patient'}`}>
+      <Modal open={open} onClose={() => setOpen(false)} title={user?.role === 'patient' ? 'Message the clinic' : `Message ${ownerName || 'the patient'}`}>
         <div className="p-3" onClick={stop}>
           <AskDoctor bare predictionId={kind === 'skin' ? undefined : id} skinId={kind === 'skin' ? id : undefined}
             ownerId={ownerId} ownerName={ownerName} summary={summary} />

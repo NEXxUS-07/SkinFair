@@ -659,7 +659,8 @@ class SkinScreener:
                 "method": "colour/texture difference from the person's own skin x skin-condition model on photo windows",
                 "_window_probs": pr}
 
-    def route(self, img: Image.Image, locate: bool = True) -> dict:
+    def route(self, img: Image.Image, locate: bool = True, deep: bool = False) -> dict:
+        """deep: also give the skin-condition list (acne, ringworm, eczema...) for a dermoscopic close-up (deep analysis)."""
         e = self.embed(img)
         g = self._head(e, self.gate)
         gate = {c: float(p) for c, p in zip(self.gate["classes"], g)}
@@ -667,7 +668,7 @@ class SkinScreener:
         if gate[kind] < self.gate_threshold:   # not clearly any kind of skin photo: refuse rather than guess
             kind = "not_skin"
         out = {"image_type": kind, "image_type_scores": gate, "_embedding": e.numpy()[0]}
-        if kind == "skin_photo":
+        if kind == "skin_photo" or (deep and kind == "dermoscopic"):
             with torch.no_grad():
                 if self.v2 is not None:
                     s, members = self._v2_probs(img, e, members=True)
@@ -683,6 +684,8 @@ class SkinScreener:
             out["skin_conditions"] = [{"name": self.skin["classes"][i], "probability": float(s[i]),
                                        "range": self._range(s, members, int(i))} for i in order]
             top = int(order[0])
+            if kind != "skin_photo":
+                return out
             if locate and self.skin["classes"][top] != "Healthy skin" and self.skin_mlp is not None:
                 try:
                     loc = self.locate(img, top)

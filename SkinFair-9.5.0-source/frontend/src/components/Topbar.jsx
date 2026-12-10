@@ -10,12 +10,11 @@ import { ShieldHalf, UserCheck, Users } from 'lucide-react'
 import { useLiveEvent } from '../utils/live'
 import { useUnread } from '../utils/unread'
 import api from '../utils/api'
-import { Bell, BellRing, CalendarDays, ChevronDown, MoreHorizontal, CheckCheck, Palette, Info, MessagesSquare, ScanSearch, Stethoscope, Presentation, QrCode, Share2, Download, FileText, LogOut, RefreshCw, Maximize2, Menu, Minimize2, Moon, Search, Settings, ShieldCheck, Sun, UserRound, Workflow } from 'lucide-react'
+import { Bell, BellRing, CalendarDays, ChevronDown, MoreHorizontal, CheckCheck, Info, MessagesSquare, ScanSearch, Stethoscope, Presentation, QrCode, Share2, Download, FileText, LogOut, RefreshCw, Maximize2, Menu, Minimize2, Moon, Search, Settings, ShieldCheck, Sun, UserRound, Workflow } from 'lucide-react'
 import { desktop, isDesktop, toggleFullScreen } from '../utils/desktop'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useToast } from '../context/ToastContext'
-import { shareApp } from '../utils/shareApp'
 import { automationApi, historyApi, skinApi } from '../utils/api'
 import { timeAgo } from '../utils/classes'
 import { clearNotifications, markAllRead, markRead, useNotifications } from '../utils/notifications'
@@ -177,7 +176,6 @@ function AccountMenu() {
   const t = useT()
   const { user, logout, can } = useAuth()
   const toast = useToast()
-  const { uiStyle, setUiStyle, setColor } = useTheme()
   const [open, setOpen] = useState(false)
   const [upd, setUpd] = useState(null)       // desktop app: update status from the updater
   const asked = useRef(false)
@@ -227,8 +225,8 @@ function AccountMenu() {
           {upd?.status === 'ready' && isDesktop && (
             <button role="menuitem" onClick={() => desktop.installUpdate()} className="mt-1 flex w-full items-center gap-2.5 rounded-2xl bg-accent-soft px-3 py-2.5 text-sm font-semibold text-accent hover:opacity-90"><Download className="h-4 w-4" /> Restart to update</button>
           )}
-          {can('look_switch') && <button role="menuitem" data-testid="look-switch" onClick={() => { const nu = uiStyle !== 'ember'; setUiStyle(nu ? 'ember' : 'glass'); setColor(nu ? 'ember' : 'green'); toast.success(nu ? 'New look on' : 'Old look on', 'Change it any time here or in Settings → Appearance.') }} className="mt-1 flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm text-ink2 hover:bg-subtle"><Palette className="h-4 w-4" /> {uiStyle === 'ember' ? 'Old look' : 'New look'}<span className="ml-auto rounded-full bg-subtle px-2 py-0.5 text-[10px] font-bold uppercase text-muted">{uiStyle === 'ember' ? 'New' : 'Old'}</span></button>}
-          {can('share_app') && <button role="menuitem" data-testid="share-app" onClick={async () => { setOpen(false); if (await shareApp() === 'copied') toast.success('App link copied', 'Paste it in WhatsApp, SMS or e-mail.') }} className="mt-1 flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm text-ink2 hover:bg-subtle"><Share2 className="h-4 w-4" /> Share the app</button>}
+          {/* the old/new look choice lives in Settings -> Appearance (9.7: no longer in this menu) */}
+          {can('share_app') && <button role="menuitem" data-testid="share-app" onClick={() => { setOpen(false); nav('/poster') }} className="mt-1 flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm text-ink2 hover:bg-subtle"><Share2 className="h-4 w-4" /> Share the app</button>}
           {/* poster, about, updates and presentation: one "More" option that opens in place */}
           <button role="menuitem" aria-expanded={more} onClick={() => setMore((m) => !m)} className="mt-1 flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm text-ink2 hover:bg-subtle">
             <MoreHorizontal className="h-4 w-4" /> More <ChevronDown className={`ml-auto h-4 w-4 text-muted transition-transform ${more ? 'rotate-180' : ''}`} />

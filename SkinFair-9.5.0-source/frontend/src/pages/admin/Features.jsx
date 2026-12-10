@@ -14,7 +14,7 @@ export default function Features() {
   useEffect(() => { if (data) setAllowed(data.allowed) }, [data])
   if (loading || (!allowed && !error)) return <Skeleton className="h-72" />
   if (error) return <ErrorAlert message={error} onRetry={reload} />
-  const roles = data.roles.filter((r) => r !== 'super_admin')
+  const roles = data.roles.filter((r) => r !== 'super_admin' && r !== 'admin')
   const toggle = (f, r) => setAllowed((a) => ({ ...a, [f]: a[f]?.includes(r) ? a[f].filter((x) => x !== r) : [...(a[f] || []), r] }))
   const save = async () => {
     setBusy(true)
@@ -22,7 +22,7 @@ export default function Features() {
   }
   return (
     <Card>
-      <CardHeader icon={ToggleLeft} title="Features per role" subtitle="Turned-off features are hidden from the menu and refused by the server. Super admins always keep everything." />
+      <CardHeader icon={ToggleLeft} title="Features per role" subtitle="Turned-off features are hidden from the menu and refused by the server. Admins and super admins always have every feature, the newest included." />
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
           <thead className="bg-subtle/60 text-left text-[11px] uppercase tracking-wide text-muted"><tr><th className="px-5 py-2.5">Feature</th>{roles.map((r) => <th key={r} className="px-5 py-2.5 text-center">{roleLabel(r)}</th>)}</tr></thead>

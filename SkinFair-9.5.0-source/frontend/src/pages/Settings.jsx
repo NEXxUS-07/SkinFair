@@ -473,7 +473,7 @@ function Notifications() {
       <CardHeader icon={Bell} title="E-mail notifications" subtitle={`Sent to ${user?.email}`} />
       <div className="divide-y divide-line/70 px-5">
         <Toggle label="Sign-in e-mails" text="E-mail me a short &quot;signed in successfully&quot; note each time I sign in." checked={user?.notify_login_alerts} disabled={busy === 'notify_login_alerts'} onChange={(v) => set('notify_login_alerts', v)} />
-        <Toggle label="Follow-up reminders" text="Remind me when a medium/high-risk lesion with a patient ID has no follow-up image after 30 days." checked={user?.notify_reminders} disabled={busy === 'notify_reminders'} onChange={(v) => set('notify_reminders', v)} />
+        <Toggle label={user?.role === 'patient' ? 'Self-check reminders' : 'Follow-up reminders'} text={user?.role === 'patient' ? 'A monthly reminder to check your skin, and a reminder when a spot needs a follow-up photo.' : 'Remind me when a medium/high-risk lesion with a patient ID has no follow-up image after 30 days.'} checked={user?.notify_reminders} disabled={busy === 'notify_reminders'} onChange={(v) => set('notify_reminders', v)} />
         <Toggle label="Weekly summary" text="A short weekly digest of my analyses, high-risk findings and saved cases." checked={user?.notify_digest} disabled={busy === 'notify_digest'} onChange={(v) => set('notify_digest', v)} />
       </div>
     </Card>

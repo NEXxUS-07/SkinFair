@@ -50,6 +50,8 @@ export default function UpdateBanner() {
   // the phone's browser downloads the APK and opens Android's installer (the app itself cannot install it)
   const download = () => { window.open(offer.url, '_blank') }
   const mb = offer.size ? `${Math.round(offer.size / 1048576)} MB` : ''
+  // a release signed with a new key cannot install over an older app: say so before the download
+  const reinstall = offer.reinstall_below && cmpVersion(offer.mine, offer.reinstall_below) < 0
   return (
     <div role="dialog" aria-label="Update available" data-testid="update-prompt"
       className="no-print fixed inset-x-3 bottom-[calc(96px+var(--sab,0px))] z-[70] mx-auto max-w-md animate-pop overflow-hidden rounded-[26px] bg-[#111] p-4 text-white shadow-[0_24px_50px_-20px_rgba(0,0,0,.8)]">
@@ -63,6 +65,11 @@ export default function UpdateBanner() {
         </div>
         <button type="button" onClick={later} className="rounded-full p-1.5 text-white/60 hover:bg-white/10" aria-label="Later"><X className="h-4 w-4" /></button>
       </div>
+      {reinstall && (
+        <p className="relative mt-3 rounded-2xl bg-[#FF4F1A]/15 px-3 py-2.5 text-[12.5px] leading-snug text-white/85 ring-1 ring-[#FF4F1A]/30" data-testid="reinstall-note">
+          <b className="text-white">Reinstall once:</b> this version is signed with a new key. After the download, uninstall the old SkinFair (long-press its icon, then Uninstall), then open the downloaded file. Your account and analyses stay on the server; sign in again.
+        </p>
+      )}
       <button type="button" onClick={download} className="relative mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-extrabold text-black active:scale-[.98]">
         <Download className="h-4 w-4" /> Download
       </button>

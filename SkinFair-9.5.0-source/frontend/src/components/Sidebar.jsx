@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useT } from '../i18n'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { ChevronsLeft, ChevronsRight, Share2, X } from 'lucide-react'
-import { shareApp } from '../utils/shareApp'
-import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
 import useAsync from '../hooks/useAsync'
 import { metricsApi } from '../utils/api'
@@ -48,7 +46,7 @@ export default function Sidebar({ open, onClose, collapsed, onCollapse }) {
   const t = useT()
   const unread = useUnread()
   const dots = useDots()
-  const toast = useToast()
+  const nav = useNavigate()
   const health = useAsync(() => metricsApi.health(), [])
   const online = health.data?.classifier
   const warming = health.data?.status === 'loading'
@@ -112,7 +110,7 @@ export default function Sidebar({ open, onClose, collapsed, onCollapse }) {
               <p className="truncate text-xs text-muted">ID: {user?.id?.slice(0, 8)} · <span>{roleLabel(user?.role)}</span></p>
             </div>
           </Link>
-          {can('share_app') && <button type="button" data-testid="sidebar-share-app" onClick={async () => { if (await shareApp() === 'copied') toast.success('App link copied', 'Paste it in WhatsApp, SMS or e-mail.') }}
+          {can('share_app') && <button type="button" data-testid="sidebar-share-app" onClick={() => nav('/poster')}
             className={`flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF4F1A] to-rose-500 py-2.5 text-sm font-bold text-white shadow-button transition active:scale-[.98] ${collapsed ? 'lg:hidden' : ''}`}>
             <Share2 className="h-4 w-4" /> Share the app
           </button>}

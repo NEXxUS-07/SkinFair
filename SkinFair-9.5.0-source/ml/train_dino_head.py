@@ -107,6 +107,20 @@ class Head(nn.Module):
         return self.net(x)
 
 
+class BlendHead(nn.Module):
+    """Several heads on the same DINOv2 features, mixed by probability: log(sum_i w_i softmax(head_i(x))).
+    The softmax of the output is exactly that mixture, so the app, TTA and the ONNX export are unchanged."""
+
+    def __init__(self, heads: list, weights: list):
+        super().__init__()
+        self.heads = nn.ModuleList(heads)
+        self.register_buffer("w", torch.tensor(weights, dtype=torch.float32))
+
+    def forward(self, x):
+        p = sum(w * h(x).softmax(-1) for w, h in zip(self.w, self.heads))
+        return torch.log(p.clamp_min(1e-8))
+
+
 class DinoClassifier(nn.Module):
     """Backbone + head as one module: normalised (B,3,224,224) → logits, so predict_tta works unchanged."""
 
@@ -120,6 +134,14 @@ class DinoClassifier(nn.Module):
             self.backbone.load_state_dict({k: v.float() for k, v in ckpt["backbone_state"].items()})
         self.head = Head(ckpt["in_dim"], len(ckpt["classes"]))
         self.head.load_state_dict(ckpt["state_dict"])
+        if ckpt.get("extra_heads"):   # 9.7: the HAM10000 head mixed with a head trained on ISIC 2019
+            heads, ws = [self.head], [1.0 - sum(float(e["weight"]) for e in ckpt["extra_heads"])]
+            for e in ckpt["extra_heads"]:
+                h = Head(ckpt["in_dim"], len(ckpt["classes"]))
+                h.load_state_dict(e["state_dict"])
+                heads.append(h)
+                ws.append(float(e["weight"]))
+            self.head = BlendHead(heads, ws)
         self.eval()
 
     def forward(self, x):

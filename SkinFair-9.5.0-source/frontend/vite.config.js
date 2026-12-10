@@ -73,7 +73,7 @@ export default defineConfig({
   ],
   server: {
     port: 5173,
-    proxy: { '/api': API, '/static': API },
+    proxy: { '/api': API, '/static': API, '/gallery': API },
   },
   build: {
     chunkSizeWarningLimit: 700,

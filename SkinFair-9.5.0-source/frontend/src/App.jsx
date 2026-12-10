@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
 import AppLock from './components/AppLock'
+import MaintenanceGate from './components/Maintenance'
 import { getServer, isNative } from './utils/native'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -105,6 +106,7 @@ export default function App() {
   return (
     <>
     <AppLock />
+    <MaintenanceGate />
     <Routes>
       <Route path="/connect" element={<Lazy><Connect /></Lazy>} />
       <Route path="/about" element={<Lazy><About /></Lazy>} />

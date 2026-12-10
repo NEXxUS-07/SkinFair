@@ -350,3 +350,90 @@ def overview(db: Session = Depends(get_db), admin: User = Depends(require_admin)
         "version": settings.APP_VERSION,
         "recent": recent,
     }
+
+
+@router.get("/usage")
+def usage(days: int = Query(30, ge=7, le=365), db: Session = Depends(get_db), admin: User = Depends(require_admin)) -> dict:
+    """How SkinFair is used: analyses per day (lesion and skin photo), active people, analysis speed, the busiest
+    users, and connected phones. Scoped to the admin's clinic, like the overview."""
+    from collections import Counter
+    from datetime import timedelta
+
+    from models.db_models import SkinAnalysis, UserSession
+    from services import clinic_service
+
+    since = now() - timedelta(days=days)
+    users = db.query(User)
+    if not clinic_service.is_global(admin):
+        users = users.filter(User.clinic_id == admin.clinic_id, User.role != "super_admin")
+    people = {u.id: u for u in users.all()}
+    ids = list(people) or [uuid.uuid4()]
+    lesion = db.query(Prediction.created_at, Prediction.user_id, Prediction.processing_time_ms).filter(
+        Prediction.created_at >= since, Prediction.user_id.in_(ids)).all()
+    skin = db.query(SkinAnalysis.created_at, SkinAnalysis.user_id).filter(
+        SkinAnalysis.created_at >= since, SkinAnalysis.user_id.in_(ids)).all()
+
+    per_day = {(since + timedelta(days=i + 1)).date().isoformat(): [0, 0] for i in range(days)}
+    for at, *_ in lesion:
+        per_day.setdefault(_aware(at).date().isoformat(), [0, 0])[0] += 1
+    for at, _u in skin:
+        per_day.setdefault(_aware(at).date().isoformat(), [0, 0])[1] += 1
+    by_user = Counter([u for _, u, _ in lesion] + [u for _, u in skin])
+    ms = sorted(m for *_, m in lesion if m)
+
+    def active(d):
+        cut = now() - timedelta(days=d)
+        return sum(1 for u in people.values() if u.last_login and _aware(u.last_login) >= cut)
+
+    phones = db.query(UserSession).filter(UserSession.user_id.in_(ids), UserSession.revoked_at.is_(None),
+                                          UserSession.device_id.isnot(None), UserSession.last_used_at >= now() - timedelta(days=30)).count()
+    return {
+        "days": days,
+        "per_day": [{"date": k, "lesion": v[0], "skin": v[1]} for k, v in sorted(per_day.items())],
+        "totals": {"lesion": len(lesion), "skin": len(skin), "analyses": len(lesion) + len(skin),
+                   "per_day_avg": round((len(lesion) + len(skin)) / days, 1)},
+        "people": {"total": len(people), "active_7d": active(7), "active_30d": active(30),
+                   "new": sum(1 for u in people.values() if u.created_at and _aware(u.created_at) >= since)},
+        "speed_ms": {"median": ms[len(ms) // 2] if ms else None, "p90": ms[int(len(ms) * 0.9)] if ms else None},
+        "top_users": [{"name": people[u].full_name or people[u].email, "role": people[u].role, "analyses": n}
+                      for u, n in by_user.most_common(5) if u in people],
+        "phones_active_30d": phones,
+    }
+
+
+class AnnounceIn(BaseModel):
+    title: str = Field(..., min_length=2, max_length=120)
+    text: str = Field(..., min_length=2, max_length=500)
+    to: Literal["all", "patients", "doctors", "people"] = "all"
+    user_ids: list[uuid.UUID] = Field(default_factory=list, max_length=500)
+    link: str | None = Field(None, max_length=200)
+
+
+@router.post("/announce")
+def announce(body: AnnounceIn, request: Request, db: Session = Depends(get_db), admin: User = Depends(require_admin)) -> dict:
+    """Send an alert to people of the clinic (everyone, patients, doctors, or chosen people): on the bell, live in the
+    app and as a phone notification, e-mail to those who are away. E.g. clinic closed, a screening day, a reminder."""
+    from sanitize import clean_text
+    from services import clinic_service
+    from services.care_service import tell
+
+    q = db.query(User).filter(User.is_active.is_(True), User.id != admin.id)
+    if not clinic_service.is_global(admin):
+        q = q.filter(User.clinic_id == admin.clinic_id, User.role != "super_admin")
+    if body.to == "patients":
+        q = q.filter(User.role == "patient")
+    elif body.to == "doctors":
+        q = q.filter(User.role.in_(["clinician", "admin"]))
+    elif body.to == "people":
+        if not body.user_ids:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Choose at least one person")
+        q = q.filter(User.id.in_(body.user_ids))
+    ids = [u.id for u in q.all()]
+    if not ids:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Nobody to send this to")
+    link = body.link if body.link and body.link.startswith("/") and not body.link.startswith("//") else "/"
+    title, text = clean_text(body.title, 120), clean_text(body.text, 500, multiline=True)
+    tell(db, ids, {"type": "admin.message", "id": uuid.uuid4().hex[:16], "by_id": str(admin.id)}, title, text, link,
+         "Open SkinFair")
+    audit(db, request, "admin.announce", admin, details={"to": body.to, "people": len(ids), "title": title})
+    return {"sent_to": len(ids)}
