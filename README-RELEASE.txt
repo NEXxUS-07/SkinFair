@@ -7,7 +7,6 @@ Files
   SkinFair-9.5.0-linux-x86_64.AppImage.part0..5      Desktop app for Linux, in parts (it includes the 9.5.0 APK, so
                                                      the QR code page offers it).
   SkinFair-9.5.0-source.zip                          Full source with the trained models (no keys or passwords).
-  SkinFair-signing-key-KEEP-PRIVATE.zip              Android signing key. Do not upload or share it.
   SHA256SUMS                                         Checksums of every file.
 
 What changed
