@@ -52,6 +52,20 @@ def prob_range(p, opinions, i: int, min_width: float = 0.05) -> list[float]:
     return [round(lo, 2), round(hi, 2)]
 
 
+def decision_order(p, classes, melanoma_threshold: float | None = None):
+    """Classes from most to least likely, except that melanoma goes first when its probability reaches the
+    melanoma threshold (ml/tune_melanoma.py): a missed melanoma costs far more than an extra referral."""
+    import numpy as np
+
+    order = [int(i) for i in np.argsort(-np.asarray(p))]
+    if melanoma_threshold is not None and "mel" in classes:
+        m = list(classes).index("mel")
+        if float(p[m]) >= melanoma_threshold and order[0] != m:
+            order.remove(m)
+            order.insert(0, m)
+    return order
+
+
 class MLServiceError(Exception):
     """Base error of the ML service."""
 
@@ -76,6 +90,7 @@ class MLService:
         self.screener = None
         self.ensemble: list = []        # extra (model, weight) members averaged with the main model
         self.main_weight = 1.0
+        self.melanoma_threshold: float | None = None   # models/ensemble.json "melanoma_threshold" (ml/tune_melanoma.py)
         self.temperature = 1.0          # confidence calibration (fitted on the validation split)
         self.ensemble_info: dict = {}
         self.error: str | None = None
@@ -283,6 +298,8 @@ class MLService:
         cfg = json.loads(cfg_path.read_text())
         self.main_weight = float(cfg.get("main_weight", 1.0))
         self.temperature = float(cfg.get("temperature", 1.0))
+        mt = cfg.get("melanoma_threshold")
+        self.melanoma_threshold = float(mt) if mt is not None else None
         for m in cfg.get("members", []):
             if m.get("type") == "dino":  # frozen DINOv2 ViT-S/14 + MLP head (ml/train_dino_head.py)
                 from train_dino_head import load_dino
@@ -492,8 +509,8 @@ class MLService:
                     p = p * (1 - sum(mix.values())) + extra
             except Exception:  # noqa: BLE001
                 log.exception("extra model inference failed")
-        order = np.argsort(-p)
         C = ml_config.CLASSES
+        order = decision_order(p, C, self.melanoma_threshold)
         res = {"predicted_class": C[order[0]], "confidence": float(p[order[0]]),
                "confidence_range": prob_range(p, opinions, int(order[0])),
                "all_class_scores": {c: float(p[i]) for i, c in enumerate(C)},
@@ -537,8 +554,8 @@ class MLService:
         if screen["image_type"] == "dermoscopic":
             with self._infer_lock:
                 p, main, member = self._probs_detail(img, tta=False)
-            order = np.argsort(-p)
             C = ml_config.CLASSES
+            order = decision_order(p, C, self.melanoma_threshold)
             u = self._assess(img, p, main, member, screen.get("_embedding"))
             out.update(predicted_class=C[order[0]], confidence=float(p[order[0]]),
                        all_class_scores={c: float(p[i]) for i, c in enumerate(C)},

@@ -34,5 +34,6 @@
     "test_acc": 0.853,
     "before_test_bal_acc": 0.7631,
     "tuned_by": "ml/tune_ensemble.py"
-  }
+  },
+  "melanoma_threshold": 0.2
 }
