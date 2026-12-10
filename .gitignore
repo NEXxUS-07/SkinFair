@@ -6,3 +6,7 @@ keystore.properties
 *.p12
 *.pem
 .env
+
+# Build caches
+.kotlin/
+__pycache__/
