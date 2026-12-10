@@ -69,6 +69,46 @@ Both heads are logistic-regression classifiers on frozen CLIP ViT-B/32 embedding
 - **Phone app settings.** Settings → Phone shows the server the phone uses, lets you change it, and (since v9.6) set the clinic's *fixed internet address* the phone falls back to, tested before it is saved. Also app lock with fingerprint or screen lock, instant alerts, and the offline quick check.
 - **Interface.** Light, dark or system theme. A ⌘K / Ctrl+K command palette, a collapsible sidebar, toast notifications, skeleton loading states, and layouts that work on phones.
 
+## What's new in v9.7.2
+
+* **Google sign-in on phones fixed**: no more "Error 400: invalid_request". Phones use Android's account picker; the
+  in-browser fallback is only offered when the server has a public https address. Setup errors are explained in the app.
+
+## What's new in v9.7.1
+
+* **Deep analysis** on every lesion result: heat map, spot boxes and which skin conditions (acne, ringworm, eczema,
+  psoriasis and more) the photo also resembles. Skin photos get a **Run deep analysis** button for the lesion AI.
+* **Treatment** panel is compact and shows real photos of each medicine's form (tablets, cream tube, lotion...).
+* **Admins get every feature**, always. Disease pictures from Wikimedia load again (APK and desktop).
+* **Desktop fixes**: skin-condition results, similar cases, image generation and the spot finder work again in the app.
+* **Phone fixes**: sharp screen after animations; Google sign-in falls back to the phone's browser if the account
+  picker fails. For the picker, add an Android OAuth client in Google Cloud: package `ai.skinfair.app`, SHA-1
+  `02:5E:DE:44:68:55:A0:58:55:7B:54:7F:C5:CD:6E:A8:31:18:04:39`.
+
+## What's new in v9.7
+
+- **Reinstall the phone app once.** The 9.7 phone app is signed with a new key, so Android cannot update 9.6 or older in place. Uninstall the old SkinFair app, then install 9.7. Later updates install over 9.7 as usual. Your account and analyses stay on the server; only the app's saved sign-in and settings on that phone are reset.
+- **A more accurate model, also in the phone app.** The DINOv2 member now mixes its HAM10000 head (85%) with a new head trained on 21,754 ISIC 2019 images (15%). The HAM10000 validation and test lesions were left out of that training. The mix was chosen on the validation split, and the test split was used once. EfficientNet + DINOv2 on the HAM10000 test split, before → after: balanced accuracy 70.7% → 71.7%, macro-F1 0.739 → 0.754, accuracy 85.4% → 85.8%. With the re-tuned melanoma threshold (0.21): melanoma recall 82.5% and precision 53.5% (9.6: 83.7% and 50.7%), balanced accuracy 73.2% (9.6: 72.1%). The head trained on ISIC 2019 alone was worse (test balanced accuracy 68.5% in the mix), so it was not used on its own. The phone's offline check uses the same mix, still in one pass. Numbers: `results/isic2019_dino.json`, `results/melanoma_threshold.json`. These are honest held-out numbers: the model is not at 90%.
+- **Messages go to the admin first, then to a doctor.** A patient's *Message the clinic* button (under every result, and in Messages) now reaches the clinic's admins, not every clinician. The admin picks *Pass to a doctor…* in the conversation. That doctor is told, sees the conversation from then on and gets every new message. The patient sees who answers. In the inbox, each patient conversation shows its doctor or *Needs a doctor*.
+- **Admins book check-ups and send alerts:**
+  - Appointments → *Book for a patient*: an admin or doctor books a check-up directly (patient, doctor, time, in person, video or phone). The patient and the doctor are told on the bell, live and on the phone. A private video link is made automatically.
+  - Admin panel → *Send an alert*: a short notice to everyone, all patients, all doctors or chosen people, with an optional page it opens.
+- **Skin-photo analyses are private.** Patients, doctors and researchers see only their own skin-photo analyses. Admins see all of them, and only admins are told about new ones.
+- **New results screen.** In the new look, results open with a black summary card: the photo, the answer in large type, how likely it is, a dot bar, the three top possibilities with orange bars, and the Listen, Assistant and PDF buttons. Skin-photo results have the same card.
+- **Photo guide.** *Add a photo* shows five tips (daylight, 10 cm, spot in the middle, tap to focus, no flash). Before the first camera photo, a short guide opens once.
+- **Usage dashboard.** Admin panel → *Usage*: analyses per day (lesion and skin photo), active people, analysis speed, the busiest users and phones in use, over 7, 30 or 90 days or a year.
+- **Biopsy results.** Doctor review → Performance has an *All reviews / Biopsy-confirmed only* switch, so the accuracy shown can be limited to cases a lab confirmed. *Export training data* downloads the reviewed cases as CSV (no patient names or references) to retrain the model later.
+- **Model drift alerts.** The weekly check also warns when many recent photos give a "not sure" result (more than 35%), with the reasons in the e-mail and a bell alert to admins.
+- **Self-check reminders.** Patients who allow reminders get a monthly reminder to check their skin (bell and phone). Settings → Notifications → *Self-check reminders* turns it off.
+- **Fixes:**
+  - Selected options in Settings → Appearance were unreadable in dark mode with the Ember colour; the text is visible now.
+  - *Share the app* opens the *Get SkinFair* page with the QR code.
+  - The *Old look* shortcut was removed from the profile menu. The classic look is still in Settings → Appearance.
+- **Phone app:** not shrunk or compressed. Android backups of the app's data are off, so a sign-in cannot be copied to another phone through a backup. The screen scrolls more smoothly and the page is not reloaded after taking a photo.
+- **Shut down the phone app for maintenance.** Admin panel → *Shut down / maintenance*: one button closes the phone app (or phones and computers) for everyone except admins. People see an animated *Under construction* screen with your title, message, an optional countdown to the time it is back, and *Check again*. Choose the animation (construction, upgrade, new launch), use a ready-made message, or let doctors keep working. Open apps switch at once, the others within a minute. When you open the app again, people see a short *We are back!* animation.
+- **Smoother welcome intro.** The intro builds in steps: the SkinFair dot logo draws itself dot by dot, the headline slides in sharp, the *Swipe to get started* bar shines and its button nudges to show the swipe, and the screen fades out smoothly when you start. Only motion and fading are animated, which phones can draw cheaply, and it is still when the phone is set to reduce motion.
+- **Animated e-mails.** Every e-mail (verification, password reset, alerts, messages, reports) has a new dark header in the app's orange look. The SkinFair dot logo builds itself dot by dot, the name slides in and an orange ring pulses. It is an animated image, so it plays in Gmail, Outlook.com, Apple Mail and phone mail apps. Outlook on Windows shows the finished logo. Apple Mail also fades the e-mail in, moves a shine along the orange bar and makes the button pulse gently.
+
 ## What's new in v9.6
 
 - **Melanoma is called more often when it might be there.** An analysis now reports melanoma first whenever its probability reaches 20%, even if another class scores higher. On the HAM10000 test split this raises melanoma recall from 57% to 84%, while precision falls from 70% to 51% (more referrals that turn out benign). Balanced accuracy goes from 0.707 to 0.721. The threshold was chosen on the validation split by `ml/tune_melanoma.py` and is stored in `models/ensemble.json` (`melanoma_threshold`). It applies to full analyses and the live camera.
