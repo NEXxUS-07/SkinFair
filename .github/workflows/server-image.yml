@@ -13,6 +13,11 @@ permissions:
   contents: read
   packages: write
 
+# The app's source lives in SkinFair-9.5.0-source/, so every run step starts there.
+defaults:
+  run:
+    working-directory: SkinFair-9.5.0-source
+
 jobs:
   image:
     runs-on: ubuntu-22.04
@@ -31,7 +36,7 @@ jobs:
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - uses: docker/build-push-action@v6
         with:
-          context: .
+          context: SkinFair-9.5.0-source
           push: true
           tags: |
             ${{ env.IMAGE }}:latest

@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# The app's source lives in SkinFair-9.5.0-source/, so every run step starts there.
+defaults:
+  run:
+    working-directory: SkinFair-9.5.0-source
+
 jobs:
   backend:
     runs-on: ubuntu-22.04
@@ -18,13 +23,13 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: SkinFair-9.5.0-source/backend/requirements.txt
       - name: Install dependencies (CPU PyTorch)
         run: |
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -r backend/requirements.txt
       - name: Tests
-        working-directory: backend
+        working-directory: SkinFair-9.5.0-source/backend
         env:
           TORCH_THREADS: "2"
         run: python -m pytest -q
@@ -38,13 +43,13 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: SkinFair-9.5.0-source/frontend/package-lock.json
       - run: npm ci
-        working-directory: frontend
+        working-directory: SkinFair-9.5.0-source/frontend
       - run: npm test
-        working-directory: frontend
+        working-directory: SkinFair-9.5.0-source/frontend
       - run: npm run build
-        working-directory: frontend
+        working-directory: SkinFair-9.5.0-source/frontend
 
   audit:
     # known-vulnerability check of the packages that ship in the app (fails the build on a known issue)
@@ -60,6 +65,6 @@ jobs:
         with:
           node-version: "22"
       - run: npm audit --omit=dev --audit-level=moderate
-        working-directory: frontend
+        working-directory: SkinFair-9.5.0-source/frontend
       - run: npm audit --omit=dev --audit-level=moderate
-        working-directory: desktop
+        working-directory: SkinFair-9.5.0-source/desktop
