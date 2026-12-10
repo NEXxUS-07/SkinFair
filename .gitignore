@@ -10,3 +10,4 @@ keystore.properties
 # Build caches
 .kotlin/
 __pycache__/
+release-9.6.0/
