@@ -1,4 +1,3 @@
-import ScanArt from '../components/ScanArt'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { quickCheck } from '../utils/quickcheck'
 import SpotFinder from '../components/SpotFinder'
@@ -12,7 +11,7 @@ import { useDropzone } from 'react-dropzone'
 import { lazy, Suspense } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  AlertTriangle, Ban, Crosshair, BookOpen, BookmarkCheck, Camera, Microscope, BookmarkPlus, Brain, CheckCircle2, ClipboardList, FileImage, FileText, Flame, Sun,
+  AlertTriangle, Ban, Crosshair, BookOpen, BookmarkCheck, Camera, Microscope, BookmarkPlus, Brain, CheckCircle2, ClipboardList, FileImage, FileText, Flame, ImagePlus,
   ChevronDown, Columns2, Info, Loader2, MapPin, RotateCcw, Video, ScanSearch, ShieldCheck, Sparkles, Stethoscope, Trash2, UploadCloud, UserRound, WifiOff, XCircle,
 } from 'lucide-react'
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -774,7 +773,7 @@ export default function Predict() {
   return (
     <div className="animate-fadein">
       <div className={mode === 'live' ? 'hidden sm:block' : ''}>
-      <PageHeader eyebrow="Clinical" title="New analysis" subtitle="Choose a photo or use the live camera for a skin check.">
+      <PageHeader eyebrow="Clinical" title="New analysis" subtitle="Add a photo of the skin, or use the live camera, and get an explained result in seconds.">
         {can('live_camera') && <Segmented size="md" value={mode} onChange={(v) => setParams(v === 'live' ? { mode: 'live' } : {})} options={[['photo', 'Photo'], ['live', 'Live camera']]} />}
         {mode === 'photo' && <Link to="/batch"><Button variant="secondary">Analyze many images</Button></Link>}
       </PageHeader>
@@ -799,13 +798,7 @@ export default function Predict() {
                   <AddOption icon={Video} title="Live camera" text="Real-time check" onClick={() => nav('/live')} />
                 </div>
                 <p className="mt-3 text-center text-xs text-muted">{isDragActive ? 'Drop the image here' : 'or drag a photo here'}</p>
-                <div className="mt-3 hidden lg:block"><PhotoTips compact /></div>
-                {!loading && !result && !error && !offline && (
-                  <button type="button" className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-subtle py-3 text-sm font-bold text-ink lg:hidden"
-                    onClick={() => document.getElementById('capture-tips')?.scrollIntoView({ block: 'start' })}>
-                    <Sun size={16} />How to take a clear photo
-                  </button>
-                )}
+                <div className="mt-3"><PhotoTips compact /></div>
               </div>
             ) : (
               <div>
@@ -901,31 +894,17 @@ export default function Predict() {
             </Card>
           )}
           {!loading && !result && !error && !offline && (
-            <Card className="overflow-hidden">
-              <div id="capture-tips" className="relative isolate overflow-hidden bg-[#211b18] px-6 py-8 text-white sm:p-9">
-                <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_right,#8c3618,transparent_70%)] opacity-30 xl:opacity-100"><ScanArt /></div>
-                <div className="max-w-[290px] xl:max-w-[52%]">
-                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.14em] text-[#ffb18f]"><ScanSearch size={17}/> Photo guide</p>
-                  <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight">Start with a clear photo</h2>
-                  <p className="mt-3 text-sm text-white/80">Keep the whole spot and a little surrounding skin in view.</p>
-                </div>
+            <Card className="flex h-full min-h-[520px] flex-col items-center justify-center p-10 text-center lg:min-h-[calc(100dvh-330px)]">
+              <div className="relative mb-5">
+                <div className="absolute inset-0 animate-ping rounded-3xl bg-brand-400/20" />
+                <div className="relative flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-glow"><ImagePlus className="h-8 w-8" /></div>
               </div>
-              <div className="p-6 sm:p-8">
-                <h3 className="text-xl font-bold text-ink">Before you analyse</h3>
-                <ul className="my-4 divide-y divide-line">
-                  {[[Sun, 'Use even daylight', 'Avoid direct sunlight, flash and harsh shadows.'],
-                    [Crosshair, 'Centre the spot', 'Hold the camera parallel to the skin.'],
-                    [Camera, 'Check the focus', 'Tap the spot on your screen and hold still.']].map(([Icon, title, hint]) => (
-                    <li key={title} className="flex items-center gap-4 py-4">
-                      <span className="rounded-2xl bg-orange-100 p-3 text-orange-800 dark:bg-orange-900/40 dark:text-orange-200"><Icon size={21}/></span>
-                      <div><p className="font-bold text-ink">{title}</p><p className="text-sm text-muted">{hint}</p></div>
-                    </li>
-                  ))}
-                </ul>
-                <div className="rounded-2xl bg-subtle p-4 text-sm text-muted">
-                  <p className="mb-1 font-bold text-ink">Your results will appear here</p>
-                  The app checks the photo type first. Results are for research and cannot diagnose a skin condition.
-                </div>
+              <p className="text-lg font-semibold text-ink">Your results will appear here</p>
+              <p className="mt-1 max-w-md text-sm text-muted">Each photo is checked first. Close-up mole pictures get the 7-type lesion analysis with heat maps; everyday skin photos get a 24-condition skin check.</p>
+              <div className="mt-8 grid w-full max-w-lg grid-cols-3 gap-3 text-left">
+                {[['1', 'Add a photo', 'Upload, camera or live'], ['2', 'Analyse', 'Checked from 4 angles'], ['3', 'Understand', 'Heat map and advice']].map(([n, t, d]) => (
+                  <div key={n} className="rounded-xl border border-line p-3"><p className="text-xs font-bold text-accent">STEP {n}</p><p className="mt-1 text-sm font-semibold text-ink">{t}</p><p className="text-xs text-muted">{d}</p></div>
+                ))}
               </div>
             </Card>
           )}

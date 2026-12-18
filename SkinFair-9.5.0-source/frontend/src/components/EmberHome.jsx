@@ -1,10 +1,10 @@
-import ScanArt from './ScanArt'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BellRing, CalendarCheck, Camera, ClipboardCheck, ClipboardList, Eye, Layers, MapPinned, MessageSquare, ShieldCheck, Sparkles, Stethoscope } from 'lucide-react'
+import { BellRing, CalendarCheck, Camera, ClipboardCheck, ClipboardList, Eye, Layers, MapPinned, MessageSquare, Plus, ShieldCheck, Sparkles, Stethoscope } from 'lucide-react'
+import Avatar from './Avatar'
 import AnalysisActions from './AnalysisActions'
 import PredictionDrawer from './PredictionDrawer'
-import { BarList, BigNum, Caption, Dial, DotBars, DotProgress, ECard, PillToggle, Toggle, TrendChip, TwoTone } from './EmberKit'
+import { BarList, BigNum, Caption, Dial, DotBars, DotProgress, ECard, PillToggle, QuickAction, Toggle, TrendChip, TwoTone } from './EmberKit'
 import { Skeleton } from './ui'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -25,40 +25,16 @@ const hello = () => { const h = new Date().getHours(); return h < 12 ? 'Good mor
 const RISK_DOT = { high: 'bg-red-500', medium: 'bg-amber-500', low: 'bg-emerald-500' }
 const isoWeek = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7) }
 
-function Welcome({ user, patient = false, children }) {
+/** Greeting row: avatar, "Good morning" and the name. */
+function Greeting({ user }) {
   return (
-    <header className="relative isolate overflow-hidden rounded-[26px] bg-[#201c1a] p-6 text-white sm:px-8 sm:py-7" data-testid="ember-greeting">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_right,#8c3618,transparent_65%)]">
-        <div className="absolute inset-0 opacity-25 sm:opacity-100"><ScanArt /></div>
-      </div>
-      <div className="relative max-w-full sm:max-w-[60%]">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.14em] text-[#ffb18f]">
-          {patient ? <ShieldCheck size={16}/> : <Stethoscope size={16}/>}
-          {patient ? 'Personal dashboard' : 'Clinical dashboard'}
-        </div>
-        <h1 className="my-3 break-words text-3xl font-bold tracking-tight sm:text-[36px]">{hello()}, {first(user?.full_name)}</h1>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link to="/predict" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-black hover:bg-orange-100">
-            <Camera size={17}/>{patient ? 'Check my skin' : 'New analysis'}
-          </Link>
-          {children}
-        </div>
-      </div>
-    </header>
+    <div className="flex items-center gap-3" data-testid="ember-greeting">
+      <Avatar name={user?.full_name} src={user?.avatar_url} size="h-11 w-11" />
+      <div className="min-w-0"><p className="text-[12px] font-medium text-muted">{hello()}</p><p className="truncate text-[17px] font-bold leading-tight text-ink">{user?.full_name || 'Welcome'}</p></div>
+    </div>
   )
 }
 
-function Shortcuts({ links }) {
-  return <nav aria-label="Dashboard shortcuts" className="grid grid-cols-2 gap-3 xl:grid-cols-4" data-testid="ember-actions">
-    {links.map(([path,Icon,label,value]) => (
-      <Link key={path} to={path} className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface p-3 text-sm font-bold text-ink transition hover:border-orange-400 sm:p-4">
-        <span className="rounded-xl bg-orange-100 p-2 text-orange-800 dark:bg-orange-900/40 dark:text-orange-200"><Icon size={18}/></span>
-        <span className="flex-1">{label}</span>
-        {value != null && <span className="text-lg tabular-nums">{value}</span>}
-      </Link>
-    ))}
-  </nav>
-}
 /** Live connection / instant alerts as a switch: on the phone it turns the instant alerts on or off. */
 /** The "Instant alerts" switch; hidden when the admin turned it off for this role. */
 function AlertToggle({ alerts }) {
@@ -111,11 +87,11 @@ function WeekCard({ activity, title = 'Analyses', modes = [['total', 'All'], ['h
 /** Recent activity rows (photo, condition, who and when, the confidence on the right). */
 function Activity({ items, onOpen, loading, to = '/history' }) {
   return (
-    <section data-testid="ember-recent" className="rounded-[24px] border border-line bg-surface p-4 sm:p-5">
-      <div className="mb-2 flex items-baseline justify-between"><h3 className="text-[21px] font-bold tracking-tight text-ink">Recent activity</h3><Link to={to} className="text-[13px] text-muted">See all</Link></div>
-      <ECard className="!p-0 !shadow-none divide-y divide-line">
+    <section data-testid="ember-recent">
+      <div className="mb-2 flex items-baseline justify-between"><h3 className="text-[17px] font-bold text-ink">Recent activity</h3><Link to={to} className="text-[13px] text-muted">See all</Link></div>
+      <ECard className="!p-2">
         {loading ? <Skeleton className="m-2 h-14" /> : !items.length ? <p className="p-4 text-center text-sm text-muted">No analyses yet.</p> : items.map((p) => (
-          <button key={p.id} type="button" onClick={() => onOpen(p)} className="flex w-full items-center gap-3 py-3 text-left hover:bg-subtle active:bg-subtle">
+          <button key={p.id} type="button" onClick={() => onOpen(p)} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left active:bg-subtle">
             <img src={mediaUrl(p.image_url)} alt="" className="h-11 w-11 flex-none rounded-xl object-cover" loading="lazy" />
             <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-semibold text-ink">{CLASS_META[p.predicted_class]?.name || p.class_name}</span>
               <span className="block truncate text-[12px] text-muted">{[p.patient_ref, p.lesion_site].filter(Boolean).join(' · ') || 'Skin check'} · {timeAgo(p.created_at)}</span></span>
@@ -145,51 +121,15 @@ export function EmberStaffHome() {
   const total = counts.reduce((s, c) => s + c.predicted, 0)
   const todayRows = [['New analyses', t.analyses_today, '/history'], ['Check-ups today', t.checkups_today, '/appointments'], ['Check-up requests', t.checkup_requests, '/appointments'], ['Unread messages', t.unread_messages ?? unread, '/messages'], ['High risk waiting', t.high_risk_waiting, '/reviews']]
   return (
-
-    <div className="space-y-4" data-testid="ember-home">
-      <Welcome user={user}>
-        {can?.('full_dashboard') !== false && <Link to="/overview" className="rounded-full border border-white/40 px-5 py-3 text-sm font-bold hover:bg-white/10" data-testid="ember-full">Full dashboard</Link>}
-      </Welcome>
-      <Shortcuts links={[
-        ['/reviews', ClipboardCheck, 'Reviews waiting', t.reviews_waiting],
-        ['/appointments', CalendarCheck, 'Check-ups today', t.checkups_today],
-        ['/messages', MessageSquare, 'Messages', t.unread_messages ?? unread],
-        ['/history', Layers, 'History', data?.total_predictions],
-      ]}/>
-      <div className="grid items-start gap-4 lg:grid-cols-[1.45fr_1fr]">
-        <div className="min-w-0 space-y-4">
-        <Activity items={(data?.recent_predictions || []).slice(0, 3)} loading={loading} onOpen={setOpen} />
-        <ECard className="flex-none !px-5 !py-4" data-testid="ember-today">
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="text-[22px] font-extrabold tracking-tight text-ink">Today</h3>
-            <span className="text-[13px] font-bold text-muted">{new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })}</span>
-          </div>
-          <ul className="mt-2 grid grid-cols-1 divide-y divide-line">
-            {todayRows.map(([l, v, to]) => (
-              <li key={l}><Link to={to} className="ember-today-row flex items-center justify-between py-[7px] text-[14px]"><span className="font-bold text-ink">{l}</span><span className="flex items-center gap-2 text-[15px] font-extrabold tabular-nums text-ink">{v ?? 0}<span className={`h-1.5 w-1.5 rounded-full ${v > 0 ? 'bg-[#FF4F1A]' : 'bg-transparent'}`} /></span></Link></li>
-            ))}
-          </ul>
-        </ECard>
-        <WeekCard activity={data?.activity} />
-        <ECard dark className="flex-none !p-5 lg:!py-4" data-testid="ember-top">
-          <div className="mb-3 flex items-center justify-between"><h3 className="text-[21px] font-extrabold italic tracking-tight">Top conditions</h3><Sparkles className="h-4 w-4 text-white/50" /></div>
-          {counts.length ? <BarList items={counts.slice(0, 2).map((c) => ({ label: CLASS_META[c.class]?.name || c.name, value: c.predicted, total }))} /> : <p className="text-sm font-semibold text-white/60">No analyses yet.</p>}
-        </ECard>
-
+    // phones: one column that scrolls; computers: three columns fitted to the window (no page scrolling)
+    <div className="ember-fit animate-fadein space-y-5 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0 lg:h-[calc(100dvh-13rem)] lg:min-h-[540px] lg:grid-cols-[1.02fr_1fr_.98fr] lg:items-stretch lg:gap-5" data-testid="ember-home">
+      <div className="space-y-5 lg:flex lg:min-h-0 lg:flex-col lg:gap-4 lg:space-y-0">
+        <div className="flex items-center justify-between gap-3">
+          <Greeting user={user} />
+          {can?.('full_dashboard') !== false && <Link to="/overview" className="hidden flex-none rounded-full bg-[#111] px-4 py-2 text-[12.5px] font-bold text-white shadow-sm dark:bg-white dark:text-black lg:block" data-testid="ember-full">Full dashboard</Link>}
         </div>
-        <div className="min-w-0 space-y-4">
-        {can?.('body_map') !== false && (
-          <ECard className="flex flex-col overflow-hidden !p-0 lg:min-h-[220px] lg:flex-1" data-testid="ember-body3d">
-            <div className="flex flex-none items-center justify-between px-5 pb-2 pt-4"><TwoTone a="Body map" b="in 3D" className="!text-[22px]" /><span className="rounded-full bg-[#111] px-2.5 py-1 text-[11px] font-bold text-white dark:bg-white dark:text-black">{(data?.body_sites || []).reduce((n, x) => n + (x.count || 0), 0)} spots</span></div>
-            <div className="ember-3d h-[460px] min-h-0 px-2 pb-3 sm:h-[500px] lg:h-[430px] lg:flex-none">
-              <InView className="h-full" placeholder={<Skeleton className="h-full min-h-[300px] rounded-3xl" />}>
-                <Suspense fallback={<Skeleton className="m-2 h-[300px] rounded-3xl" />}>
-                  <Body3D sites={data?.body_sites} latestSite={data?.recent_predictions?.[0]?.lesion_site} height="h-[340px] lg:h-full" startLayer="avatar" fill />
-                </Suspense>
-              </InView>
-            </div>
-          </ECard>
-        )}
+
+        {/* black "balance" card: the model's accuracy */}
         <ECard dark className="relative flex-none overflow-hidden !p-5 lg:!py-4" data-testid="ember-balance">
           <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#FF4F1A]/20 blur-3xl" />
           <div className="relative flex items-center justify-between">
@@ -203,6 +143,14 @@ export function EmberStaffHome() {
             <AlertToggle alerts={alerts} />
           </div>
         </ECard>
+
+        <div className="grid flex-none grid-cols-4 gap-2.5" data-testid="ember-actions">
+          <QuickAction to="/predict" icon={Plus} label="Analyse" primary />
+          <QuickAction to="/reviews" icon={ClipboardCheck} label="Review" badge={t.reviews_waiting} />
+          <QuickAction to="/messages" icon={MessageSquare} label="Messages" badge={unread} />
+          <QuickAction to="/history" icon={Layers} label="History" />
+        </div>
+
         <div className="grid grid-cols-2 gap-3 lg:min-h-0 lg:flex-1">
           <ECard className="flex flex-col items-center justify-center !py-5 lg:!py-3" data-testid="ember-dial">
             <div className="ember-dialbox"><Dial value={reviewShare} size={132} icon={Stethoscope} /></div>
@@ -222,6 +170,40 @@ export function EmberStaffHome() {
           </div>
         </div>
       </div>
+
+      <div className="space-y-5 lg:flex lg:min-h-0 lg:flex-col lg:gap-4 lg:space-y-0">
+        <Activity items={(data?.recent_predictions || []).slice(0, 3)} loading={loading} onOpen={setOpen} />
+        <WeekCard activity={data?.activity} fit />
+        <ECard dark className="flex-none !p-5 lg:!py-4" data-testid="ember-top">
+          <div className="mb-3 flex items-center justify-between"><h3 className="text-[21px] font-extrabold italic tracking-tight">Top conditions</h3><Sparkles className="h-4 w-4 text-white/50" /></div>
+          {counts.length ? <BarList items={counts.slice(0, 2).map((c) => ({ label: CLASS_META[c.class]?.name || c.name, value: c.predicted, total }))} /> : <p className="text-sm font-semibold text-white/60">No analyses yet.</p>}
+        </ECard>
+      </div>
+
+      <div className="space-y-5 md:col-span-2 lg:col-span-1 lg:flex lg:min-h-0 lg:flex-col lg:gap-4 lg:space-y-0">
+        {can?.('body_map') !== false && (
+          <ECard className="flex flex-col overflow-hidden !p-0 lg:min-h-[220px] lg:flex-1" data-testid="ember-body3d">
+            <div className="flex flex-none items-center justify-between px-5 pb-2 pt-4"><TwoTone a="Body map" b="in 3D" className="!text-[22px]" /><span className="rounded-full bg-[#111] px-2.5 py-1 text-[11px] font-bold text-white dark:bg-white dark:text-black">{(data?.body_sites || []).reduce((n, x) => n + (x.count || 0), 0)} spots</span></div>
+            <div className="ember-3d h-[460px] min-h-0 px-2 pb-3 sm:h-[500px] lg:h-auto lg:flex-1">
+              <InView className="h-full" placeholder={<Skeleton className="h-full min-h-[300px] rounded-3xl" />}>
+                <Suspense fallback={<Skeleton className="m-2 h-[300px] rounded-3xl" />}>
+                  <Body3D sites={data?.body_sites} latestSite={data?.recent_predictions?.[0]?.lesion_site} height="h-[340px] lg:h-full" startLayer="avatar" fill />
+                </Suspense>
+              </InView>
+            </div>
+          </ECard>
+        )}
+        <ECard className="hidden flex-none !px-5 !py-4 md:block" data-testid="ember-today">
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="text-[22px] font-extrabold tracking-tight text-ink">Today</h3>
+            <span className="text-[13px] font-bold text-muted">{new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })}</span>
+          </div>
+          <ul className="mt-2 grid grid-cols-1 divide-y divide-line">
+            {todayRows.map(([l, v, to]) => (
+              <li key={l}><Link to={to} className="ember-today-row flex items-center justify-between py-[7px] text-[14px]"><span className="font-bold text-ink">{l}</span><span className="flex items-center gap-2 text-[15px] font-extrabold tabular-nums text-ink">{v ?? 0}<span className={`h-1.5 w-1.5 rounded-full ${v > 0 ? 'bg-[#FF4F1A]' : 'bg-transparent'}`} /></span></Link></li>
+            ))}
+          </ul>
+        </ECard>
       </div>
       {open && <PredictionDrawer item={open} onClose={() => setOpen(null)} />}
     </div>
@@ -260,21 +242,31 @@ export function EmberPatientHome() {
   }, {})), [items])
   const byClass = Object.entries(items.reduce((m, p) => ({ ...m, [p.predicted_class]: (m[p.predicted_class] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1])
   return (
+    <div className="animate-fadein space-y-5 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0 xl:grid-cols-[1.05fr_1fr_.9fr]" data-testid="ember-home">
+      <div className="space-y-5">
+      <Greeting user={user} />
 
-    <div className="space-y-4" data-testid="ember-home">
-      <Welcome user={user} patient>
-        <Link to="/care" className="rounded-full border border-white/40 px-5 py-3 text-sm font-bold hover:bg-white/10">Find care</Link>
-      </Welcome>
-      <Shortcuts links={[
-        ['/history', ClipboardList, 'My checks', data?.total],
-        ['/appointments', CalendarCheck, 'Check-ups'],
-        ['/messages', MessageSquare, 'Messages', unread],
-        ['/care', MapPinned, 'Nearby clinics'],
-      ]}/>
-      <div className="grid items-start gap-4 lg:grid-cols-[1.45fr_1fr]">
-        <div className="min-w-0 space-y-4">
-      <Activity items={items.slice(0, 4)} loading={loading} onOpen={setOpen} />
-      {last && <AnalysisActions id={last.id} ownerId={last.owner_id} ownerName={user?.full_name} summary={CLASS_META[last.predicted_class]?.name} />}
+      <ECard dark className="relative overflow-hidden !p-5" data-testid="ember-balance">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#FF4F1A]/20 blur-3xl" />
+        <div className="relative flex items-center justify-between">
+          <Caption dark>Skin checks</Caption>
+          {last && <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold ring-1 ring-white/15"><span className={`h-1.5 w-1.5 rounded-full ${RISK_DOT[risk] || 'bg-slate-400'}`} />{risk === 'high' ? 'See a doctor' : risk === 'medium' ? 'Have it checked' : 'Looks harmless'}</span>}
+        </div>
+        <p className="relative mt-2 text-[44px] font-extrabold leading-none tracking-tight"><BigNum value={items.length} /></p>
+        <div className="relative mt-3"><TrendChip dark value={1} label={last ? `Last: ${CLASS_META[last.predicted_class]?.name}` : 'Take your first check'} /></div>
+        <div className="relative mt-6 flex items-center justify-between">
+          <span className="text-[12px] tracking-[.2em] text-white/50">···· {last ? timeAgo(last.created_at) : 'no checks yet'}</span>
+          <AlertToggle alerts={alerts} />
+        </div>
+      </ECard>
+
+      <div className="grid grid-cols-4 gap-2.5" data-testid="ember-actions">
+        <QuickAction to="/predict" icon={Camera} label="Check" primary />
+        <QuickAction to="/history" icon={ClipboardList} label="History" />
+        <QuickAction to="/appointments" icon={CalendarCheck} label="Check-ups" />
+        <QuickAction to="/messages" icon={MessageSquare} label="Doctor" badge={unread} />
+      </div>
+
       <div className="grid grid-cols-2 gap-3">
         <ECard className="flex flex-col items-center justify-center !py-5" data-testid="ember-dial">
           <Dial value={days == null ? 0 : Math.min(1, days / 30)} size={140} icon={ShieldCheck} />
@@ -292,10 +284,16 @@ export function EmberPatientHome() {
           </ECard>
         </div>
       </div>
+
+      </div>
+      <div className="space-y-5">
+      <Activity items={items.slice(0, 4)} loading={loading} onOpen={setOpen} />
+      {last && <AnalysisActions id={last.id} ownerId={last.owner_id} ownerName={user?.full_name} summary={CLASS_META[last.predicted_class]?.name} />}
+
       <WeekCard activity={activity} title="Checks" unit="checks" />
 
-        </div>
-        <div className="min-w-0 space-y-4">
+      </div>
+      <div className="space-y-5 md:col-span-2 xl:col-span-1">
       {can?.('body_map') !== false && (
         <ECard className="overflow-hidden !p-0" data-testid="ember-body3d">
           <div className="flex items-center justify-between px-5 pt-4"><TwoTone a="Body map" b="in 3D" className="!text-[22px]" /><span className="rounded-full bg-[#111] px-2.5 py-1 text-[11px] font-bold text-white dark:bg-white dark:text-black">{(patientSites || []).reduce((n, x) => n + (x.count || 0), 0) || (patientSites || []).length} spots</span></div>
@@ -306,19 +304,6 @@ export function EmberPatientHome() {
           </Suspense>
         </ECard>
       )}
-      <ECard dark className="relative overflow-hidden !p-5" data-testid="ember-balance">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#FF4F1A]/20 blur-3xl" />
-        <div className="relative flex items-center justify-between">
-          <Caption dark>Recent skin checks</Caption>
-          {last && <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold ring-1 ring-white/15"><span className={`h-1.5 w-1.5 rounded-full ${RISK_DOT[risk] || 'bg-slate-400'}`} />{risk === 'high' ? 'See a doctor' : risk === 'medium' ? 'Have it checked' : 'Discuss with a clinician'}</span>}
-        </div>
-        <p className="relative mt-2 text-[44px] font-extrabold leading-none tracking-tight"><BigNum value={items.length} /></p>
-        <div className="relative mt-3"><TrendChip dark value={1} label={last ? `Last: ${CLASS_META[last.predicted_class]?.name}` : 'Take your first check'} /></div>
-        <div className="relative mt-6 flex items-center justify-between">
-          <span className="text-[12px] tracking-[.2em] text-white/50">···· {last ? timeAgo(last.created_at) : 'no checks yet'}</span>
-          <AlertToggle alerts={alerts} />
-        </div>
-      </ECard>
       <ECard dark className="!p-5" data-testid="ember-top">
         <div className="mb-4 flex items-center justify-between"><h3 className="text-[22px] font-extrabold italic tracking-tight">My results</h3><MapPinned className="h-4 w-4 text-white/50" /></div>
         {byClass.length ? <BarList items={byClass.slice(0, 3).map(([c, n]) => ({ label: CLASS_META[c]?.name || c, value: n, total: items.length }))} /> : <p className="text-sm text-white/50">Your results show here after the first check.</p>}
@@ -329,9 +314,8 @@ export function EmberPatientHome() {
         </div>
       </ECard>
       </div>
-
-      </div>
       {open && <PredictionDrawer item={open} onClose={() => setOpen(null)} />}
     </div>
   )
 }
+
