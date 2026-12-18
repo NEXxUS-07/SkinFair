@@ -5,6 +5,7 @@ WORKDIR /ui
 COPY frontend/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
+COPY models/onnx /models/onnx
 RUN npm run build
 
 FROM python:3.12-slim
@@ -16,8 +17,8 @@ RUN pip install torch torchvision --index-url https://download.pytorch.org/whl/c
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install -r backend/requirements.txt
 COPY models models
-COPY scripts/export_clip.py scripts/export_clip.py
-RUN python scripts/export_clip.py
+COPY scripts/check_weights.py scripts/check_weights.py
+RUN python scripts/check_weights.py
 COPY ml ml
 COPY results results
 COPY backend backend
