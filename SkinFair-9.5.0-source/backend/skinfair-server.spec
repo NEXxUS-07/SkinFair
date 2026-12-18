@@ -36,7 +36,7 @@ datas += [
     (str(ROOT / "sample_images"), "sample_images"),   # showcase data (Admin panel)
 ]
 binaries, hiddenimports = [], []
-for pkg in ("onnxruntime", "segno", "torchvision", "timm", "transformers", "safetensors", "pytorch_grad_cam", "shap", "diffusers", "albumentations",
+for pkg in ("reportlab", "onnxruntime", "segno", "torchvision", "timm", "transformers", "safetensors", "pytorch_grad_cam", "shap", "diffusers", "albumentations",
             "uvicorn", "sklearn", "jwt", "email_validator", "slowapi", "alembic", "cv2", "sentencepiece", "huggingface_hub", "kernels"):
     d, b, h = collect_all(pkg)
     datas += d

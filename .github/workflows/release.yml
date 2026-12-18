@@ -1,13 +1,10 @@
 # Builds the Android app and the desktop installers on every published GitHub release (or manually) and attaches
 # them to the release. The desktop apps bundle the APK, so phones that scan the desktop QR code can download it.
-#   Android: SkinFair-AI-<version>.apk   Linux: .AppImage + .deb   Windows: .exe (NSIS)   macOS: .dmg (arm64 and x64)
+#   Android: SkinFair-AI-<version>.apk   Linux: .AppImage + .deb
 # Android signing secrets (recommended, so updates install over each other): ANDROID_KEYSTORE_BASE64 (the .jks file,
 # base64-encoded), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Without them the APK is
 # debug-signed (installs fine, but cannot later be updated by an APK signed with a different key).
-# Optional signing secrets: CSC_LINK / CSC_KEY_PASSWORD (Windows/macOS certificate),
-# APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD / APPLE_TEAM_ID (macOS notarisation). Without them the builds are unsigned.
-name: Release desktop apps
-
+name: Release Android and Linux
 on:
   release:
     types: [published]
@@ -92,22 +89,15 @@ jobs:
 
   build:
     needs: android
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-22.04
-            target: --linux AppImage deb
-          - os: windows-2022
-            target: --win nsis
-          - os: macos-14          # Apple Silicon runner
-            target: --mac dmg --arm64
-          - os: macos-13          # Intel runner
-            target: --mac dmg --x64
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch model weights only
+        working-directory: .
+        run: git lfs pull --include="SkinFair-9.5.0-source/models/**"
+      - name: Verify model weights
+        run: python3 scripts/check_weights.py
 
       - uses: actions/setup-python@v5
         with:
@@ -121,11 +111,8 @@ jobs:
       - name: Python dependencies
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = "macOS" ]; then pip install torch torchvision; else pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu; fi
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -r backend/requirements.txt "pyinstaller>=6.10"
-
-      - name: Offline CLIP weights for the skin screener
-        run: python scripts/export_clip.py
 
       - name: Build the web UI
         working-directory: SkinFair-9.5.0-source/frontend
@@ -159,24 +146,14 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          [ -z "$CSC_LINK" ] && export CSC_IDENTITY_AUTO_DISCOVERY=false
-          npm ci
-          npx electron-builder ${{ matrix.target }} --publish never
+        run: npm ci && npm run dist:linux -- --publish never
 
       - uses: actions/upload-artifact@v4
         with:
-          name: installers-${{ matrix.os }}
+          name: installers-linux
           path: |
             SkinFair-9.5.0-source/desktop/dist/*.AppImage
             SkinFair-9.5.0-source/desktop/dist/*.deb
-            SkinFair-9.5.0-source/desktop/dist/*.exe
-            SkinFair-9.5.0-source/desktop/dist/*.dmg
             SkinFair-9.5.0-source/desktop/dist/latest*.yml
             SkinFair-9.5.0-source/desktop/dist/*.blockmap
           if-no-files-found: error
@@ -189,8 +166,5 @@ jobs:
           files: |
             SkinFair-9.5.0-source/desktop/dist/*.AppImage
             SkinFair-9.5.0-source/desktop/dist/*.deb
-            SkinFair-9.5.0-source/desktop/dist/*.exe
-            SkinFair-9.5.0-source/desktop/dist/*.dmg
-            SkinFair-9.5.0-source/desktop/dist/*.zip
             SkinFair-9.5.0-source/desktop/dist/latest*.yml
             SkinFair-9.5.0-source/desktop/dist/*.blockmap

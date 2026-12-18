@@ -173,9 +173,12 @@ def test_tls_context_finds_certificates_without_system_openssl_paths(monkeypatch
     """The desktop app's OpenSSL looks in /usr/lib/ssl, which Arch and Fedora do not have: the context must still
     hold trusted root certificates (certifi and the distribution's own CA files)."""
     from services import email_service
-    monkeypatch.setenv("SSL_CERT_FILE", "/nonexistent/cert.pem")
-    monkeypatch.setenv("SSL_CERT_DIR", "/nonexistent/certs")
-    monkeypatch.setattr(email_service, "_CA_FILES", ())
     import ssl
-    assert ssl.create_default_context().cert_store_stats()["x509_ca"] == 0  # the failure the user saw
-    assert email_service.tls_context().cert_store_stats()["x509_ca"] > 50
+    # Count added roots because some hosts inject a CA even into a fresh context.
+    fresh = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    before = fresh.cert_store_stats()["x509_ca"]
+    monkeypatch.setattr(email_service, "_CA_FILES", ())
+    monkeypatch.setattr(email_service.ssl, "create_default_context", lambda: fresh)
+    ctx = email_service.tls_context()
+    assert ctx.cert_store_stats()["x509_ca"] > before + 50
+    assert ctx.check_hostname and ctx.verify_mode == ssl.CERT_REQUIRED
