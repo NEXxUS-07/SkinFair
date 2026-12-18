@@ -10,7 +10,8 @@ export function summaryText(r) {
   }
   if (r.skin_conditions?.length) {
     const c = r.skin_conditions[0]
-    return `SkinFair skin screen: most likely ${c.name} (${pct(c.probability)}). This is not a diagnosis — please confirm with a doctor.`
+    const advice = r.malignancy_risk?.flag ? 'A separate cancer screening alert needs prompt dermatologist review.' : 'Please confirm with a clinician.'
+    return `SkinFair skin screen. Closest match is ${c.name} with a model score of ${pct(c.probability)}. This is not a diagnosis. ${advice}`
   }
   return 'SkinFair analysis result.'
 }

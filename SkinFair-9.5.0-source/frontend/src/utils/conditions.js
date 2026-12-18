@@ -120,3 +120,14 @@ export function certaintyOf(conds) {
   if (p0 < 0.3 || p0 - p1 < 0.08) return 'unsure'
   return p0 >= 0.55 && p0 - p1 >= 0.25 ? 'sure' : 'likely'
 }
+
+// A separate malignancy alert takes priority over the general condition group.
+export function clinicalGuidance(result) {
+  const top = result.skin_conditions?.[0]
+  const flagged = !!result.malignancy_risk?.flag
+  const unsure = certaintyOf(result.skin_conditions) === 'unsure'
+  const level = CONDITIONS[top?.name]?.urgency
+  const urgency = flagged || level === 'high' ? URGENCY.high :
+    unsure || level === 'medium' ? URGENCY.medium : URGENCY[level]
+  return { flagged, unsure, urgency }
+}

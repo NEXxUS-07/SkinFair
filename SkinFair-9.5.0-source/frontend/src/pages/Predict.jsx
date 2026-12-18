@@ -34,7 +34,7 @@ import UncertaintyBanner from '../components/UncertaintyBanner'
 import { useAuth } from '../context/AuthContext'
 import { SecondOpinion, SummaryCard } from '../components/AiExtras'
 import { ReviewPanel, SecureShare, SpecialistConsult } from '../components/CaseTools'
-import { CONDITIONS, IMAGE_TYPES, URGENCY, certaintyOf, skinLabel } from '../utils/conditions'
+import { CONDITIONS, IMAGE_TYPES, clinicalGuidance, skinLabel } from '../utils/conditions'
 import { assessImage, shrinkImage } from '../utils/imageQuality'
 import { BarList, BigNum, Caption, DotProgress, ECard } from '../components/EmberKit'
 import { useTheme } from '../context/ThemeContext'
@@ -567,10 +567,9 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
   const rejected = r.analysis_type === 'rejected'
   const top = r.skin_conditions?.[0]
   const info = top && CONDITIONS[top.name]
-  const urg = info && URGENCY[info.urgency]
+  const { urgency: urg, flagged, unsure: lowCertainty } = clinicalGuidance(r)
   const healthy = top?.name === 'Healthy skin'
-  const sure = certaintyOf(r.skin_conditions)
-  const unsure = !rejected && sure === 'unsure'
+  const unsure = !rejected && lowCertainty
   const look = useTheme()?.uiStyle
   return (
     <div className="animate-fadein space-y-5">
@@ -578,10 +577,10 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
         <ECard dark className="relative overflow-hidden !p-5 animate-pop sm:!p-6" data-testid="ember-skin-result">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#FF4F1A]/25 blur-3xl" />
           <Caption dark className="relative">{IMAGE_TYPES[r.image_type]} · skin photo analysis</Caption>
-          <h2 className="relative mt-1 text-[26px] font-extrabold leading-tight tracking-tight">{unsure ? 'Not sure what this is' : healthy ? 'No visible skin condition' : skinLabel(top.name)}</h2>
+          <h2 className="relative mt-1 text-[26px] font-extrabold leading-tight tracking-tight">{unsure ? 'Not sure what this is' : healthy ? 'Closest match is healthy skin' : skinLabel(top.name)}</h2>
           <p className="relative mt-1 flex items-baseline gap-2 text-white/60">
             <span className="text-[34px] font-extrabold leading-none text-white"><BigNum value={top.probability * 100} decimals={1} suffix="%" /></span>
-            <span className="text-[12px] font-medium">{unsure ? 'closest match' : sure === 'sure' ? 'clear match' : 'likely'}{urg ? ` · ${urg.label}` : ''}</span>
+            <span className="text-[12px] font-medium">model score{urg ? ` · ${urg.label}` : ''}</span>
           </p>
           <div className="relative mt-4"><DotProgress value={top.probability} n={30} dark /></div>
           {r.skin_conditions.length > 1 && (
@@ -619,11 +618,11 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
                   </>
                 ) : (
                   <>
-                    <h2 className="mt-1 text-xl font-bold tracking-tight text-ink">{healthy ? 'No visible skin condition detected' : skinLabel(top.name)}</h2>
+                    <h2 className="mt-1 text-xl font-bold tracking-tight text-ink">{healthy ? 'Closest match is healthy skin' : skinLabel(top.name)}</h2>
                     {!healthy && skinLabel(top.name) !== top.name && <p className="mt-0.5 text-xs text-muted">Group: {top.name}</p>}
                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <Badge tone="accent">{pctRange(top.probability, top.range)} likely</Badge>
-                      {sure === 'sure' && <Badge tone="green">Clear match</Badge>}
+                      <Badge tone="accent">Model score {pctRange(top.probability, top.range)}</Badge>
+                      <Badge tone="neutral">Possible match only</Badge>
                       {urg && <Badge tone={urg.tone}>{urg.label}</Badge>}
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-ink2">{info?.text}</p>
@@ -632,14 +631,13 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
                 {r.malignancy_risk?.flag && (
                   <div role="alert" className={`mt-3 flex gap-2 rounded-xl p-3 text-sm ring-1 ${TONE_BOX.red}`}>
                     <AlertTriangle className="mt-0.5 h-4 w-4 flex-none" />
-                    <span><b>Possible skin cancer: please see a dermatologist.</b> A separate malignancy check (evaluated on skin types I–VI)
-                      rates this photo {pct(r.malignancy_risk.probability)} likely to be malignant.</span>
+                    <span><b>See a dermatologist promptly.</b> A separate cancer screening check raised a concern. This alert can be wrong and cannot diagnose cancer.</span>
                   </div>
                 )}
               </>
             )}
             <div className="mt-4"><ImageTypeBar scores={r.image_type_scores} /></div>
-            {!rejected && <div className="mt-4 flex flex-wrap items-center gap-2"><TreatmentButton condition={top.name} />{r.id && <PdfButton id={r.id} createdAt={r.created_at} skin className="!rounded-full" />}<ListenButton text={summaryText(r)} /><AskButton /><LibraryLink to={`/library/${encodeURIComponent(top.name)}`} /><ShareActions r={r} /></div>}
+            {!rejected && <div className="mt-4 flex flex-wrap items-center gap-2">{!unsure && !flagged && <TreatmentButton condition={top.name} />}{r.id && <PdfButton id={r.id} createdAt={r.created_at} skin className="!rounded-full" />}<ListenButton text={summaryText(r)} /><AskButton /><LibraryLink to={`/library/${encodeURIComponent(top.name)}`} /><ShareActions r={r} /></div>}
           </div>
         </div>
         {!rejected && (
@@ -762,7 +760,7 @@ export default function Predict() {
       return
     }
     if (r.analysis_type === 'rejected') toast.info('Not a skin image', 'Please upload a photo of the skin area')
-    else if (r.analysis_type === 'clinical') toast.success('Clinical photo analysed', r.skin_conditions[0].name)
+    else if (r.analysis_type === 'clinical') toast.success('Clinical photo analysed', 'Review the model scores and warnings')
     else { toast.success('Analysis complete', `${CLASS_META[r.predicted_class].name} · ${pct(r.confidence)}`); notify('Analysis complete', `${CLASS_META[r.predicted_class].name} · ${pct(r.confidence)}`) }
   }
   const set = (k) => (e) => setMeta({ ...meta, [k]: e.target.value })

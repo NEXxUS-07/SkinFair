@@ -13,10 +13,10 @@ describe('Predict: screening result', () => {
     expect(screen.getByText(/doesn.t look like a skin image/)).toBeTruthy()
     expect(screen.getByText('Try a photo of skin.')).toBeTruthy()
   })
-  it('says when no condition is visible', () => {
+  it('describes healthy skin as a match rather than a diagnosis', () => {
     wrap(<ScreeningResult r={{ analysis_type: 'skin', image_type: 'skin_photo',
       skin_conditions: [{ name: 'Healthy skin', probability: 0.9 }, { name: 'Eczema', probability: 0.05 }] }} preview="x.jpg" />)
-    expect(screen.getByText('No visible skin condition detected')).toBeTruthy()
+    expect(screen.getByText('Closest match is healthy skin')).toBeTruthy()
   })
   it('admits uncertainty when no condition clearly wins', () => {
     wrap(<ScreeningResult r={{ analysis_type: 'skin', image_type: 'skin_photo',
