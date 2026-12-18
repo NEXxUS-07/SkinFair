@@ -1,3 +1,5 @@
+> **9.8.0 research preview** · [Kaggle training and local report review](notebooks/README.md). Existing inference weights remain active.
+
 # SkinFair
 
 **Fairness-Constrained Diffusion-Based Synthetic Dataset Generation with Explainable Bias Control for Skin Lesion Classification (HAM10000)**

@@ -31,3 +31,5 @@ frontend/android/keystore.properties
 models/panderm/
 backend/skinfair.db-shm
 backend/skinfair.db-wal
+
+/kaggle-results/

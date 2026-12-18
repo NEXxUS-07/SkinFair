@@ -1,0 +1,13 @@
+{
+  "id": "YOUR_USERNAME/skinfair-98",
+  "title": "SkinFair 98",
+  "code_file": "SkinFair-9.8.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["kmader/skin-cancer-mnist-ham10000"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

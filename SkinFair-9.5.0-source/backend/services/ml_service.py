@@ -206,7 +206,7 @@ class MLService:
                     self.screener.enc.ort = self.onnx["clip"]
                 log.info("skin screening (image-type gate + 24 skin conditions) loaded")
         except Exception:  # noqa: BLE001
-            log.exception("could not load skin screener (uploads will not be screened)")
+            log.exception("could not load skin screener (photo analysis unavailable)")
         try:
             from uncertainty import Uncertainty
 
@@ -361,12 +361,12 @@ class MLService:
             p = torch.softmax(torch.log(p.clamp_min(1e-8)) / self.temperature, -1)
         return p.cpu().numpy(), main.cpu().numpy(), (member.cpu().numpy() if member is not None else None)
 
-    def screen(self, img: Image.Image, locate: bool = True, deep: bool = False) -> dict | None:
+    def screen(self, img: Image.Image, locate: bool = True, deep: bool = False) -> dict:
         """Image-type gate (dermoscopic / skin photo / not skin) + skin-condition prediction and, for skin photos,
         where on the photo the condition is (pointer, area, spots). The live camera skips the pointer (speed)."""
         self.wait_ready()
         if self.screener is None:
-            return None
+            raise ModelNotReadyError("Image screening unavailable. Please retry later.")
         t = time.perf_counter()
         with self._infer_lock:
             out = self.screener.route(img, locate=locate, deep=deep)
@@ -549,7 +549,7 @@ class MLService:
         if not self.wait_ready():
             raise ModelNotReadyError(self.error or "model not loaded")
         t = time.perf_counter()
-        screen = self.screen(img, locate=False) or {"image_type": "dermoscopic", "image_type_scores": None}
+        screen = self.screen(img, locate=False)
         out = {"image_type": screen["image_type"], "image_type_scores": screen.get("image_type_scores")}
         if screen["image_type"] == "dermoscopic":
             with self._infer_lock:
