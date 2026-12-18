@@ -3,7 +3,7 @@
 #   bash scripts/release.sh 6.1.1 "What changed in this version"
 # 1. sets the version everywhere (desktop, web app, Android, server)
 # 2. commits and pushes to GitHub
-# 3. creates the GitHub release -> the "Release desktop apps" workflow builds Linux, Windows, macOS and Android and
+# 3. creates the GitHub release -> the "Release Android and Linux" workflow builds Linux and Android and
 #    attaches them (about 30-45 minutes); installed apps then find the update, download it and ask to restart.
 # Needs: git, gh (signed in: gh auth login), node.
 set -euo pipefail
