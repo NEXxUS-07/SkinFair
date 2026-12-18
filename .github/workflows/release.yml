@@ -26,6 +26,12 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /SkinFair-9.5.0-source/frontend/
+            /SkinFair-9.5.0-source/models/onnx/
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -93,6 +99,11 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /SkinFair-9.5.0-source/
       - name: Fetch model weights only
         working-directory: .
         run: git lfs pull --include="SkinFair-9.5.0-source/models/**"
