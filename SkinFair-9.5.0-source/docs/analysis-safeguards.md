@@ -46,3 +46,13 @@ Alignment uses a recent frame sent to the configured server. Manual capture rema
 Route uploads and explanations through the backend. Never mount these directories directly on a web server or CDN. Purge old proxy caches and exclude query strings and share tokens from proxy logs. Share and mobile image tickets expire after ten minutes. Refresh the record for fresh links. Revocation cannot recall downloaded copies.
 
 History and last-result browser caches now use tab session storage. This shortens offline retention and does not encrypt device storage. Clear site data on shared devices. Protect database files, backups and existing logs separately. This review does not certify compliance.
+
+## Repeat the private checkpoint test
+
+In an isolated development checkout, place the selected files in backend/research-ensemble. From backend, use the trusted SHA-256 value recorded in Colab.
+
+```sh
+SKINFAIR_TEST_REPORT_SHA256="$TRUSTED_REPORT_HASH" python -m pytest -q tests/test_trained_comparison.py
+```
+
+The test runs a repository sample through the authenticated research endpoint twice, checks score consistency and confirms the saved class is unchanged. It skips when the test hash is unset. It does not enable the ensemble in the running application or reproduce population-level accuracy.
