@@ -25,13 +25,12 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.gitattributes
-            /SkinFair-9.5.0-source/frontend/
-            /SkinFair-9.5.0-source/models/onnx/
+      - name: Download Android sources for the workflow commit
+        working-directory: .
+        run: |
+          set -eo pipefail
+          curl --fail --location --retry 3 --retry-all-errors "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" |
+            tar -xz --strip-components=1 --wildcards "*/SkinFair-9.5.0-source/frontend/*" "*/SkinFair-9.5.0-source/models/onnx/*"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -98,15 +97,17 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.gitattributes
-            /SkinFair-9.5.0-source/
-      - name: Fetch model weights only
+      - name: Download Linux sources for the workflow commit
         working-directory: .
-        run: git lfs pull --include="SkinFair-9.5.0-source/models/**"
+        run: |
+          set -eo pipefail
+          curl --fail --location --retry 3 --retry-all-errors "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" |
+            tar -xz --strip-components=1 --wildcards "*/SkinFair-9.5.0-source/*"
+      - name: Download large model files from the same commit
+        run: |
+          for asset in models/clip-vision/model.safetensors models/detector/best.onnx; do
+            curl --fail --location --retry 3 --retry-all-errors "https://media.githubusercontent.com/media/$GITHUB_REPOSITORY/$GITHUB_SHA/SkinFair-9.5.0-source/$asset" -o "$asset"
+          done
       - name: Verify model weights
         run: python3 scripts/check_weights.py
 
