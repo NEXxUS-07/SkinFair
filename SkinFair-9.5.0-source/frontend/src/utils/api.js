@@ -1,3 +1,4 @@
+import { prepareMedia, signedPath } from './privateMedia'
 import axios from 'axios'
 import { lostConnection } from './connection'
 import { prepareImage } from './image'
@@ -52,6 +53,9 @@ api.interceptors.response.use(
   async (r) => {
     // app: keep the tokens the server returns on sign-in / refresh (saved before the sign-in counts as done)
     if (isNative && r.data && typeof r.data === 'object' && r.data.access_token) await setTokens(r.data.access_token, r.data.refresh_token ?? undefined)
+    if ((isNative || API_BASE) && r.config.url !== '/media/tickets' && !r.config.url?.startsWith('/public/')) {
+      await prepareMedia(r.data, api, apiBase()).catch(() => {}) // fail closed without losing the analysis
+    }
     if (cacheable(r.config)) { remember(r.config, r.data); setOffline(false) }
     return r
   },
@@ -99,7 +103,7 @@ export const errorMessage = (e) => {
   return e?.message || 'Something went wrong'
 }
 
-export const mediaUrl = (u) => (!u ? null : /^(https?:|data:|blob:)/.test(u) ? u : `${apiBase()}${u}`)
+export const mediaUrl = (u) => (!u ? null : /^(https?:|data:|blob:)/.test(u) ? u : `${apiBase()}${signedPath(apiBase(), u)}`)
 
 export const authApi = {
   googleAppClaim: (secret) => api.post('/auth/google/app-claim', { secret }, { _noRetry: true, timeout: 15000 }).then((r) => r.data),

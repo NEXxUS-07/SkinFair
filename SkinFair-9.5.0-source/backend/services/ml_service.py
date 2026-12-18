@@ -23,6 +23,8 @@ if str(settings.ML_DIR) not in sys.path:
 
 log = logging.getLogger("skinfair.ml")
 
+from services.analysis_checks import assess, decode
+
 CLASS_INFO = {
     "akiec": ("Actinic keratoses / Bowen's disease", "medium",
               "Pre-cancerous scaly patch caused by sun damage; can progress to squamous cell carcinoma."),
@@ -449,12 +451,8 @@ class MLService:
     # ----------------------------------------------------------- inference
     @staticmethod
     def open_image(data: bytes) -> Image.Image:
-        import io
-
         try:
-            img = Image.open(io.BytesIO(data))
-            img.load()
-            return img.convert("RGB")
+            return decode(data)
         except Exception as e:  # noqa: BLE001
             raise InvalidImageError("file is not a valid image") from e
 
@@ -485,6 +483,7 @@ class MLService:
             if self.clip_head and self.screener is not None and _switch("clip"):
                 W, b, w = self.clip_head
                 e = embedding if embedding is not None else self.screener.embed(img).numpy()[0]
+                embedding = e
                 z = np.asarray(e, dtype=np.float32) @ W.T + b
                 q = np.exp(z - z.max()); q /= q.sum()
                 p = p * (1 - w) + q * w
@@ -505,7 +504,9 @@ class MLService:
                     extra = np.zeros_like(p)
                     for key, wm in mix.items():
                         z = model_registry.classify(key, img)["probs"]
-                        extra += np.asarray([z[c] for c in ml_config.CLASSES], dtype=np.float32) * wm
+                        opinion = np.asarray([z[c] for c in ml_config.CLASSES], dtype=np.float32)
+                        opinions.append(opinion)
+                        extra += opinion * wm
                     p = p * (1 - sum(mix.values())) + extra
             except Exception:  # noqa: BLE001
                 log.exception("extra model inference failed")
@@ -516,9 +517,9 @@ class MLService:
                "all_class_scores": {c: float(p[i]) for i, c in enumerate(C)},
                "top_3_classes": [{"class": C[i], "probability": float(p[i]), "range": prob_range(p, opinions, int(i))}
                                  for i in order[:3]]}
-        res["uncertainty"] = self._assess(img, p, main, member, embedding)
+        res["uncertainty"] = assess(self._assess(img, p, main, member, embedding), p, opinions, order[0])
         res["processing_time_ms"] = int((time.perf_counter() - t) * 1000)
-        log.info("predict %s %.3f in %d ms", res["predicted_class"], res["confidence"], res["processing_time_ms"])
+        log.info("Inference completed in %d ms", res["processing_time_ms"])
         return res
 
     def explain(self, img: Image.Image, predicted_class: str, stem: str | None = None, shap: bool = False) -> dict:
@@ -557,6 +558,7 @@ class MLService:
             C = ml_config.CLASSES
             order = decision_order(p, C, self.melanoma_threshold)
             u = self._assess(img, p, main, member, screen.get("_embedding"))
+            u = assess(u, p, [main, member], order[0])
             out.update(predicted_class=C[order[0]], confidence=float(p[order[0]]),
                        all_class_scores={c: float(p[i]) for i, c in enumerate(C)},
                        uncertainty={"status": u["status"], "reasons": u["reasons"]} if u else None)

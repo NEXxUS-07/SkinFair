@@ -64,6 +64,13 @@ def test_share_links(client, sample_image):
     assert anon.post(f"/api/public/share/{link['token']}", json={}).status_code == 401
     assert anon.post(f"/api/public/share/{link['token']}", json={"password": "wrong"}).status_code == 401
     ok = anon.post(f"/api/public/share/{link['token']}", json={"password": "open-sesame"}).json()
+    assert anon.get(p["image_url"]).status_code == 401
+    assert c.get(p["image_url"]).status_code == 200
+    assert "no-store" in anon.get(ok["image_url"]).headers["cache-control"]
+    assert anon.get(ok["image_url"]).status_code == 200
+    assert anon.get(ok["image_url"] + "x").status_code == 404
+    ticket = c.post("/api/media/tickets", json={"paths": [p["image_url"]]}, headers=csrf(c)).json()
+    assert anon.get(ticket[p["image_url"]]).status_code == 200
     assert ok["predicted_class"] == p["predicted_class"] and "patient_ref" not in ok and ok["shared_by"]
 
     # patient details only when included; expired and revoked links are gone
@@ -78,10 +85,13 @@ def test_share_links(client, sample_image):
     assert anon.post(f"/api/public/share/{t2['token']}", json={}).status_code == 404
     assert c.delete(f"/api/shares/{link['id']}", headers=csrf(c)).status_code == 204
     assert anon.post(f"/api/public/share/{link['token']}", json={"password": "open-sesame"}).status_code == 404
+    assert anon.get(ok["image_url"]).status_code == 404
     states = {s["id"]: s["state"] for s in c.get(f"/api/history/{p['id']}/shares").json()}
     assert states[link["id"]] == "revoked" and states[t2["id"]] == "expired"
     # someone else cannot revoke it
     other = verified_browser(client, "not-sharer@example.org")
+    assert other.get(p["image_url"]).status_code == 404
+    assert other.get("/api/predict/similar", params={"image":p["image_url"]}).status_code == 404
     assert other.delete(f"/api/shares/{t2['id']}", headers=csrf(other)).status_code == 404
 
 

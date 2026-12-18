@@ -176,7 +176,8 @@ function TrafficLight({ r, alts, photo }) {
   const level = r.risk_level === 'high' || alts.length ? 'red' : r.risk_level === 'medium' || unsure || changed ? 'amber' : 'green'
   const L = LIGHT[level]
   const sentence = {
-    red: alts.length && r.risk_level !== 'high'
+    red: unsure ? 'This result is uncertain and may represent a serious condition. Seek prompt dermatology review.'
+      : alts.length && r.risk_level !== 'high'
       ? `Most likely ${meta.name.toLowerCase()}, but ${CLASS_META[alts[0][0]].name.toLowerCase()} cannot be ruled out. Please see a dermatologist soon.`
       : `This looks like ${meta.full.toLowerCase()}, which can be serious. Please see a dermatologist soon, ideally within 2 weeks.`,
     amber: changed ? `This spot has changed since the last photo (${r.change_check.findings.join(', ').toLowerCase()}). Have it checked by a doctor.`
@@ -196,7 +197,7 @@ function TrafficLight({ r, alts, photo }) {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12px] font-bold ring-1 ring-white/10">
               <span className="h-2 w-2 rounded-full" style={{ background: DOT, boxShadow: `0 0 10px ${DOT}` }} />{L.label}
             </span>
-            <h2 className="mt-2 text-[26px] font-extrabold leading-tight tracking-tight">{meta.full}</h2>
+            <h2 className="mt-2 text-[26px] font-extrabold leading-tight tracking-tight">{unsure ? 'Uncertain result · clinician review needed' : meta.full}</h2>
             <p className="mt-1 flex items-baseline gap-2 text-white/60" data-testid="likely-range">
               <span className="text-[34px] font-extrabold leading-none text-white"><BigNum value={r.confidence * 100} decimals={1} suffix="%" /></span>
               <span className="text-[12px] font-medium">likely{r.confidence_range ? ` · range ${pctRange(r.confidence, r.confidence_range)}` : ''}</span>
@@ -225,7 +226,7 @@ function TrafficLight({ r, alts, photo }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold uppercase tracking-wider opacity-80">{L.label}</p>
-          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight">{meta.full}</h2>
+          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight">{unsure ? 'Uncertain result · clinician review needed' : meta.full}</h2>
           <p className="mt-2 text-[15px] leading-relaxed">{sentence}</p>
           <p className="mt-1.5 text-sm font-semibold opacity-90" data-testid="likely-range">{pctRange(r.confidence, r.confidence_range)} likely{r.confidence_range ? ' (where the AI\'s models agree)' : ''}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2"><ListenButton text={summaryText(r)} /><AskButton />{r.id && <PdfButton id={r.id} createdAt={r.created_at} className="!px-3 !py-1.5 text-xs font-semibold text-ink" />}</div>
@@ -304,15 +305,16 @@ function BodyLocation({ r }) {
 function AbcdeCheck({ r, preview }) {
   const [d, setD] = useState(null)
   useEffect(() => { if (r?.id) reviewApi.abcde(r.id).then(setD).catch(() => setD({ available: false })) }, [r?.id])
-  if (!d?.available) return null
+  if (!d) return null
+  if (!d.available) return <p className="text-sm text-muted">No reliable automatic outline available. A missing outline does not rule out disease.</p>
   return (
     <Card>
-      <CardHeader icon={ScanSearch} title="ABCDE check" subtitle={`Measured on the photo by image analysis · ${d.warning_signs} warning sign${d.warning_signs === 1 ? '' : 's'} · guidance, not a diagnosis`} />
+      <CardHeader icon={ScanSearch} title="ABCDE check" subtitle={`Estimated boundary · check the outline against the photo · ${d.warning_signs} warning sign${d.warning_signs === 1 ? '' : 's'} · guidance, not a diagnosis`} />
       <div className="grid gap-5 p-5 md:grid-cols-[180px_1fr]">
         {preview && d.outline?.length > 2 && (
           <div className="relative aspect-square w-full overflow-hidden rounded-2xl ring-1 ring-line">
             <img src={preview} alt="The spot with its measured outline" className="h-full w-full object-cover" />
-            <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><polygon points={d.outline.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#22d3ee" strokeWidth="0.008" /></svg>
+            <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><polygon points={d.outline.map(([x, y]) => `${x},${y}`).join(' ')} fill="#22d3ee20" stroke="#22d3ee" strokeWidth="0.008" /></svg>
           </div>
         )}
         <ul className="space-y-2">
@@ -380,7 +382,9 @@ export function Results({ r, preview, onSave, onUpdate }) {
   const { can } = useAuth()
   const meta = CLASS_META[r.predicted_class]
   const alts = highRiskAlternatives(r)
-  const advice = alts.length && r.risk_level === 'low'
+  const advice = (r.uncertainty?.status === 'uncertain' || r.low_confidence) && r.risk_level === 'low'
+    ? { icon: Stethoscope, tone: 'amber', title: 'Clinician review advised', text: 'The result is uncertain. A skin cancer cannot be excluded.' }
+    : alts.length && r.risk_level === 'low'
     ? { icon: Stethoscope, tone: 'amber', title: 'Dermatology review advised', text: 'The top prediction is benign, but a high-risk lesion type cannot be excluded. A dermatologist should examine it (dermoscopy, and biopsy if needed).' }
     : ADVICE[r.risk_level]
   const [tab, setTab] = useState('overview')
@@ -395,9 +399,11 @@ export function Results({ r, preview, onSave, onUpdate }) {
   const [details, setDetails] = useState(['clinician', 'admin', 'super_admin'].includes(user?.role))
   return (
     <div className="animate-fadein space-y-5">
+      {r.uncertainty?.status === 'uncertain' && <UncertaintyBanner u={r.uncertainty} />}
       <TrafficLight r={r} alts={alts} photo={preview || (r.image_url ? mediaUrl(r.image_url) : null)} />
       <DeepAnalysis r={r} preview={preview} can={can} />
               {r.id && can('second_opinion') && <Card className="p-4"><MedsiglipOpinion id={r.id} mainClass={r.predicted_class} /></Card>}
+      {r.id && !r.uncertainty?.reasons?.some(x => x.code === 'override') && <AbcdeCheck key={r.id} r={r} preview={preview || mediaUrl(r.image_url)} />}
       <BodyLocation r={r} />
       <Examples r={r} preview={preview} alts={alts} />
       <SimilarCases r={r} kind="dermoscopy" />
@@ -408,7 +414,7 @@ export function Results({ r, preview, onSave, onUpdate }) {
       {details && <>
       <Card className="overflow-hidden">
         <div className="h-1" style={{ background: `linear-gradient(90deg, ${meta.color}, ${meta.color}55)` }} />
-        {r.uncertainty?.status === 'uncertain' && <div className="mx-6 mt-6"><UncertaintyBanner u={r.uncertainty} /></div>}
+
         {r.second_opinion && <div className="mx-6 mt-4"><SecondOpinion so={r.second_opinion} /></div>}
         <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
           <div className="flex flex-none flex-col items-center gap-1"><ConfidenceGauge value={r.confidence} color={meta.color} />{r.confidence_range && <span className="text-xs font-semibold text-muted">range {pctRange(r.confidence, r.confidence_range)}</span>}</div>
@@ -417,7 +423,7 @@ export function Results({ r, preview, onSave, onUpdate }) {
             <h3 className="mt-1 text-xl font-bold tracking-tight text-ink">{meta.full}</h3>
             <div className="mt-2 flex flex-wrap items-center gap-2"><ClassBadge cls={r.predicted_class} /><RiskBadge risk={r.risk_level} />{r.patient_ref && <Badge><UserRound className="h-3 w-3" />{r.patient_ref}</Badge>}</div>
             <p className="mt-3 text-sm leading-relaxed text-ink2">{r.description}</p>
-            {r.image_type_scores && <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted"><Microscope className="h-3.5 w-3.5" /> Verified dermoscopic image ({pct(r.image_type_scores.dermoscopic)})</p>}
+            {r.image_type_scores && <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted"><Microscope className="h-3.5 w-3.5" /> Dermoscopic image score ({pct(r.image_type_scores.dermoscopic)})</p>}
             {r.uncertainty?.status === 'confident' && <div className="mt-1"><UncertaintyBanner u={r.uncertainty} /></div>}
             <div className="mt-3 flex flex-wrap items-center gap-2"><TreatmentButton condition={r.predicted_class} /><LibraryLink to={`/library/${LIB_SLUG[r.predicted_class]}`} /></div>
           </div>

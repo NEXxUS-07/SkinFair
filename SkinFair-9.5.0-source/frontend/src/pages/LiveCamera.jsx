@@ -1,3 +1,4 @@
+import { alignment } from '../utils/alignment'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, Camera, CameraOff, Flashlight, Info, Lightbulb, Loader2, Pause, Play, RefreshCw, ScanSearch, SwitchCamera, Zap, ZoomIn } from 'lucide-react'
@@ -161,7 +162,7 @@ export default function LiveCamera({ embedded = false, onCapture }) {
           let smooth = null
           if (type === 'dermoscopic' && derm.length) {
             const avg = Object.fromEntries(CLASSES.map((c) => [c, derm.reduce((s, x) => s + x.all_class_scores[c], 0) / derm.length]))
-            const top = CLASSES.reduce((a, b) => (avg[a] >= avg[b] ? a : b))
+            const top = derm.filter(x => x.predicted_class === "mel").length > derm.length / 2 ? "mel" : CLASSES.reduce((a, b) => (avg[a] >= avg[b] ? a : b))
             const agree = derm.filter((x) => x.predicted_class === top).length
             // "not sure" when most recent dermoscopic frames were flagged by the backend uncertainty check
             const flagged = derm.filter((x) => x.uncertainty?.status === 'uncertain')
@@ -241,30 +242,38 @@ export default function LiveCamera({ embedded = false, onCapture }) {
     }, 'image/jpeg', 0.92)
   }
 
-  // every ~1.5 s: is the spot big enough and in the middle? (server photo check on the analysed square)
+  // Once per second: is the spot big enough and in the middle? (server photo check on the analysed square)
   useEffect(() => {
-    if (!running || paused) { setCoachCheck(null); return undefined }
+    setCoachCheck(null)
+    if (!running || paused) return undefined
     let busy = false
     const ctrl = new AbortController()
     const id = setInterval(() => {
       if (busy || !canvasRef.current?.width) return
       busy = true
       predictApi.check(new File([jpegBlob(canvasRef.current, 0.85)], 'frame.jpg', { type: 'image/jpeg' }), ctrl.signal)
-        .then(setCoachCheck).catch(() => {}).finally(() => { busy = false })
-    }, 3000)
+        .then(value => { if (!ctrl.signal.aborted) setCoachCheck(value) })
+        .catch(() => { if (!ctrl.signal.aborted) setCoachCheck(null) }).finally(() => { busy = false })
+    }, 1000)
     return () => { clearInterval(id); ctrl.abort() }
-  }, [running, paused])
+  }, [running, paused, facing, camId, zoom?.value])
 
+  useEffect(() => {
+    if (!coachCheck) return
+    const expiry = setTimeout(() => setCoachCheck(null), 2500)
+    return () => clearTimeout(expiry)
+  }, [coachCheck])
+  const target = alignment(coachCheck?.measures?.lesion, facing === 'user')
   const s = live?.smooth
   // "steady" = enough good frames that agree; 0..1, shown as a meter
   const steady = live?.type === 'dermoscopic' && s ? Math.min(1, (live.frames / WINDOW)) * s.stability : live?.type === 'skin_photo' ? Math.min(1, (live?.frames || 0) / WINDOW) : 0
   const placement = (coachCheck?.issues || []).find((i) => ['no_spot', 'too_far', 'too_close', 'off_centre', 'glare'].includes(i.code))
-  const ready = running && !paused && quality?.ok && steady >= 0.8 && !placement
+  const ready = running && !paused && quality?.ok && steady >= 0.8 && !!target && !placement && !target.hint
   // one clear instruction at a time
   const coach = !running ? '' : paused ? 'Paused'
     : quality && !quality.ok ? quality.hint
-      : placement ? ({ no_spot: 'Point the camera at the spot', too_far: 'Move closer to the spot', too_close: 'Move back a little', off_centre: 'Put the spot in the middle of the circle', glare: 'Tilt the phone: there is glare' }[placement.code])
-        : ready ? 'Perfect, hold still…' : 'Hold steady…'
+      : placement ? ({ no_spot: 'Point the camera at the spot', too_far: 'Move closer to the spot', too_close: 'Move back a little', off_centre: target?.hint || 'Put the spot in the middle of the circle', glare: 'Tilt the phone: there is glare' }[placement.code])
+        : ready ? 'Aligned, hold still…' : 'Hold steady…'
   const lastSaid = useRef({ text: '', at: 0 })
   useEffect(() => {
     if (!voice || !coach || !window.speechSynthesis) return
@@ -307,7 +316,7 @@ export default function LiveCamera({ embedded = false, onCapture }) {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Card className="self-start overflow-hidden">
-          <div className="live-cam relative h-[calc(100dvh-var(--sat,0px)-var(--sab,0px)-345px)] min-h-[240px] w-full touch-none overflow-hidden bg-slate-950 sm:h-auto sm:min-h-0 sm:aspect-video" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+          <div style={{ containerType: "size" }} className="live-cam relative h-[calc(100dvh-var(--sat,0px)-var(--sab,0px)-345px)] min-h-[240px] w-full touch-none overflow-hidden bg-slate-950 sm:h-auto sm:min-h-0 sm:aspect-video" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
             <video ref={videoRef} playsInline muted className="h-full w-full object-cover transition-transform duration-100"
               style={{ transform: `${facing === 'user' ? 'scaleX(-1) ' : ''}scale(${zoom?.digital ? zoom.value : 1})` }} />
             {!running && (
@@ -320,7 +329,10 @@ export default function LiveCamera({ embedded = false, onCapture }) {
             {running && (
               <>
                 {/* guide box = the region that is analysed */}
-                <div className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[80%] -translate-x-1/2 sm:h-[80%] sm:w-auto -translate-y-1/2 rounded-full border-[3px] border-dashed border-white/85 shadow-[0_0_0_9999px_rgba(0,0,0,0.4)]">
+                <div style={{ width: "80cqmin" }} className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-dashed border-white/85 shadow-[0_0_0_9999px_rgba(0,0,0,0.4)]">
+                  {target && !paused && <svg aria-label="Estimated spot boundary" role="img" viewBox="0 0 1 1" className="absolute inset-0 h-full w-full">
+                    <polygon points={target.points} fill="#22d3ee18" stroke="#22d3ee" strokeWidth=".007" />
+                  </svg>}
                   <div className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2"><div className="absolute left-1/2 h-full w-px bg-white/70" /><div className="absolute top-1/2 h-px w-full bg-white/70" /></div>
                 </div>
                 <div className="absolute left-3 top-3 flex flex-wrap gap-2">
@@ -424,7 +436,7 @@ export default function LiveCamera({ embedded = false, onCapture }) {
               <li>Bright, even light without glare or shadows</li>
               <li>Hold 5–10 cm away; use macro mode or a clip-on dermatoscope lens if you have one</li>
               <li>Put the spot in the middle of the circle, about 10 cm away, and keep still for 3–4 seconds</li>
-              <li>Follow the instruction on the screen until it says <b>Perfect, hold still</b>; capture takes six frames and keeps the sharpest for the full analysis (heat map, report, history)</li>
+              <li>Follow the instruction on the screen until it says <b>Aligned, hold still</b>; capture takes six frames and keeps the sharpest for the full analysis (heat map, report, history)</li>
             </ul>
             <p className="mt-3 text-[11px] text-muted">Live results are a quick preview from single frames — they are less reliable than the full analysis and are not a diagnosis.</p>
           </Card>

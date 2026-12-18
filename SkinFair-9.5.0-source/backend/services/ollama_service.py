@@ -244,12 +244,14 @@ def evaluation() -> dict | None:
         return None
 
 
-def second_opinion_for(image_bytes: bytes, model_pred: str) -> dict | None:
+def second_opinion_for(image_bytes, model_pred: str) -> dict | None:
     """Advisory result attached to an analysis when the admin turned it on. Never changes the model's answer."""
     c = config()
     if not (c.get("enabled") and c.get("vision_second_opinion") and c.get("vision_model")):
         return None
     try:
+        if hasattr(image_bytes, "read_bytes"):
+            image_bytes = image_bytes.read_bytes()
         op = vision_opinion(image_bytes, timeout=60)
     except Exception as e:  # noqa: BLE001
         log.info("vision second opinion skipped: %s", e)

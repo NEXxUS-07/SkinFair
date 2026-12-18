@@ -8,7 +8,7 @@ export default function UncertaintyBanner({ u, compact = false, print = false })
     if (compact || print) return null
     return (
       <p className="flex items-center gap-1.5 text-[11px] text-muted"><ShieldCheck className="h-3.5 w-3.5 text-brand-500" />
-        Reliability check passed: confident, familiar image, good quality.</p>
+        No automated warning was triggered. This does not rule out skin cancer.</p>
     )
   }
   const reasons = u.reasons || []

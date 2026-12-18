@@ -139,7 +139,6 @@ def predict(request: Request, background: BackgroundTasks, file: UploadFile = Fi
         img = svc.open_image(data)
         stem = uuid.uuid4().hex
         img_url = f"/static/uploads/{stem}.jpg"
-        img.save(settings.STATIC_DIR / "uploads" / f"{stem}.jpg", quality=92)
         screen = None if force_dermoscopic else svc.screen(img, deep=True)
         # "Analyze as dermoscopic": note what the image-type check said, to tell the administrators
         override = svc.screen(img, locate=False, deep=True) if force_dermoscopic else None
@@ -152,16 +151,21 @@ def predict(request: Request, background: BackgroundTasks, file: UploadFile = Fi
                 analysis_type="clinical" if clinical else "rejected", image_type=screen["image_type"],
                 image_type_scores=screen["image_type_scores"], message=CLINICAL_MSG if clinical else NOT_SKIN_MSG,
                 skin_conditions=screen.get("skin_conditions"), malignancy_risk=screen.get("malignancy_risk"),
-                location=screen.get("location"), image_url=img_url,
+                location=screen.get("location"), image_url=img_url if clinical else "/photo-removed.svg",
                 similar=similar_service.find(screen.get("_embedding"), "clinical") if clinical else None,
                 processing_time_ms=int((time.perf_counter() - t0) * 1000))
             if clinical:
+                img.save(settings.STATIC_DIR / "uploads" / f"{stem}.jpg", quality=92)
                 out.id = _save_skin_analysis(db, request, user, out)
             if remote_session:
                 from routers.remotecam import announce_result
                 announce_result(remote_session, user, None, None, screening=out.model_dump(mode="json"))
             return out
-        res = svc.predict(img, embedding=screen.get("_embedding") if screen else None)
+        embedding = (screen or forced or {}).get("_embedding")
+        res = svc.predict(img, embedding=embedding)
+        if override:
+            from services.analysis_checks import flag_uncertainty
+            flag_uncertainty(res["uncertainty"], "override", "Photo type was overridden. Request clinician review.")
         xai = svc.explain(img, res["predicted_class"], stem, shap=shap) if explain else {}
     except InvalidImageError as e:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from e
@@ -172,6 +176,7 @@ def predict(request: Request, background: BackgroundTasks, file: UploadFile = Fi
     except Exception as e:  # noqa: BLE001 - never leave the engine broken: it repairs itself (MLService.note_failure)
         svc.note_failure("predict")
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, RETRY_MSG) from e
+    img.save(settings.STATIC_DIR / "uploads" / f"{stem}.jpg", quality=92)
     svc.note_ok()
 
     p = Prediction(
@@ -194,8 +199,7 @@ def predict(request: Request, background: BackgroundTasks, file: UploadFile = Fi
     audit(db, request, "prediction.create", user, target_type="prediction", target_id=p.id, patient_ref=p.patient_ref,
           details={"predicted_class": p.predicted_class})
     db.refresh(p, ["user"])
-    log.info("prediction %s by %s: %s (%.2f) %d ms", p.id, user.email, p.predicted_class, p.confidence,
-             p.processing_time_ms)
+    log.info("Prediction processed in %d ms", p.processing_time_ms)
     from services import change_service
     background.add_task(change_service.check_new, p.id)   # compare with the previous photo of this spot
     if override:
@@ -213,21 +217,23 @@ def predict(request: Request, background: BackgroundTasks, file: UploadFile = Fi
     if deep:   # deep analysis: which everyday skin conditions this close-up also resembles
         out.skin_conditions = deep
     try:
-        emb = screen.get("_embedding") if screen else (svc.screener.embed(img).numpy()[0] if svc.screener is not None else None)
+        emb = embedding
         out.similar = similar_service.find(emb, "dermoscopy")
     except Exception:  # noqa: BLE001 - extra; never fail the analysis for it
         log.exception("similar cases failed")
     from services import ollama_service
-    out.second_opinion = ollama_service.second_opinion_for(data, p.predicted_class)  # advisory, off by default
+    out.second_opinion = ollama_service.second_opinion_for(
+        settings.STATIC_DIR / "uploads" / f"{stem}.jpg", p.predicted_class)
     return out
 
 
 @router.get("/predict/similar")
 def similar(image: str = Query(..., pattern=r"^/static/uploads/[0-9a-f]{32}\.jpg$"),
-            kind: Literal["clinical", "dermoscopy"] = "clinical", user: User = Depends(get_current_user)) -> dict:
+            kind: Literal["clinical", "dermoscopy"] = "clinical", db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
     """Similar cases for a photo analysed earlier (an analysis opened again from the history)."""
     path = settings.STATIC_DIR / "uploads" / image.rsplit("/", 1)[1]
-    if not path.exists():
+    from services.private_media import allowed
+    if not allowed(db, user, image) or not path.is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo not found")
     svc = MLService.instance()
     if not svc.wait_ready() or svc.screener is None:

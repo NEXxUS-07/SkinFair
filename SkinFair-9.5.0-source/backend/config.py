@@ -81,6 +81,7 @@ class Settings(BaseSettings):
 
     CLASSIFIER_CKPT: str = "best_model.pth"
     DIFFUSION_CKPT: str = "diffusion_checkpoint.pth"
+    RESEARCH_ENSEMBLE_SHA256: str = ""  # empty disables isolated research inference
     MODEL_VERSION: str = "effnet-dino-ensemble-v2"
     TORCH_THREADS: int = 4
     SHAP_SAMPLES: int = 24

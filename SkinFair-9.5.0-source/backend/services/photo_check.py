@@ -16,8 +16,10 @@ MIN_SIDE = 400
 
 
 def check(data: bytes) -> dict:
-    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-    if img is None:
+    from services.analysis_checks import decode
+    try:
+        img = cv2.cvtColor(np.asarray(decode(data)), cv2.COLOR_RGB2BGR)
+    except (OSError, ValueError, SyntaxError):
         return {"ok": False, "score": 0, "issues": [{"code": "unreadable", "advice": "This file is not a photo we can read. Use a JPG or PNG."}]}
     h, w = img.shape[:2]
     small = cv2.resize(img, (512, max(1, int(512 * h / w))), interpolation=cv2.INTER_AREA)
@@ -45,12 +47,16 @@ def check(data: bytes) -> dict:
         m = cv2.moments(mask, binaryImage=True)
         area = 100 * mask.sum() / mask.size
         off = math.hypot(m["m10"] / m["m00"] / lesion_change.SIZE - 0.5, m["m01"] / m["m00"] / lesion_change.SIZE - 0.5)
-        lesion = {"area_pct": round(float(area), 1), "offset": round(off, 3)}
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        poly = cv2.approxPolyDP(max(contours, key=cv2.contourArea), 2, True).reshape(-1, 2)
+        lesion = {"area_pct": round(float(area), 1), "offset": round(off, 3),
+                  "centre": [round(m[k] / m["m00"] / lesion_change.SIZE, 4) for k in ("m10", "m01")],
+                  "outline": (poly / lesion_change.SIZE).round(4).tolist()}
         if area < 2:
             issues.append({"code": "too_far", "advice": "The spot is very small in the photo. Move closer (about 10 cm) so it fills the middle."})
         elif area > 70:
             issues.append({"code": "too_close", "advice": "Too close: leave some normal skin around the spot."})
-        if off > 0.25:
+        if off > 0.13:
             issues.append({"code": "off_centre", "advice": "Put the spot in the middle of the photo."})
     except lesion_change.LesionNotFound:
         issues.append({"code": "no_spot", "advice": "No clear spot found. Point the camera at the spot, close up, on plain skin."})

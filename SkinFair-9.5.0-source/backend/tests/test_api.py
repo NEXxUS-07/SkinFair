@@ -25,7 +25,7 @@ def test_predict_flow(client, auth, sample_image):
     body = r.json()
     assert body["predicted_class"] in body["all_class_scores"]
     assert body["gradcam_image_url"].startswith("/static/explanations/")
-    assert client.get(body["gradcam_image_url"]).status_code == 200
+    assert client.get(body["gradcam_image_url"], headers=auth).status_code == 200
 
     pid = body["id"]
     assert client.patch(f"/api/history/{pid}", headers=auth, json={"saved": True, "notes": "follow-up"}).json()["saved"]

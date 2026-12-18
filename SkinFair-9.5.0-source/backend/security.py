@@ -93,7 +93,22 @@ from collections import deque  # noqa: E402
 RATE_EVENTS: deque = deque(maxlen=2000)
 
 
+def _safe_path(path):
+    path = path.partition("?")[0]
+    prefix = settings.API_PREFIX + "/public/share/"
+    return prefix + "[redacted]" if path.startswith(prefix) else path
+
+
+class _PrivateAccessFilter(logging.Filter):
+    def filter(self, record):
+        args = record.args
+        if isinstance(args, tuple) and len(args) == 5 and isinstance(args[2], str):
+            record.args = (*args[:2], _safe_path(args[2]), *args[3:])
+        return True
+
+
 def setup_logging() -> None:
+    logging.getLogger("uvicorn.access").addFilter(_PrivateAccessFilter())
     import os
 
     fmt = os.getenv("LOG_FORMAT", "json" if settings.is_production else "text")
@@ -135,7 +150,7 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RateLimitExceeded)
     async def rate_limited(request: Request, exc: RateLimitExceeded):
-        RATE_EVENTS.append({"at": time.time(), "path": request.url.path, "method": request.method,
+        RATE_EVENTS.append({"at": time.time(), "path": _safe_path(request.url.path), "method": request.method,
                             "ip": real_ip(request) or "?", "limit": str(exc.detail)})
         return JSONResponse(error_body(429, "rate_limited", f"Too many requests ({exc.detail}). Please wait and try again."),
                             status_code=429, headers={"Retry-After": "60"})
@@ -234,6 +249,7 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         if settings.FORCE_HTTPS or request.url.scheme == "https":
             h["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
         if path.startswith(settings.API_PREFIX):
+            path = _safe_path(path)
             h.setdefault("Cache-Control", "no-store")
             try:
                 from services import monitor_service

@@ -57,3 +57,8 @@ ready.finally(() => ReactDOM.createRoot(document.getElementById('root')).render(
 
 // phone app: check the server is still at its address, find it again if not (keeps the sign-in, no reload)
 if (isNative) ready.then(() => findServer().then((r) => { if (r.ok && r.changed) window.dispatchEvent(new CustomEvent('skinfair:reconnected', { detail: r })) }).catch(() => {}))
+
+// Retire old service-worker caches that could contain photos and private history.
+if (typeof caches !== 'undefined') {
+  for (const key of ['images', 'api-read']) caches.delete(key).catch(() => {})
+}

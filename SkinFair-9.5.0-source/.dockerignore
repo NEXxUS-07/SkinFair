@@ -6,3 +6,5 @@ backend/skinfair.db
 backend/static/uploads/*
 backend/static/explanations/*
 backend/static/generated/*
+
+backend/research-ensemble/

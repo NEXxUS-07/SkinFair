@@ -173,12 +173,17 @@ def open_share(token: str, request: Request, body: OpenIn | None = None, db: Ses
     if s.purpose == "consult":
         out.update(question=s.question, specialist_name=s.specialist_name, opinion=s.opinion, answered_at=s.answered_at,
                    history=_history(db, p))
+    from services.private_media import ticket
+    for row in [out, *out.get("history", [])]:
+        for key in ("image_url", "gradcam_image_url"):
+            if row.get(key):
+                row[key] = ticket(row[key], "share", s.id)
     return out
 
 
 def _history(db: Session, p: Prediction) -> list[dict]:
     """Earlier photos of the same spot (same patient and body site), newest first: what the specialist needs."""
-    if not p.patient_ref:
+    if not p.patient_ref or not p.user_id:
         return []
     q = db.query(Prediction).filter(Prediction.patient_ref == p.patient_ref, Prediction.id != p.id,
                                     Prediction.created_at < p.created_at)

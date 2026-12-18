@@ -52,14 +52,14 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           { // read-only reference data stays usable offline (network first, cached copy as fallback)
-            urlPattern: ({ url, request }) => request.method === 'GET' && /^\/api\/(conditions|metrics|dashboard\/stats|history)/.test(url.pathname),
+            urlPattern: ({ url, request }) => request.method === 'GET' && /^\/api\/(conditions|metrics)/.test(url.pathname),
             handler: 'NetworkFirst',
-            options: { cacheName: 'api-read', networkTimeoutSeconds: 6, expiration: { maxEntries: 80, maxAgeSeconds: 7 * 86400 } },
+            options: { cacheName: 'reference-api', networkTimeoutSeconds: 6, expiration: { maxEntries: 80, maxAgeSeconds: 7 * 86400 } },
           },
           {
-            urlPattern: ({ url }) => /^\/static\/(uploads|explanations|generated|results)\//.test(url.pathname),
+            urlPattern: ({ url }) => /^\/static\/(generated|results)\//.test(url.pathname),
             handler: 'CacheFirst',
-            options: { cacheName: 'images', expiration: { maxEntries: 300, maxAgeSeconds: 30 * 86400 } },
+            options: { cacheName: 'reference-images', expiration: { maxEntries: 300, maxAgeSeconds: 30 * 86400 } },
           },
           {
             urlPattern: ({ url }) => /tile\.openstreetmap\.org$/.test(url.hostname),

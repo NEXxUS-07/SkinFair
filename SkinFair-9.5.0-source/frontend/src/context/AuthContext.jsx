@@ -1,3 +1,4 @@
+import { clearMedia } from '../utils/privateMedia'
 import { forgetAll } from '../utils/offlineCache'
 import { clearAsyncCache } from '../hooks/useAsync'
 import { forgetLocation } from '../utils/location'
@@ -66,7 +67,7 @@ export function AuthProvider({ children }) {
   }, [user])
 
   useEffect(() => {
-    const onLogout = () => setUser(null)
+    const onLogout = () => { clearMedia(); forgetAll(); forgetLast(); clearAsyncCache(); setUser(null) }
     window.addEventListener('skinfair:logout', onLogout)
     return () => window.removeEventListener('skinfair:logout', onLogout)
   }, [])
@@ -79,7 +80,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     forgetLocation()
     forgetNotifications(); clearAllDots(); forgetLast()
-    forgetAll()   // the offline copy of results belongs to this account only
+    clearMedia(); forgetAll()   // the offline copy of results belongs to this account only
     clearAsyncCache()   // the saved home screen too
     stopBackgroundCheck()   // no more alerts on this phone for this account
     try { await authApi.logout() } catch { /* already signed out */ }

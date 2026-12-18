@@ -1,10 +1,12 @@
 /**
  * Offline history: the answers to "read" requests for results (history lists, reports, reviews, dashboard, the
  * user's own profile) are kept on this device, so past results can be read without a connection. Only JSON is kept
- * (no photos), in localStorage, at most ~150 entries; it is cleared on sign-out.
+ * (no photos), in sessionStorage, at most ~150 entries; it is cleared on sign-out.
  */
 const PREFIX = 'skinfair_off:'
 const INDEX = 'skinfair_off_index'
+// Remove legacy persistent copies on upgrade.
+try { Object.keys(localStorage).filter(k => k.startsWith(PREFIX) || k === INDEX).forEach(k => localStorage.removeItem(k)) } catch { /* blocked */ }
 const MAX = 150
 const CACHEABLE = [/^\/history(\?|$)/, /^\/history\/[0-9a-f-]{36}(\/(review|annotations|abcde))?(\?|$)/, /^\/dashboard\/(stats|today)/, /^\/auth\/me$/,
   /^\/history\/timeline/, /^\/history\/patients/, /^\/appointments(\?|$)/, /^\/cases\/inbox/]
@@ -21,18 +23,18 @@ export const cacheable = (cfg) => (cfg?.method || 'get').toLowerCase() === 'get'
 export function remember(cfg, data) {
   try {
     const k = keyOf(cfg)
-    localStorage.setItem(PREFIX + k, JSON.stringify({ at: Date.now(), data }))
-    const idx = JSON.parse(localStorage.getItem(INDEX) || '[]').filter((x) => x !== k)
+    sessionStorage.setItem(PREFIX + k, JSON.stringify({ at: Date.now(), data }))
+    const idx = JSON.parse(sessionStorage.getItem(INDEX) || '[]').filter((x) => x !== k)
     idx.push(k)
-    while (idx.length > MAX) localStorage.removeItem(PREFIX + idx.shift())
-    localStorage.setItem(INDEX, JSON.stringify(idx))
+    while (idx.length > MAX) sessionStorage.removeItem(PREFIX + idx.shift())
+    sessionStorage.setItem(INDEX, JSON.stringify(idx))
   } catch { /* storage full or blocked: offline copy is a bonus */ }
 }
 export function recall(cfg) {
-  try { const v = JSON.parse(localStorage.getItem(PREFIX + keyOf(cfg)) || 'null'); return v } catch { return null }
+  try { const v = JSON.parse(sessionStorage.getItem(PREFIX + keyOf(cfg)) || 'null'); return v } catch { return null }
 }
 export function forgetAll() {
-  try { JSON.parse(localStorage.getItem(INDEX) || '[]').forEach((k) => localStorage.removeItem(PREFIX + k)); localStorage.removeItem(INDEX) } catch { /* ignore */ }
+  try { JSON.parse(sessionStorage.getItem(INDEX) || '[]').forEach((k) => sessionStorage.removeItem(PREFIX + k)); sessionStorage.removeItem(INDEX) } catch { /* ignore */ }
 }
 export function setOffline(v) { if (v !== offlineNow) { offlineNow = v; listeners.forEach((f) => f(v)) } }
 export const isOfflineNow = () => offlineNow

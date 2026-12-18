@@ -44,14 +44,19 @@ def _remove_hair(img: np.ndarray) -> np.ndarray:
     return cv2.inpaint(img, hair, 5, cv2.INPAINT_TELEA)
 
 
+# Static circular field of view, shared by alignment and longitudinal checks.
+_y, _x = np.ogrid[:SIZE, :SIZE]
+FIELD = ((_y - SIZE / 2) ** 2 + (_x - SIZE / 2) ** 2) < (SIZE * 0.48) ** 2
+FIELD.setflags(write=False)
+
+
 def segment(img: np.ndarray) -> np.ndarray:
     """Binary mask (uint8 0/1) of the lesion."""
     clean = _remove_hair(img)
     lab = cv2.cvtColor(clean, cv2.COLOR_BGR2LAB)
     L = cv2.GaussianBlur(lab[:, :, 0], (7, 7), 0)
     # lesions are darker than the surrounding skin; Otsu on lightness, ignoring dark vignette corners
-    yy, xx = np.mgrid[:SIZE, :SIZE]
-    centre = ((yy - SIZE / 2) ** 2 + (xx - SIZE / 2) ** 2) < (SIZE * 0.48) ** 2
+    centre = FIELD
     t, _ = cv2.threshold(L[centre].reshape(-1, 1), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     mask = ((L < t) & centre).astype(np.uint8)
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))

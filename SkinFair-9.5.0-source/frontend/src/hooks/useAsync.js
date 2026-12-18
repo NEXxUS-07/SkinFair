@@ -3,10 +3,12 @@ import { errorMessage } from '../utils/api'
 
 /** Small data-fetching hook: {data, loading, error, reload}. Ignores stale responses. */
 const CACHE = 'skinfair_cache_'
-const readCache = (k) => { try { const v = k && localStorage.getItem(CACHE + k); return v ? JSON.parse(v) : null } catch { return null } }
-const writeCache = (k, d) => { try { if (k) localStorage.setItem(CACHE + k, JSON.stringify(d)) } catch { /* full or blocked */ } }
+// Remove legacy persistent copies on upgrade.
+try { Object.keys(localStorage).filter(k => k.startsWith(CACHE)).forEach(k => localStorage.removeItem(k)) } catch { /* blocked */ }
+const readCache = (k) => { try { const v = k && sessionStorage.getItem(CACHE + k); return v ? JSON.parse(v) : null } catch { return null } }
+const writeCache = (k, d) => { try { if (k) sessionStorage.setItem(CACHE + k, JSON.stringify(d)) } catch { /* full or blocked */ } }
 /** Remove every saved answer (on sign-out, so the next person never sees the last one's data). */
-export const clearAsyncCache = () => { try { Object.keys(localStorage).filter((k) => k.startsWith(CACHE)).forEach((k) => localStorage.removeItem(k)) } catch { /* ignore */ } }
+export const clearAsyncCache = () => { try { Object.keys(sessionStorage).filter((k) => k.startsWith(CACHE)).forEach((k) => sessionStorage.removeItem(k)) } catch { /* ignore */ } }
 
 export default function useAsync(fn, deps = [], cacheKey = '') {
   // with a cache key the last answer shows at once (the home screen opens instantly) while the server is asked
