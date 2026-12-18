@@ -24,6 +24,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch model weights only
+        working-directory: .
+        run: git lfs pull --include="SkinFair-9.5.0-source/models/**"
+      - name: Verify model weights
+        run: python3 scripts/check_weights.py
       - name: Version
         run: echo "V=$(node -p "require('./frontend/package.json').version")" >> "$GITHUB_ENV"
       - uses: docker/setup-buildx-action@v3

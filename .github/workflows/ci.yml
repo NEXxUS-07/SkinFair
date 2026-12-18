@@ -19,6 +19,13 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch model weights only
+        working-directory: .
+        run: git lfs pull --include="SkinFair-9.5.0-source/models/**"
+      - name: Verify model weights
+        run: python3 scripts/check_weights.py
+      - name: Check private training package
+        run: python3 scripts/test_release.py
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
