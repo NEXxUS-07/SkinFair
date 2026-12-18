@@ -1,3 +1,4 @@
+import CandidateReport from '../components/CandidateReport'
 import { AlertTriangle, BookOpen, Camera, Cpu, Database, FileBadge2, LineChart as LineIcon, ShieldCheck, Sparkles, Target } from 'lucide-react'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Badge, Card, CardHeader, ErrorAlert, PageHeader, Skeleton } from '../components/ui'
@@ -28,6 +29,7 @@ export default function ModelCard() {
         <Badge tone={data.status.classifier ? 'green' : 'red'}>{data.status.classifier ? 'Classifier online' : 'Classifier offline'}</Badge>
         <Badge tone={data.status.diffusion ? 'green' : 'amber'}>{data.status.diffusion ? 'Generator online' : 'Generator offline'}</Badge>
       </PageHeader>
+      <CandidateReport />
 
       <div className="ember-hero-first grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[['Test accuracy', pct(m.accuracy), Target], ['Balanced accuracy', pct(m.balanced_accuracy), ShieldCheck], ['Macro F1', num(m.macro_f1), LineIcon], ['Macro AUC-ROC', num(m.macro_auc_roc), FileBadge2]].map(([l, v, Icon]) => (

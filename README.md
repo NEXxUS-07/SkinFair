@@ -1,3 +1,5 @@
+> **9.8.0 research preview** · [Kaggle training and local report review](SkinFair-9.5.0-source/notebooks/README.md). Packaged releases below refer to earlier versions.
+
 <div align="center">
 
 # SkinFair AI
