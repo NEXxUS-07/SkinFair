@@ -1,3 +1,4 @@
+import ResearchComparison from '../components/ResearchComparison'
 import TreatmentButton from '../components/TreatmentPanel'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -59,6 +60,7 @@ export default function Report() {
 
   if (loading) return <div className="flex min-h-screen items-center justify-center bg-slate-100 text-slate-500">Loading report…</div>
   if (error) return <div className="flex min-h-screen items-center justify-center bg-slate-100 text-red-600">{error}</div>
+  if (user?.role === 'super_admin' && params.get('compare') === '1' && r?.id === id) return <ResearchComparison key={id} record={r} />
   const meta = CLASS_META[r.predicted_class]
   const advice = ADVICE[r.risk_level]
   const sorted = [...CLASSES].sort((a, b) => r.all_class_scores[b] - r.all_class_scores[a])

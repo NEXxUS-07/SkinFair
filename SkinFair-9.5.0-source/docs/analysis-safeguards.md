@@ -56,3 +56,12 @@ SKINFAIR_TEST_REPORT_SHA256="$TRUSTED_REPORT_HASH" python -m pytest -q tests/tes
 ```
 
 The test runs a repository sample through the authenticated research endpoint twice, checks score consistency and confirms the saved class is unchanged. It skips when the test hash is unset. It does not enable the ensemble in the running application or reproduce population-level accuracy.
+
+### View the same case side by side
+
+With research mode enabled, a signed-in super administrator can open
+`/report/PREDICTION_UUID?compare=1` for a saved dermoscopy result. The ordinary report stays unchanged.
+The comparison requests an authenticated research prediction on the saved JPEG.
+The current column uses the original stored decision. The original model may have processed the upload
+before JPEG re-encoding. Each model uses its own melanoma decision threshold, so the selected class
+can differ from the highest score. A score is not accuracy. Review against independent labels.
