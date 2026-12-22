@@ -7,7 +7,7 @@
 Take a photo of a spot, get an explained result (heat map, spot boxes, likely skin conditions),
 read about treatment and talk to your clinic. Fairness-checked across skin types I–VI.
 
-`v9.11.0` · Android APK · Linux AppImage · Windows / macOS installers · installable web app (PWA)
+`v9.12.0` · Android APK · Linux AppImage · Windows / macOS installers · installable web app (PWA)
 
 <img src="docs/screenshots/v911_icon.png" width="96" alt="SkinFair app icon">
 
@@ -118,6 +118,27 @@ Both heads are logistic-regression classifiers on frozen CLIP ViT-B/32 embedding
 - **Model card.** Architecture, data, training curves, metrics, intended use and limitations.
 - **Phone app settings.** Settings → Phone shows the server the phone uses, lets you change it, and set the clinic's *fixed internet address* the phone falls back to, tested before it is saved. Also app lock with fingerprint or screen lock, instant alerts, and the offline quick check.
 - **Interface.** Light, dark or system theme. A ⌘K / Ctrl+K command palette, a collapsible sidebar, toast notifications, skeleton loading states, and layouts that work on phones.
+
+## What's new in v9.12
+
+- **Midnight navy icon.** Navy fading to black, glossy, with a slightly bigger logo mark. Used on Android, desktop, web and e-mails.
+- **Navy theme by default.** The whole app matches the icon in light and dark mode. Ember orange is still in Settings → Appearance.
+- **New intro and sign-in** in both apps, with an animated floating logo, halo and light sweep.
+- **Animations everywhere they help:** pages and cards rise in, list rows slide, numbers count up, bars grow, and tabs pop. All are off when the system asks for reduced motion.
+- **Lighter updates.** Phones download only the changed web files (per-file SHA-256 manifest) instead of the whole 80–100 MB bundle.
+- **Faster start.** A shorter splash, and update code loads only when needed.
+- **Linux menu icon refreshes itself** on first start of a new version.
+- **Video call** is now only in Appointments.
+- **Better on phone photos and darker skin.** The malignancy check is also trained on PAD-UFES-20 (2,298 biopsy-proven smartphone photos). Out-of-fold results:
+
+  | | 9.11 | 9.12 |
+  |---|---|---|
+  | Fitzpatrick17k AUROC | 0.901 | **0.920** |
+  | Worst skin type | 0.843 | **0.853** |
+  | Gap between skin types | 0.147 | **0.122** |
+  | PAD-UFES-20 phone photos | 0.676 | **0.826** |
+
+  PAD-UFES-20 is mostly light skin, and DDI needs a Stanford agreement, so darker skin is still measured mainly on Fitzpatrick17k.
 
 ## What's new in v9.11
 

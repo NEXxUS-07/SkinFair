@@ -131,7 +131,7 @@ export function EmberStaffHome() {
 
         {/* black "balance" card: the model's accuracy */}
         <ECard dark className="relative flex-none overflow-hidden !p-5 lg:!py-4" data-testid="ember-balance">
-          <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#FF4F1A]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-ember/20 blur-3xl" />
           <div className="relative flex items-center justify-between">
             <Caption dark className="flex items-center gap-1.5">Model accuracy <button type="button" aria-label={hide ? 'Show' : 'Hide'} onClick={() => setHide((h) => !h)}><Eye className="h-3.5 w-3.5" /></button></Caption>
             <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold ring-1 ring-white/15">AI · {data?.classes_covered ?? 7} classes</span>
@@ -200,7 +200,7 @@ export function EmberStaffHome() {
           </div>
           <ul className="mt-2 grid grid-cols-1 divide-y divide-line">
             {todayRows.map(([l, v, to]) => (
-              <li key={l}><Link to={to} className="ember-today-row flex items-center justify-between py-[7px] text-[14px]"><span className="font-bold text-ink">{l}</span><span className="flex items-center gap-2 text-[15px] font-extrabold tabular-nums text-ink">{v ?? 0}<span className={`h-1.5 w-1.5 rounded-full ${v > 0 ? 'bg-[#FF4F1A]' : 'bg-transparent'}`} /></span></Link></li>
+              <li key={l}><Link to={to} className="ember-today-row flex items-center justify-between py-[7px] text-[14px]"><span className="font-bold text-ink">{l}</span><span className="flex items-center gap-2 text-[15px] font-extrabold tabular-nums text-ink">{v ?? 0}<span className={`h-1.5 w-1.5 rounded-full ${v > 0 ? 'bg-ember' : 'bg-transparent'}`} /></span></Link></li>
             ))}
           </ul>
         </ECard>
@@ -247,7 +247,7 @@ export function EmberPatientHome() {
       <Greeting user={user} />
 
       <ECard dark className="relative overflow-hidden !p-5" data-testid="ember-balance">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#FF4F1A]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-ember/20 blur-3xl" />
         <div className="relative flex items-center justify-between">
           <Caption dark>Skin checks</Caption>
           {last && <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold ring-1 ring-white/15"><span className={`h-1.5 w-1.5 rounded-full ${RISK_DOT[risk] || 'bg-slate-400'}`} />{risk === 'high' ? 'See a doctor' : risk === 'medium' ? 'Have it checked' : 'Looks harmless'}</span>}

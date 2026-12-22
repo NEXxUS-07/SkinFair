@@ -5,6 +5,7 @@
  *    next start of the app, before anything is on screen, so nothing reloads in the middle of a task
  *  - the new layer must report itself working after it has drawn its first screen, within 15 s; otherwise the
  *    updater goes back to the previous one, and that build is never tried again
+ *  9.12: the update comes file by file: files the phone already has are reused, so only changed files download.
  *  Native code (plugins, permissions) still needs a new APK: a build that needs a newer APK is skipped. */
 import { isNative } from './native'
 
@@ -68,6 +69,12 @@ export async function otaReady() {
   if (p && p.build === WEB_BUILD) ls.del(PENDING)
 }
 
+/** The server's file list as the updater wants it (absolute download addresses, from the address this phone uses). */
+export function toManifest(files, base) {
+  return files.filter((f) => f.file_name && /^[0-9a-f]{64}$/i.test(f.file_hash || '') && f.path?.startsWith('/api/app/web-file/'))
+    .map((f) => ({ file_name: f.file_name, file_hash: f.file_hash, download_url: `${base}${f.path}` }))
+}
+
 let checked = false
 /** Check once per start, after sign-in. Returns the decision, 'downloaded' or 'error'. */
 export async function checkOta(api, notify) {
@@ -82,7 +89,16 @@ export async function checkOta(api, notify) {
     if (ls.get(PENDING, null)?.build === info.build) return 'downloaded'
     const U = await updater()
     const { apiBase } = await import('./api')
-    const bundle = await U.download({ url: `${apiBase()}/api/app/web-bundle.zip?b=${encodeURIComponent(info.build)}`, version: info.build, checksum: info.sha256 })
+    const url = `${apiBase()}/api/app/web-bundle.zip?b=${encodeURIComponent(info.build)}`
+    let bundle
+    // 9.12: file by file first (only changed files are downloaded); the whole zip if the server or plugin can't
+    try {
+      const m = (await api.get('/app/web-manifest', { timeout: 20000 })).data
+      if (m?.build !== info.build || !m.manifest?.length) throw new Error('no manifest')
+      bundle = await U.download({ url, version: info.build, manifest: toManifest(m.manifest, apiBase()) })
+    } catch {
+      bundle = await U.download({ url, version: info.build, checksum: info.sha256 })
+    }
     ls.set(PENDING, { id: bundle.id, build: info.build })
     notify?.(info)
     return 'downloaded'

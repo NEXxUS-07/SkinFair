@@ -1,4 +1,5 @@
 import { rememberPref } from '../utils/desktop'
+import CountUp from '../components/CountUp'
 import { useLiveEvent } from '../utils/live'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { holdFixedSize } from '../utils/display'
@@ -85,7 +86,7 @@ function Tile({ label, value, unit, icon, children, loading }) {
         <p className="text-sm text-muted">{label}</p>
         <span aria-hidden="true">{icon}</span>
       </div>
-      {loading ? <Skeleton className="mt-2 h-8 w-24" /> : <p className="mt-1 text-[30px] font-medium leading-none tracking-tight text-ink tabular-nums">{value}{unit && <span className="ml-1 text-base text-muted">{unit}</span>}</p>}
+      {loading ? <Skeleton className="mt-2 h-8 w-24" /> : <p className="mt-1 text-[30px] font-medium leading-none tracking-tight text-ink tabular-nums"><CountUp value={value} />{unit && <span className="ml-1 text-base text-muted">{unit}</span>}</p>}
       <div className="mt-auto pt-3">{children}</div>
     </Card>
   )

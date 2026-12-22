@@ -1,0 +1,506 @@
+{
+  "datasets": {
+    "fitzpatrick17k": {
+      "images": 1237,
+      "malignant": 364,
+      "per_skin_type": {
+        "1": 59,
+        "2": 246,
+        "3": 344,
+        "4": 349,
+        "5": 181,
+        "6": 58
+      }
+    },
+    "pad_ufes_20": {
+      "images": 2298,
+      "malignant": 1819,
+      "per_skin_type": {
+        "0": 804,
+        "1": 153,
+        "2": 876,
+        "3": 392,
+        "4": 62,
+        "5": 10,
+        "6": 1
+      },
+      "note": "skin type 0 = not recorded"
+    }
+  },
+  "results": {
+    "current (Fitzpatrick17k only)": {
+      "fitz_auroc": 0.9005796608889393,
+      "fitz_worst_type_auroc": 0.8433179723502304,
+      "fitz_gap": 0.147066643034385,
+      "fitz_per_type": {
+        "1": {
+          "n": 59,
+          "malignant": 31,
+          "auroc": 0.8433179723502304,
+          "sensitivity": 0.8709677419354839,
+          "specificity": 0.6071428571428571
+        },
+        "2": {
+          "n": 246,
+          "malignant": 95,
+          "auroc": 0.9130707563611015,
+          "sensitivity": 0.968421052631579,
+          "specificity": 0.7350993377483444
+        },
+        "3": {
+          "n": 344,
+          "malignant": 101,
+          "auroc": 0.8886444199975554,
+          "sensitivity": 0.8712871287128713,
+          "specificity": 0.7695473251028807
+        },
+        "4": {
+          "n": 349,
+          "malignant": 86,
+          "auroc": 0.8679812538686003,
+          "sensitivity": 0.7790697674418605,
+          "specificity": 0.7452471482889734
+        },
+        "5": {
+          "n": 181,
+          "malignant": 45,
+          "auroc": 0.9367647058823529,
+          "sensitivity": 0.9111111111111111,
+          "specificity": 0.8676470588235294
+        },
+        "6": {
+          "n": 58,
+          "malignant": 6,
+          "auroc": 0.9903846153846154,
+          "sensitivity": 1.0,
+          "specificity": 0.8461538461538461
+        }
+      },
+      "pad_auroc": 0.6764556680182853,
+      "pad_per_type": {
+        "1": {
+          "n": 153,
+          "malignant": 145,
+          "auroc": 0.5603448275862069,
+          "sensitivity": 0.5172413793103449,
+          "specificity": 0.625
+        },
+        "2": {
+          "n": 876,
+          "malignant": 819,
+          "auroc": 0.7475633528265107,
+          "sensitivity": 0.5738705738705738,
+          "specificity": 0.8070175438596491
+        },
+        "3": {
+          "n": 392,
+          "malignant": 361,
+          "auroc": 0.6392636940398535,
+          "sensitivity": 0.5041551246537396,
+          "specificity": 0.7096774193548387
+        },
+        "4": {
+          "n": 62,
+          "malignant": 39,
+          "auroc": 0.8751393534002231,
+          "sensitivity": 0.717948717948718,
+          "specificity": 0.9130434782608695
+        },
+        "5": {
+          "n": 10,
+          "malignant": 8,
+          "auroc": 0.6875,
+          "sensitivity": 0.5,
+          "specificity": 0.5
+        },
+        "6": {
+          "n": 1,
+          "malignant": 0,
+          "auroc": null,
+          "sensitivity": null,
+          "specificity": 1.0
+        }
+      },
+      "pad_auroc_deployed_head": 0.6764556680182853
+    },
+    "C=2.0 weights=class pad_weight=0.05": {
+      "fitz_auroc": 0.9168145714537467,
+      "fitz_worst_type_auroc": 0.8536866359447005,
+      "fitz_gap": 0.1334928512347867,
+      "fitz_per_type": {
+        "1": {
+          "n": 59,
+          "malignant": 31,
+          "auroc": 0.8536866359447005,
+          "sensitivity": 0.8709677419354839,
+          "specificity": 0.6428571428571429
+        },
+        "2": {
+          "n": 246,
+          "malignant": 95,
+          "auroc": 0.9272917392819797,
+          "sensitivity": 0.9473684210526315,
+          "specificity": 0.7549668874172185
+        },
+        "3": {
+          "n": 344,
+          "malignant": 101,
+          "auroc": 0.902375422727458,
+          "sensitivity": 0.8613861386138614,
+          "specificity": 0.7983539094650206
+        },
+        "4": {
+          "n": 349,
+          "malignant": 86,
+          "auroc": 0.887921124767884,
+          "sensitivity": 0.7906976744186046,
+          "specificity": 0.7984790874524715
+        },
+        "5": {
+          "n": 181,
+          "malignant": 45,
+          "auroc": 0.9627450980392158,
+          "sensitivity": 0.9111111111111111,
+          "specificity": 0.8897058823529411
+        },
+        "6": {
+          "n": 58,
+          "malignant": 6,
+          "auroc": 0.9871794871794872,
+          "sensitivity": 1.0,
+          "specificity": 0.9038461538461539
+        }
+      },
+      "pad_auroc": 0.7649658384415948,
+      "pad_per_type": {
+        "1": {
+          "n": 153,
+          "malignant": 145,
+          "auroc": 0.6724137931034482,
+          "sensitivity": 0.8206896551724138,
+          "specificity": 0.5
+        },
+        "2": {
+          "n": 876,
+          "malignant": 819,
+          "auroc": 0.808227834543624,
+          "sensitivity": 0.8107448107448108,
+          "specificity": 0.631578947368421
+        },
+        "3": {
+          "n": 392,
+          "malignant": 361,
+          "auroc": 0.7003842373335717,
+          "sensitivity": 0.8005540166204986,
+          "specificity": 0.5806451612903226
+        },
+        "4": {
+          "n": 62,
+          "malignant": 39,
+          "auroc": 0.903010033444816,
+          "sensitivity": 0.8205128205128205,
+          "specificity": 0.782608695652174
+        },
+        "5": {
+          "n": 10,
+          "malignant": 8,
+          "auroc": 0.75,
+          "sensitivity": 0.75,
+          "specificity": 0.5
+        },
+        "6": {
+          "n": 1,
+          "malignant": 0,
+          "auroc": null,
+          "sensitivity": null,
+          "specificity": 1.0
+        }
+      }
+    },
+    "C=2.0 weights=class pad_weight=0.1": {
+      "fitz_auroc": 0.9126637966844152,
+      "fitz_worst_type_auroc": 0.8410138248847926,
+      "fitz_gap": 0.13334514947418175,
+      "fitz_per_type": {
+        "1": {
+          "n": 59,
+          "malignant": 31,
+          "auroc": 0.8410138248847926,
+          "sensitivity": 0.8709677419354839,
+          "specificity": 0.6428571428571429
+        },
+        "2": {
+          "n": 246,
+          "malignant": 95,
+          "auroc": 0.9222725688393167,
+          "sensitivity": 0.9473684210526315,
+          "specificity": 0.7284768211920529
+        },
+        "3": {
+          "n": 344,
+          "malignant": 101,
+          "auroc": 0.8996047752923441,
+          "sensitivity": 0.8712871287128713,
+          "specificity": 0.7818930041152263
+        },
+        "4": {
+          "n": 349,
+          "malignant": 86,
+          "auroc": 0.8822619152887081,
+          "sensitivity": 0.813953488372093,
+          "specificity": 0.7604562737642585
+        },
+        "5": {
+          "n": 181,
+          "malignant": 45,
+          "auroc": 0.9679738562091504,
+          "sensitivity": 0.9555555555555556,
+          "specificity": 0.8823529411764706
+        },
+        "6": {
+          "n": 58,
+          "malignant": 6,
+          "auroc": 0.9743589743589743,
+          "sensitivity": 1.0,
+          "specificity": 0.9038461538461539
+        }
+      },
+      "pad_auroc": 0.8141887820626856,
+      "pad_per_type": {
+        "1": {
+          "n": 153,
+          "malignant": 145,
+          "auroc": 0.7301724137931035,
+          "sensitivity": 0.8551724137931035,
+          "specificity": 0.625
+        },
+        "2": {
+          "n": 876,
+          "malignant": 819,
+          "auroc": 0.8455433455433455,
+          "sensitivity": 0.8266178266178266,
+          "specificity": 0.7192982456140351
+        },
+        "3": {
+          "n": 392,
+          "malignant": 361,
+          "auroc": 0.7470288624787775,
+          "sensitivity": 0.8337950138504155,
+          "specificity": 0.6451612903225806
+        },
+        "4": {
+          "n": 62,
+          "malignant": 39,
+          "auroc": 0.9253065774804905,
+          "sensitivity": 0.8205128205128205,
+          "specificity": 0.8260869565217391
+        },
+        "5": {
+          "n": 10,
+          "malignant": 8,
+          "auroc": 0.8125,
+          "sensitivity": 0.625,
+          "specificity": 0.5
+        },
+        "6": {
+          "n": 1,
+          "malignant": 0,
+          "auroc": null,
+          "sensitivity": null,
+          "specificity": 1.0
+        }
+      }
+    },
+    "C=4.0 weights=class pad_weight=0.05": {
+      "fitz_auroc": 0.9239832332615837,
+      "fitz_worst_type_auroc": 0.869815668202765,
+      "fitz_gap": 0.11095356256646571,
+      "fitz_per_type": {
+        "1": {
+          "n": 59,
+          "malignant": 31,
+          "auroc": 0.869815668202765,
+          "sensitivity": 0.8387096774193549,
+          "specificity": 0.75
+        },
+        "2": {
+          "n": 246,
+          "malignant": 95,
+          "auroc": 0.9324503311258279,
+          "sensitivity": 0.9473684210526315,
+          "specificity": 0.7682119205298014
+        },
+        "3": {
+          "n": 344,
+          "malignant": 101,
+          "auroc": 0.9097502342826876,
+          "sensitivity": 0.8514851485148515,
+          "specificity": 0.8353909465020576
+        },
+        "4": {
+          "n": 349,
+          "malignant": 86,
+          "auroc": 0.8996816694667964,
+          "sensitivity": 0.7790697674418605,
+          "specificity": 0.8288973384030418
+        },
+        "5": {
+          "n": 181,
+          "malignant": 45,
+          "auroc": 0.9679738562091504,
+          "sensitivity": 0.8888888888888888,
+          "specificity": 0.9044117647058824
+        },
+        "6": {
+          "n": 58,
+          "malignant": 6,
+          "auroc": 0.9807692307692307,
+          "sensitivity": 1.0,
+          "specificity": 0.9038461538461539
+        }
+      },
+      "pad_auroc": 0.7711864212252711,
+      "pad_per_type": {
+        "1": {
+          "n": 153,
+          "malignant": 145,
+          "auroc": 0.6862068965517241,
+          "sensitivity": 0.8482758620689655,
+          "specificity": 0.375
+        },
+        "2": {
+          "n": 876,
+          "malignant": 819,
+          "auroc": 0.8121050489471542,
+          "sensitivity": 0.8192918192918193,
+          "specificity": 0.6140350877192983
+        },
+        "3": {
+          "n": 392,
+          "malignant": 361,
+          "auroc": 0.6951121436868912,
+          "sensitivity": 0.7977839335180056,
+          "specificity": 0.5483870967741935
+        },
+        "4": {
+          "n": 62,
+          "malignant": 39,
+          "auroc": 0.8985507246376812,
+          "sensitivity": 0.8461538461538461,
+          "specificity": 0.782608695652174
+        },
+        "5": {
+          "n": 10,
+          "malignant": 8,
+          "auroc": 0.75,
+          "sensitivity": 0.75,
+          "specificity": 0.5
+        },
+        "6": {
+          "n": 1,
+          "malignant": 0,
+          "auroc": null,
+          "sensitivity": null,
+          "specificity": 1.0
+        }
+      }
+    },
+    "C=4.0 weights=class pad_weight=0.1": {
+      "fitz_auroc": 0.9198135770300718,
+      "fitz_worst_type_auroc": 0.8525345622119817,
+      "fitz_gap": 0.12182441214699269,
+      "fitz_per_type": {
+        "1": {
+          "n": 59,
+          "malignant": 31,
+          "auroc": 0.8525345622119817,
+          "sensitivity": 0.8709677419354839,
+          "specificity": 0.6785714285714286
+        },
+        "2": {
+          "n": 246,
+          "malignant": 95,
+          "auroc": 0.9279191355873126,
+          "sensitivity": 0.9578947368421052,
+          "specificity": 0.7284768211920529
+        },
+        "3": {
+          "n": 344,
+          "malignant": 101,
+          "auroc": 0.9061239457279061,
+          "sensitivity": 0.8613861386138614,
+          "specificity": 0.7901234567901234
+        },
+        "4": {
+          "n": 349,
+          "malignant": 86,
+          "auroc": 0.8942877354319569,
+          "sensitivity": 0.8372093023255814,
+          "specificity": 0.7832699619771863
+        },
+        "5": {
+          "n": 181,
+          "malignant": 45,
+          "auroc": 0.9709150326797386,
+          "sensitivity": 0.9777777777777777,
+          "specificity": 0.8676470588235294
+        },
+        "6": {
+          "n": 58,
+          "malignant": 6,
+          "auroc": 0.9743589743589743,
+          "sensitivity": 1.0,
+          "specificity": 0.9038461538461539
+        }
+      },
+      "pad_auroc": 0.8262500559508137,
+      "pad_per_type": {
+        "1": {
+          "n": 153,
+          "malignant": 145,
+          "auroc": 0.7594827586206897,
+          "sensitivity": 0.8689655172413793,
+          "specificity": 0.625
+        },
+        "2": {
+          "n": 876,
+          "malignant": 819,
+          "auroc": 0.8561039350513036,
+          "sensitivity": 0.8571428571428571,
+          "specificity": 0.7017543859649122
+        },
+        "3": {
+          "n": 392,
+          "malignant": 361,
+          "auroc": 0.7499776606201412,
+          "sensitivity": 0.8448753462603878,
+          "specificity": 0.5806451612903226
+        },
+        "4": {
+          "n": 62,
+          "malignant": 39,
+          "auroc": 0.927536231884058,
+          "sensitivity": 0.8717948717948718,
+          "specificity": 0.782608695652174
+        },
+        "5": {
+          "n": 10,
+          "malignant": 8,
+          "auroc": 0.8125,
+          "sensitivity": 0.75,
+          "specificity": 0.5
+        },
+        "6": {
+          "n": 1,
+          "malignant": 0,
+          "auroc": null,
+          "sensitivity": null,
+          "specificity": 1.0
+        }
+      }
+    }
+  },
+  "best": "C=4.0 weights=class pad_weight=0.1",
+  "deployed": true,
+  "threshold": 0.4628087282180786
+}

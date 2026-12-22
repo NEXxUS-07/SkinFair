@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { Card, Skeleton } from './ui'
+import CountUp from './CountUp'
 
 const TONES = {
   brand: 'bg-accent-soft text-accent',
@@ -17,7 +18,7 @@ export default function StatCard({ icon: Icon, label, value, sub, trend, badge, 
           <p className="text-[13px] font-medium text-muted">{label}</p>
           {loading ? <Skeleton className="mt-2 h-8 w-24" /> : (
             <div className="mt-1.5 flex items-baseline gap-2">
-              <p className="text-[28px] font-bold leading-none tracking-tight text-ink tabular-nums">{value}</p>
+              <p className="text-[28px] font-bold leading-none tracking-tight text-ink tabular-nums"><CountUp value={value} /></p>
               {trend != null && (
                 <span className={`inline-flex items-center text-xs font-semibold ${trend >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                   {trend >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}{Math.abs(trend).toFixed(0)}%

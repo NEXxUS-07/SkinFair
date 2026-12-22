@@ -22,7 +22,9 @@ function ClinicalPhotos({ d, ct }) {
     'Deployed model': d.deployed_skin_condition_model.per_skin_type[t].auroc,
     'Class-balanced head': d.mitigation.class_balanced.per_skin_type[t]?.auroc,
     'Skin-type-balanced head': d.mitigation.skin_type_balanced.per_skin_type[t]?.auroc,
+    ...(d.mitigation.v912_fitz_pad ? { 'Used since 9.12': d.mitigation.v912_fitz_pad.per_skin_type[t]?.auroc } : {}),
   }))
+  const v912 = d.mitigation.v912_fitz_pad
   const dep = d.deployed_skin_condition_model
   const best = d.deployed_malignancy_head ? d.mitigation[d.deployed_malignancy_head] : null
   return (
@@ -43,6 +45,7 @@ function ClinicalPhotos({ d, ct }) {
                 <Bar dataKey="Deployed model" fill={ct.before} radius={[6, 6, 0, 0]} isAnimationActive={false} />
                 <Bar dataKey="Class-balanced head" fill="#D9D24A" radius={[6, 6, 0, 0]} isAnimationActive={false} />
                 <Bar dataKey="Skin-type-balanced head" fill={ct.after} radius={[6, 6, 0, 0]} isAnimationActive={false} />
+                {v912 && <Bar dataKey="Used since 9.12" fill="#2F54D6" radius={[6, 6, 0, 0]} animationDuration={900} />}
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -53,7 +56,9 @@ function ClinicalPhotos({ d, ct }) {
             {best && <Stat label="New head: worst skin type AUROC" value={num(best.worst_auroc, 3)} sub={`gap ${num(best.auroc_gap, 3)}`} />}
           </div>
           <p className="text-sm text-ink2">
-            {d.deployed_malignancy_head
+            {v912
+              ? <>Since 9.12 the check for phone photos is also trained on <b>PAD-UFES-20</b> (2,298 smartphone photos of biopsy-proven skin cancers and moles). On photos it never saw it scores <b>{num(v912.overall_auroc, 3)}</b> on Fitzpatrick17k (worst skin type {num(v912.worst_auroc, 3)}) and <b>{num(v912.pad_ufes_20_auroc, 3)}</b> on PAD-UFES-20 phone photos (was {num(v912.pad_ufes_20_auroc_before, 3)}). PAD-UFES-20 is mostly light skin (73 photos of types IV–VI), so Fitzpatrick17k stays the main check for darker skin.</>
+              : d.deployed_malignancy_head
               ? <>A malignancy head trained with <b>{d.deployed_malignancy_head.replaceAll('_', ' ')}</b> weights raises the worst-served skin type&apos;s AUROC and is now used for clinical photos.</>
               : <>Re-weighting did not improve the worst-served skin type, so the deployed model is unchanged.</>}
           </p>

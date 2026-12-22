@@ -1,5 +1,5 @@
 /* colour themes: Settings -> Appearance. Each sets the brand scale and the accent used across the app. */
-:root { --brand-50: 238 251 243; --brand-100: 214 245 225; --brand-200: 175 233 198; --brand-300: 125 216 164; --brand-400: 69 192 124; --brand-500: 30 158 87; --brand-600: 21 127 70; --brand-700: 17 100 55; --brand-800: 15 81 48; --brand-900: 12 66 40; --brand-950: 6 38 22; --accent: 21 127 70; --accent-soft: 238 251 243; }
+:root { --ember: 255 79 26; --ember-2: 255 122 77; --brand-50: 238 251 243; --brand-100: 214 245 225; --brand-200: 175 233 198; --brand-300: 125 216 164; --brand-400: 69 192 124; --brand-500: 30 158 87; --brand-600: 21 127 70; --brand-700: 17 100 55; --brand-800: 15 81 48; --brand-900: 12 66 40; --brand-950: 6 38 22; --accent: 21 127 70; --accent-soft: 238 251 243; }
 .dark { --accent: 69 192 124; --accent-soft: 20 46 33; }
 :root[data-color="ember"] { --brand-50: 255 244 238; --brand-100: 255 230 215; --brand-200: 255 204 178; --brand-300: 255 166 128; --brand-400: 255 118 72; --brand-500: 255 79 26; --brand-600: 236 66 14; --brand-700: 196 52 10; --brand-800: 156 42 12; --brand-900: 126 36 14; --brand-950: 68 16 4; --accent: 236 66 14; --accent-soft: 255 241 234; }
 .dark[data-color="ember"] { --accent: 255 118 72; --accent-soft: 66 26 12; }
@@ -13,3 +13,7 @@
 .dark[data-color="rose"] { --accent: 251 113 133; --accent-soft: 70 20 34; }
 :root[data-color="orange"] { --brand-50: 255 247 237; --brand-100: 255 237 213; --brand-200: 254 215 170; --brand-300: 253 186 116; --brand-400: 251 146 60; --brand-500: 249 115 22; --brand-600: 234 88 12; --brand-700: 194 65 12; --brand-800: 154 52 18; --brand-900: 124 45 18; --brand-950: 67 20 7; --accent: 234 88 12; --accent-soft: 255 247 237; }
 .dark[data-color="orange"] { --accent: 251 146 60; --accent-soft: 66 32 14; }
+
+/* 9.12 Navy: the colour of the new app icon (the default) */
+:root[data-color="navy"] { --brand-50: 238 243 255; --brand-100: 224 232 255; --brand-200: 196 211 255; --brand-300: 157 182 255; --brand-400: 107 147 255; --brand-500: 79 123 255; --brand-600: 47 84 214; --brand-700: 36 66 178; --brand-800: 30 52 140; --brand-900: 26 42 110; --brand-950: 13 20 50; --accent: 47 84 214; --accent-soft: 238 243 255; --ember: 61 99 230; --ember-2: 127 166 255; }
+.dark[data-color="navy"] { --accent: 127 166 255; --accent-soft: 26 34 64; --ember: 91 130 255; --ember-2: 157 182 255; }

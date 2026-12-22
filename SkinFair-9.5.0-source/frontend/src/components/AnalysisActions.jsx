@@ -4,7 +4,6 @@ import { FileText, MessageCircle, Trash2 } from 'lucide-react'
 import AskDoctor from './AskDoctor'
 import { Modal } from './ui'
 import { useAuth } from '../context/AuthContext'
-import VideoCallButton from './VideoCallButton'
 
 const STAFF = ['clinician', 'admin', 'super_admin']
 
@@ -34,9 +33,6 @@ export default function AnalysisActions({ id, kind = 'lesion', ownerId, ownerNam
           className={`inline-flex flex-1 items-center justify-center bg-brand-600 font-semibold text-white shadow-button transition active:scale-[.97] ${btn}`}>
           <MessageCircle className="h-4 w-4" /> {toAdmin ? (short ? 'Admin' : 'Message admin') : short ? 'Message' : user?.role === 'patient' ? 'Message doctor' : 'Message patient'}
         </button>
-      )}
-      {kind === 'lesion' && (user?.role === 'patient' ? mine : !mine && STAFF.includes(user?.role)) && (
-        <VideoCallButton userId={user?.role === 'patient' ? undefined : ownerId} predictionId={id} compact />
       )}
       {onDelete && (
         <button type="button" onClick={(e) => { stop(e); onDelete() }} aria-label="Delete analysis" title="Delete" data-testid="analysis-delete"

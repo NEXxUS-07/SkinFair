@@ -629,7 +629,7 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
     <div className="animate-fadein space-y-5">
       {look === 'ember' && !rejected && top && (
         <ECard dark className="relative overflow-hidden !p-5 animate-pop sm:!p-6" data-testid="ember-skin-result">
-          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#FF4F1A]/25 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-ember/25 blur-3xl" />
           <Caption dark className="relative">{IMAGE_TYPES[r.image_type]} · skin photo analysis</Caption>
           <h2 className="relative mt-1 text-[26px] font-extrabold leading-tight tracking-tight">{unsure ? 'Not sure: see a doctor' : healthy ? 'No visible skin condition' : skinLabel(top.name)}</h2>
           <p className="relative mt-1 flex items-baseline gap-2 text-white/60">

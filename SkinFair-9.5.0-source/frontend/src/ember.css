@@ -9,7 +9,6 @@
   --ink: 17 17 17;
   --ink2: 52 52 52;
   --muted: 112 112 112;
-  --ember: 255 79 26;
 }
 :root.dark[data-style="ember"] {
   --canvas: 10 10 11;
@@ -56,7 +55,7 @@
 :root[data-style="ember"] .bottom-nav .ios-tab.active, :root[data-style="ember"] .bottom-nav .ios-tab[aria-current="page"] { color: #fff; }
 :root[data-style="ember"] .bottom-nav .ios-pill { background: rgb(255 255 255 / .12); box-shadow: none; }
 :root[data-style="ember"] .bottom-nav .ember-cam > span:first-child {
-  background: linear-gradient(135deg, #FF7A3D, rgb(var(--ember)) 55%, #E11D48);
+  background: linear-gradient(135deg, rgb(var(--ember-2)), rgb(var(--ember)) 55%, rgb(var(--brand-800)));
   --tw-ring-color: rgb(var(--canvas)); box-shadow: 0 10px 24px -6px rgb(var(--ember) / .75);
 }
 
@@ -179,4 +178,23 @@
 :root.dark[data-style="ember"] .ember-hero-first > :first-child { background: #26262a !important; }
 :root[data-style="ember"] .ember-hero-first > :first-child :is(.text-ink, .text-ink2, h2, h3, p) { color: #fff; }
 :root[data-style="ember"] .ember-hero-first > :first-child .text-muted { color: rgb(255 255 255 / .62); }
-:root[data-style="ember"] .ember-hero-first > :first-child svg { color: #FF4F1A; }
+:root[data-style="ember"] .ember-hero-first > :first-child svg { color: rgb(var(--ember)); }
+
+/* 9.12 sign-in: navy-to-black button and blue focus ring, to match the new icon */
+:root[data-style="ember"] .auth-ember .input:focus { border-color: #4F7BFF; box-shadow: 0 0 0 3px rgb(79 123 255 / .18); }
+:root[data-style="ember"] .auth-ember button[type="submit"] { background: linear-gradient(180deg, #22304F, #0B1122 60%, #000); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 12px 24px -14px rgb(2 6 18 / .9); }
+:root[data-style="ember"] .auth-ember button[type="submit"]:hover { background: linear-gradient(180deg, #2A3B60, #0E1630 60%, #000); }
+:root.dark[data-style="ember"] .auth-ember button[type="submit"] { background: linear-gradient(180deg, #6B93FF, #3D63E0); }
+/* 9.12: the sign-in screens use the icon's blue instead of orange (links, checkboxes, language pill, focus) */
+:root[data-style="ember"] .auth-ember { --ember: 61 99 230; --accent: 47 84 214; --accent-soft: 228 235 255;
+  --brand-50: 238 243 255; --brand-100: 224 232 255; --brand-500: 79 123 255; --brand-600: 47 84 214; --brand-700: 36 66 178; --brand-800: 30 52 140; }
+:root.dark[data-style="ember"] .auth-ember { --ember: 127 166 255; --accent: 127 166 255; --accent-soft: 30 40 70; --brand-500: 107 147 255; --brand-600: 91 130 255; --brand-700: 70 110 240; }
+
+/* 9.12 Navy: hero cards navy fading to black with a blue glow, like the icon */
+:root[data-style="ember"][data-color="navy"] .ember-hero {
+  background: #0B1122 !important;
+  background-image: radial-gradient(120% 90% at 100% 0%, rgb(var(--ember) / .42), transparent 55%),
+    radial-gradient(80% 70% at 0% 110%, rgb(var(--ember) / .18), transparent 60%), linear-gradient(180deg, #1A2541, #0B1122 55%, #000) !important;
+}
+:root.dark[data-style="ember"][data-color="navy"] .ember-hero { background-color: #0E1628 !important; }
+:root[data-style="ember"][data-color="navy"] .bottom-nav .ios-glass { background: linear-gradient(180deg, #1A2541, #070B16); }

@@ -226,7 +226,9 @@ def test_emails_are_compact():
     e = es.verification_email("anim@example.org", "Anim", "https://example.org/verify?t=1")
     assert "cid:sf-header@skinfair" not in e.html and "Verify" in e.html and len(e.html) < 8000
     m = es._build(e, {"from": "no-reply@example.org"})
-    assert not [p for p in m.walk() if p.get_content_type().startswith("image/")]
+    imgs = [p for p in m.walk() if p.get_content_type().startswith("image/")]
+    # 9.12: only the small app logo in the header (under 8 KB)
+    assert len(imgs) <= 1 and all(len(p.get_payload(decode=True)) < 8000 for p in imgs)
 
 
 def test_deep_analysis_gives_skin_conditions_for_a_lesion(client, auth):

@@ -3,7 +3,7 @@ import { Activity, ArrowUpRight, Lock, Moon, ScanSearch, ShieldCheck, Sparkles, 
 import Logo, { Company, LogoMark } from './Logo'
 import { useTheme } from '../context/ThemeContext'
 import { STAGE_BG } from '../three/stage'
-import { DotArt } from './EmberKit'
+import BrandHeroArt from './BrandHero'
 import DotField from './DotField'
 import Onboarding, { onboarded } from './Onboarding'
 import { isNative } from '../utils/native'
@@ -112,10 +112,10 @@ export default function AuthShell({ children }) {
 /** The Ember sign-in layout (the phone app look): light grey page, a black card with the dot-matrix logo, the form on
  *  a white rounded card. On the phone the swipe-to-start welcome comes first, once. */
 function EmberAuthShell({ children }) {
-  const [intro, setIntro] = useState(() => isNative && !onboarded())
+  const [intro, setIntro] = useState(() => (isNative && !onboarded()) || /[?&]welcome\b/.test(window.location.search))
   return (
     <div className="auth-ember flex min-h-[100dvh] flex-col bg-[rgb(var(--canvas))] px-4 pb-[calc(1rem+var(--sab,0px))] pt-[calc(.75rem+var(--sat,0px))] text-ink lg:h-[100dvh] lg:overflow-hidden lg:px-8 lg:py-6" data-testid="ember-auth">
-      <DotField />
+      <DotField tint="79,123,255" />
       {intro && <Onboarding onDone={() => setIntro(false)} />}
       <div className="relative z-[1] mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:min-h-0 lg:max-w-[1180px]">
         <div className="flex items-center justify-between">
@@ -126,15 +126,15 @@ function EmberAuthShell({ children }) {
           </span>
         </div>
         <div className="mt-3 flex-1 lg:mt-5 lg:grid lg:min-h-0 lg:grid-cols-[1.1fr_1fr] lg:items-stretch lg:gap-6">
-          <div className="ember-hero relative overflow-hidden rounded-[28px] p-4 text-white lg:flex lg:min-h-0 lg:flex-col lg:justify-between lg:rounded-[36px] lg:p-10" style={{ '--line': '58 58 62' }}>
+          <div className="brand-hero relative overflow-hidden rounded-[28px] p-4 lg:flex lg:min-h-0 lg:flex-col lg:justify-between lg:rounded-[36px] lg:p-10" style={{ '--line': '58 58 62' }} data-testid="auth-hero">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider lg:text-[11px]"><span className="h-1.5 w-1.5 rounded-full bg-[#FF4F1A]" />AI skin check</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black lg:h-12 lg:w-12"><ArrowUpRight className="h-4 w-4 lg:h-5 lg:w-5" /></span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider lg:text-[11px]"><span className="h-1.5 w-1.5 rounded-full bg-[#7FA6FF] shadow-[0_0_8px_2px_rgba(127,166,255,.7)]" />AI skin check</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0B1122] lg:h-12 lg:w-12"><ArrowUpRight className="h-4 w-4 lg:h-5 lg:w-5" /></span>
             </div>
             <div className="flex items-end justify-between gap-3 lg:block">
-              <DotArt text="SF" size={7} className="order-2 my-1 w-[34%] flex-none text-white lg:my-[min(5vh,40px)] lg:w-[min(52%,44vh)]" />
+              <div className="order-2 my-2 w-[30%] flex-none lg:my-[min(5vh,40px)] lg:w-full"><BrandHeroArt className="w-full lg:w-[min(46%,36vh)]" /></div>
             <div className="order-1 min-w-0">
-              <p className="mt-3 text-[24px] font-extrabold leading-[1.02] tracking-[-0.03em] lg:text-[clamp(36px,5.6vh,54px)]">Check smarter.<span className="block text-white/40">Care anywhere.</span></p>
+              <p className="mt-3 text-[24px] font-extrabold leading-[1.02] tracking-[-0.03em] lg:text-[clamp(36px,5.6vh,54px)]">Check smarter.<span className="block text-[#9DB6FF]/60">Care anywhere.</span></p>
               <ul className="mt-[min(4vh,32px)] hidden gap-3 lg:grid lg:grid-cols-3">
                 {[['7', 'skin conditions'], ['I–VI', 'skin types checked'], ['24/7', 'doctor messages']].map(([n, l]) => (
                   <li key={l} className="rounded-2xl bg-white/[.07] p-3 ring-1 ring-white/10"><b className="block text-[22px] font-extrabold">{n}</b><span className="text-[12px] text-white/55">{l}</span></li>

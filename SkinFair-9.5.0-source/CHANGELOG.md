@@ -1,5 +1,31 @@
 # Changelog
 
+## 9.12.0
+
+### Changed
+- New app icon "Midnight navy": navy fading to black, glossy finish and rim, logo mark about 2 px bigger. Used for Android (adaptive, monochrome, notification, splash), desktop (PNG/ICO/ICNS, splash), web and e-mails.
+- New default colour theme "Navy", matching the icon across the whole app in light and dark mode. Phones on the old orange default switch once; Ember orange is still in Settings → Appearance.
+- Intro and sign-in redesigned for the new logo, in both apps: navy hero card, floating glossy logo with halo, orbits and a light sweep, and a navy swipe button.
+- E-mails use the navy header with the app logo, and blue buttons and accents.
+- The video call button is gone from the dashboard, the menu, messages and the analysis actions. It is now only in Appointments.
+
+### Added
+- Animations: pages rise in with a stagger, cards and list rows slide in, progress bars grow, dashboard numbers count up, the active tab pops, and buttons respond when pressed. All of them are off when the system asks for reduced motion.
+- Lighter updates: phone web updates download only the files that changed (`/api/app/web-manifest` with per-file SHA-256). Unchanged files come from the app itself. A full zip download is kept as a fallback.
+- Linux: on first start of a new version the desktop app replaces the old menu icon and refreshes the menu itself.
+- Faster start: a shorter splash, and the update check loads only when an update is pending.
+
+### AI
+- The malignancy check for phone and clinical photos is now also trained on PAD-UFES-20: 2,298 smartphone photos, biopsy-proven, from Pacheco et al. 2020, MIT licence. Results on photos the model never saw (out-of-fold):
+  - Fitzpatrick17k: AUROC 0.920 (was 0.901), worst skin type 0.853 (was 0.843), gap between skin types 0.122 (was 0.147).
+  - PAD-UFES-20 phone photos: 0.826 (was 0.676).
+  - Per skin type I–VI: 0.853, 0.928, 0.906, 0.894, 0.971, 0.974.
+- Limits:
+  - PAD-UFES-20 is mostly light skin (73 photos of types IV–VI). Darker skin is still measured mainly on Fitzpatrick17k.
+  - DDI was not used: it needs a Stanford data-use agreement.
+  - The setting was picked from a small grid of out-of-fold scores, so these numbers can be slightly optimistic.
+- The previous head is kept as `malignancy_head_v911.npz`. The Skin tone fairness page shows the new results.
+
 ## 9.11.0
 
 ### Added

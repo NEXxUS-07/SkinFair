@@ -3,15 +3,21 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 const KEY = 'skinfair_theme'
 const CKEY = 'skinfair_color'
-export const COLORS = [['green', 'Green', '#157F46'], ['blue', 'Blue', '#2563EB'], ['violet', 'Violet', '#7C3AED'], ['teal', 'Teal', '#0D9488'], ['rose', 'Rose', '#E11D48'], ['orange', 'Orange', '#EA580C'], ['ember', 'Ember', '#FF4F1A']]
+export const COLORS = [['green', 'Green', '#157F46'], ['blue', 'Blue', '#2563EB'], ['violet', 'Violet', '#7C3AED'], ['teal', 'Teal', '#0D9488'], ['rose', 'Rose', '#E11D48'], ['orange', 'Orange', '#EA580C'], ['ember', 'Ember', '#FF4F1A'], ['navy', 'Navy', '#2F54D6']]
 const SKEY = 'skinfair_style'
 export const STYLES = [['ember', 'Ember', 'Light grey, black and orange (the phone app look)'], ['glass', 'Liquid Glass', 'Floating translucent glass over soft colour'],
   ['classic', 'Classic', 'The original SkinFair look']]
 // every app starts in the new look (Ember); Liquid Glass and Classic stay one tap away
 const DEF_STYLE = 'ember'
 const readStyle = () => { try { const v = localStorage.getItem(SKEY); return ['classic', 'glass', 'ember'].includes(v) ? v : DEF_STYLE } catch { return DEF_STYLE } }
-const DEF_COLOR = 'ember'
-const readColor = () => { try { return localStorage.getItem(CKEY) || DEF_COLOR } catch { return DEF_COLOR } }
+const DEF_COLOR = 'navy'   // 9.12: the colour of the new app icon (Ember orange is still in Settings → Appearance)
+const readColor = () => {
+  try {
+    // 9.12: phones that were on the old default (Ember orange) move to Navy once; a later choice is kept
+    if (localStorage.getItem(CKEY) === 'ember' && !localStorage.getItem('sf_color_912')) { localStorage.setItem(CKEY, 'navy'); localStorage.setItem('sf_color_912', '1') }
+    return localStorage.getItem(CKEY) || DEF_COLOR
+  } catch { return DEF_COLOR }
+}
 const ThemeContext = createContext(null)
 const read = () => { try { return localStorage.getItem(KEY) || 'system' } catch { return 'system' } }
 const systemDark = () => window.matchMedia?.('(prefers-color-scheme: dark)').matches

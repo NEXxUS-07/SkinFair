@@ -9,7 +9,6 @@ import { useToast } from '../context/ToastContext'
 import api, { dmApi, errorMessage, mediaUrl } from '../utils/api'
 import { liveState, useLiveEvent } from '../utils/live'
 import { playTone } from '../utils/sound'
-import VideoCallButton from '../components/VideoCallButton'
 
 // in-app links in a message ("/skin-analysis/<id>", "/report/<id>") open the analysis; everything else stays text
 const APP_LINK = /(\/(?:skin-analysis|report)\/[0-9a-f-]{8,40})/g
@@ -394,7 +393,6 @@ function Conversation({ uid, staff, onBack, onChanged }) {
               {data?.assigned && !data?.can_assign && <p className="truncate text-[11px] font-semibold text-accent">Assigned to {data.assigned.name}</p>}
             </div>
             {data?.can_assign && u?.role === 'patient' && <PassToDoctor uid={uid} assigned={data.assigned} onDone={load} />}
-            {u && u.role === 'patient' && u.id !== String(user?.id) && <VideoCallButton userId={u.id} compact />}
             {u && u.id !== String(user?.id) && <Button size="sm" variant="secondary" onClick={() => setAlerting(true)} disabled={!data}><BellRing className="h-4 w-4 text-red-500" /><span className="hidden sm:inline">Alert</span></Button>}
             <Button size="sm" onClick={() => setDiagnose(true)} disabled={!data}><Stethoscope className="h-4 w-4" /><span className="hidden sm:inline">Diagnose</span></Button>
           </>
@@ -405,7 +403,6 @@ function Conversation({ uid, staff, onBack, onChanged }) {
               <p className="text-base font-bold text-ink">Your care team</p>
               <p className="text-xs text-muted" data-testid="team-online">{typing ? <span className="font-semibold text-accent">{typing} is typing…</span> : data?.team_online > 0 ? <span className="font-semibold text-emerald-600 dark:text-emerald-400">{data.team_online === 1 ? 'A doctor is online now' : `${data.team_online} of the care team online now`}</span> : data?.assigned ? `${data.assigned.name} answers your messages` : 'An admin reads first and passes it to a doctor'}</p>
             </div>
-            <VideoCallButton label="Call" />
           </>
         )}
       </header>

@@ -4,7 +4,10 @@ import { useEffect, useRef } from 'react'
  *  on touch screens (the phone app) a slow orange shimmer sweeps across the dots like a reflection, and the finger
  *  pulls them too. Fast: the plain grid is drawn once into a cached layer, each frame only redraws the dots that move.
  *  Pauses when the app is hidden; off with "reduce motion". */
-export default function DotField({ gap = 26, radius = 140 }) {
+/** the app's accent colour (--ember) as "r,g,b" for the canvas */
+const emberRgb = () => { try { return (getComputedStyle(document.documentElement).getPropertyValue('--ember').trim() || '255 79 26').split(/\s+/).join(',') } catch { return '255,79,26' } }
+
+export default function DotField({ gap = 26, radius = 140, tint }) {
   const ref = useRef(null)
   useEffect(() => {
     const cv = ref.current
@@ -36,7 +39,7 @@ export default function DotField({ gap = 26, radius = 140 }) {
     }
     // one dot drawn over the cached grid: cover the grey dot, then the orange one at its new place
     const lit = (x, y, k, px, py) => {
-      ctx.fillStyle = `rgba(255,79,26,${(0.2 + k * 0.8).toFixed(3)})`
+      ctx.fillStyle = `rgba(${tint || emberRgb()},${(0.2 + k * 0.8).toFixed(3)})`
       ctx.beginPath(); ctx.arc(px, py, DOT + k * 2, 0, 6.2832); ctx.fill()
     }
     const frame = (now) => {

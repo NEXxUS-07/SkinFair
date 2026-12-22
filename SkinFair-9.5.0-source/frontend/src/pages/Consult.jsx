@@ -62,7 +62,7 @@ export default function Consult() {
                 allow="camera; microphone; display-capture; autoplay; fullscreen; clipboard-write" allowFullScreen />
             ) : (
               <div className="flex h-[62vh] min-h-[420px] flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#0B0B0C] to-[#1a1210] p-6 text-center text-white">
-                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-600/90 shadow-[0_0_0_12px_rgba(255,79,26,.15)]"><Video className="h-9 w-9" /></span>
+                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-600/90 shadow-[0_0_0_12px_rgb(var(--ember)/.15)]"><Video className="h-9 w-9" /></span>
                 <p className="text-lg font-bold">Join the video consult with {other}</p>
                 <p className="max-w-sm text-sm text-white/70">Find a quiet, well-lit place. Have the spot ready to show on camera.</p>
                 <Button onClick={() => setJoined(true)} data-testid="consult-join"><Video className="h-4 w-4" /> Join now</Button>

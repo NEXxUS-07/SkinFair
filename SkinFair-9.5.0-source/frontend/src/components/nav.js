@@ -1,4 +1,4 @@
-import { BookHeart, Video, Bandage, Gauge, ClipboardList, UserRound, MessagesSquare, LineChart, CalendarCheck, Smartphone, BarChart3, ShieldHalf, Stethoscope, ScrollText, BookOpen, Boxes, Camera, FileBadge2, GitCompareArrows, History, LayoutDashboard, MapPinned, ScanSearch, Settings, Sparkles, Users, Workflow } from 'lucide-react'
+import { BookHeart, Bandage, Gauge, ClipboardList, UserRound, MessagesSquare, LineChart, CalendarCheck, Smartphone, BarChart3, ShieldHalf, Stethoscope, ScrollText, BookOpen, Boxes, Camera, FileBadge2, GitCompareArrows, History, LayoutDashboard, MapPinned, ScanSearch, Settings, Sparkles, Users, Workflow } from 'lucide-react'
 
 export const NAV_GROUPS = [
   {
@@ -15,7 +15,6 @@ export const NAV_GROUPS = [
       { to: '/checks', label: 'Scalp & Wounds', icon: Bandage, anyFeature: ['scalp_check', 'wound_check'] },
       { to: '/diary', label: 'Skin diary', icon: BookHeart },
       { to: '/appointments', label: 'Appointments', icon: CalendarCheck, feature: 'appointments' },
-      { to: '/appointments?call=1', label: 'Video call', icon: Video, feature: 'appointments' },
       { to: '/messages', label: 'Messages', icon: MessagesSquare, badge: 'messages', feature: 'messages' },
       { to: '/reviews', label: 'Doctor Review', icon: Stethoscope, roles: ['clinician', 'admin', 'super_admin'] },
       { to: '/care', label: 'Find Care', icon: MapPinned, feature: 'care_finder' },
