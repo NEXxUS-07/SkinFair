@@ -20,7 +20,7 @@ export default function AppUpdateCard() {
   }
   return (
     <div className="flex min-w-[260px] flex-1 items-center gap-3" data-testid="app-update-card">
-      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-[#FF4F1A]/10 text-[#FF4F1A]"><Smartphone className="h-5 w-5" /></span>
+      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-ember/10 text-ember"><Smartphone className="h-5 w-5" /></span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold text-ink">Phone app {s.available ? s.version : '—'}</p>
         <p className="text-xs text-muted">{!s.available ? 'No phone app is included here.' : s.announced === s.version && s.announced_at

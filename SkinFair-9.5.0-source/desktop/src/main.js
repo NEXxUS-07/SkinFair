@@ -655,11 +655,35 @@ function ipc() {
   })
 }
 
+/** 9.12: once per version, put the new icon into the Linux menu entry (see update-file.js refreshMenuIcons). */
+function refreshLinuxMenuIcon() {
+  if (process.platform !== 'linux' || !app.isPackaged) return
+  const mark = path.join(app.getPath('userData'), `menu-icon-${app.getVersion()}`)
+  if (fs.existsSync(mark)) return
+  try {
+    const uf = require('./update-file')
+    const home = app.getPath('home')
+    const base = nativeImage.createFromPath(path.join(__dirname, '..', 'build', 'icon.png'))
+    const icons = path.join(home, '.local', 'share', 'icons')
+    const done = uf.refreshMenuIcons(path.join(home, '.local', 'share', 'applications'), icons,
+      (n) => base.resize({ width: n, height: n, quality: 'best' }).toPNG())
+    if (done.length) {
+      const { spawn } = require('child_process')
+      for (const [cmd, args] of [['gtk-update-icon-cache', ['-f', '-t', path.join(icons, 'hicolor')]], ['update-desktop-database', [path.join(home, '.local', 'share', 'applications')]], ['xdg-desktop-menu', ['forceupdate']]]) {
+        try { spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref() } catch { /* not installed */ }
+      }
+      try { const t = new Date(); fs.utimesSync(path.join(icons, 'hicolor'), t, t) } catch { /* ignore */ }
+    }
+    fs.writeFileSync(mark, `${done.length} icon files\n`)
+  } catch { /* never block start-up */ }
+}
+
 app.whenReady().then(async () => {
   if (!(await lockReady)) { app.quit(); return }
   ipc()
   menu()
   createSplash()
+  setTimeout(refreshLinuxMenuIcon, 4000)
   try {
     // phones remember the address, so "phones on my Wi-Fi" uses a fixed port when it is free
     // otherwise the same port as last time, so the page keeps its saved choices (light/dark mode etc.)

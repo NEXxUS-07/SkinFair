@@ -22,7 +22,7 @@ initDisplay()
 if (isNative) installNativeGeolocation()
 
 // the opening "AI engine starting" screen stays a moment and fades out over the app (instead of vanishing at once)
-const BOOT_MIN_MS = isNative ? 550 : 500
+const BOOT_MIN_MS = isNative ? 280 : 320   // 9.12: shorter (was 550 / 500 ms)
 const bootStart = performance.now()
 const boot = document.getElementById('boot')
 if (boot) document.body.appendChild(boot)   // keep it outside #root, which React replaces
@@ -34,7 +34,13 @@ const hideBoot = () => {
 
 // the Android app first loads its saved server address and sign-in (no-op elsewhere)
 // 9.11: switch to a downloaded app update first (it reloads at start-up, never mid-task)
-const ready = import('./utils/ota').then((m) => m.otaBoot()).catch(() => {}).then(() => initNative())
+// 9.12 faster start: the update module is loaded only when an update is waiting, and the saved settings are read at
+// the same time instead of after it
+const pendingOta = (() => { try { return !!localStorage.getItem('sf_ota_pending') } catch { return false } })()
+const ready = Promise.all([
+  pendingOta ? import('./utils/ota').then((m) => m.otaBoot()).catch(() => {}) : null,
+  initNative(),
+])
 ready.finally(() => setTimeout(hideBoot, 30))
 ready.finally(() => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -12,7 +12,7 @@
   },
   "plugins": {
     "LocalNotifications": {
-      "iconColor": "#157F46"
+      "iconColor": "#3D63E0"
     },
     "CapacitorUpdater": {
       "autoUpdate": false,

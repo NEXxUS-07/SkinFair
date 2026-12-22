@@ -14,7 +14,7 @@ const CSS = `
 @keyframes sfm-stripes{to{background-position:56px 0}}
 @keyframes sfm-dot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
 @keyframes sfm-in{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes sfm-pulse{0%{box-shadow:0 0 0 0 rgba(255,79,26,.55)}100%{box-shadow:0 0 0 26px rgba(255,79,26,0)}}
+@keyframes sfm-pulse{0%{box-shadow:0 0 0 0 rgb(var(--ember)/.55)}100%{box-shadow:0 0 0 26px rgb(var(--ember)/0)}}
 @keyframes sfm-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 .sfm-in{animation:sfm-in .6s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){.sfm-anim,.sfm-in{animation:none!important}}
@@ -39,25 +39,25 @@ export function MaintenanceScreen({ m, onRetry, onAdmin, preview = false }) {
       role="alertdialog" aria-modal={!preview} aria-label={m.title} data-testid="maintenance-screen"
       style={preview ? undefined : { paddingTop: 'calc(1.5rem + var(--sat,0px))', paddingBottom: 'calc(1.5rem + var(--sab,0px))' }}>
       <style>{CSS}</style>
-      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#FF4F1A]/25 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-[#FF4F1A]/15 blur-3xl" />
+      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-ember/25 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-ember/15 blur-3xl" />
       <div className="pointer-events-none absolute inset-0 opacity-[.07]" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '18px 18px' }} />
 
       <div className="sfm-in relative flex w-full max-w-sm flex-col items-center text-center">
         <div className="relative mb-8 h-40 w-40">
           <Cog className="sfm-anim absolute left-0 top-2 h-24 w-24 text-white/15" style={{ animation: 'sfm-spin 9s linear infinite' }} />
-          <Cog className="sfm-anim absolute bottom-0 right-0 h-16 w-16 text-[#FF4F1A]/50" style={{ animation: 'sfm-spin-r 6s linear infinite' }} />
-          <div className="sfm-anim absolute inset-0 m-auto flex h-24 w-24 items-center justify-center rounded-[28px] bg-[#FF4F1A] shadow-[0_20px_50px_-12px_rgba(255,79,26,.7)]"
+          <Cog className="sfm-anim absolute bottom-0 right-0 h-16 w-16 text-ember/50" style={{ animation: 'sfm-spin-r 6s linear infinite' }} />
+          <div className="sfm-anim absolute inset-0 m-auto flex h-24 w-24 items-center justify-center rounded-[28px] bg-ember shadow-[0_20px_50px_-12px_rgb(var(--ember)/.7)]"
             style={{ animation: 'sfm-float 3.2s ease-in-out infinite, sfm-pulse 2.4s ease-out infinite' }}>
             <Icon className="h-11 w-11" />
           </div>
         </div>
-        <p className="text-[12px] font-bold uppercase tracking-[.18em] text-[#FF7A4D]">{label}</p>
+        <p className="text-[12px] font-bold uppercase tracking-[.18em] text-ember2">{label}</p>
         <h1 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight">{m.title || 'We are improving SkinFair'}</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-white/70">{m.message}</p>
 
         <div className="mt-6 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
-          <div className="sfm-anim h-full w-full" style={{ backgroundImage: 'repeating-linear-gradient(45deg,#FF4F1A 0 14px,#ff7a4d 14px 28px)', backgroundSize: '56px 100%', animation: 'sfm-stripes 1.1s linear infinite' }} />
+          <div className="sfm-anim h-full w-full" style={{ backgroundImage: 'repeating-linear-gradient(45deg,rgb(var(--ember)) 0 14px,rgb(var(--ember-2)) 14px 28px)', backgroundSize: '56px 100%', animation: 'sfm-stripes 1.1s linear infinite' }} />
         </div>
         <div className="mt-3 flex items-center gap-1.5" aria-hidden="true">
           {[0, 1, 2].map((i) => <span key={i} className="sfm-anim h-2 w-2 rounded-full bg-white" style={{ animation: `sfm-dot 1.4s ${i * 0.18}s infinite ease-in-out` }} />)}
@@ -81,7 +81,7 @@ function BackIntro({ onDone }) {
   return (
     <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#0b0b0c] text-white" onClick={onDone} data-testid="maintenance-back">
       <style>{CSS}</style>
-      <div className="sfm-anim flex h-24 w-24 items-center justify-center rounded-[28px] bg-[#FF4F1A]" style={{ animation: 'sfm-pop .7s cubic-bezier(.2,.8,.2,1) both, sfm-pulse 1.6s .7s ease-out 2' }}>
+      <div className="sfm-anim flex h-24 w-24 items-center justify-center rounded-[28px] bg-ember" style={{ animation: 'sfm-pop .7s cubic-bezier(.2,.8,.2,1) both, sfm-pulse 1.6s .7s ease-out 2' }}>
         <Sparkles className="h-11 w-11" />
       </div>
       <h1 className="sfm-in mt-6 text-[30px] font-extrabold tracking-tight" style={{ animationDelay: '.25s' }}>We are back!</h1>

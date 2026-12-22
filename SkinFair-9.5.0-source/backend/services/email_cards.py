@@ -19,7 +19,7 @@ log = logging.getLogger("skinfair.email")
 
 ROLE = {"super_admin": "Chief administrator", "admin": "Clinic administrator", "clinician": "Doctor",
         "researcher": "Researcher", "patient": "Patient"}
-TEAL, TEAL_DARK, BLUE, BLUE_LIGHT = "#FF4F1A", "#C2410C", "#1D4ED8", "#60A5FA"   # staff badge in the Ember orange (9.7)
+TEAL, TEAL_DARK, BLUE, BLUE_LIGHT = "#2F54D6", "#1E3A8A", "#1D4ED8", "#60A5FA"   # staff badge in the navy-blue of the 9.12 icon
 FONT = "Urbanist,Segoe UI,Helvetica,Arial,sans-serif"
 
 

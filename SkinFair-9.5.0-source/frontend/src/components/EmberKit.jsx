@@ -5,7 +5,7 @@ import { useTheme } from '../context/ThemeContext'
 /* The Ember phone kit: dot-matrix charts, dial, dot progress, toggles, black cards and quick-action tiles.
    Pure SVG/CSS, no chart library: cheap to draw on phones. */
 
-export const EMBER = '#FF4F1A'
+export const EMBER = 'rgb(var(--ember))'
 
 /** A number with its decimals in grey: 85.3% -> "85" + ".3%" */
 export function BigNum({ value, decimals = 0, suffix = '', className = '' }) {
@@ -23,8 +23,8 @@ export function TrendChip({ value, label, dark = false }) {
   const up = (value ?? 0) >= 0
   const Icon = up ? ArrowUpRight : ArrowDownRight
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${dark ? 'bg-[#FF4F1A]/15 text-[#FF7A4D] ring-1 ring-[#FF4F1A]/25' : 'bg-white text-ink shadow-sm dark:bg-white/10'}`}>
-      <Icon className={`h-3.5 w-3.5 ${dark ? '' : 'text-[#FF4F1A]'}`} />{label}
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${dark ? 'bg-ember/15 text-ember2 ring-1 ring-ember/25' : 'bg-white text-ink shadow-sm dark:bg-white/10'}`}>
+      <Icon className={`h-3.5 w-3.5 ${dark ? '' : 'text-ember'}`} />{label}
     </span>
   )
 }
@@ -33,7 +33,7 @@ export function TrendChip({ value, label, dark = false }) {
 export function Toggle({ on, onChange, label, dark = false }) {
   return (
     <button type="button" role="switch" aria-checked={!!on} aria-label={label} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onChange?.(!on) }}
-      className={`relative inline-flex h-7 w-12 flex-none items-center rounded-full p-0.5 transition ${on ? 'bg-[#FF4F1A]' : dark ? 'bg-white/20' : 'bg-black/15 dark:bg-white/20'}`}>
+      className={`relative inline-flex h-7 w-12 flex-none items-center rounded-full p-0.5 transition ${on ? 'bg-ember' : dark ? 'bg-white/20' : 'bg-black/15 dark:bg-white/20'}`}>
       <span className={`h-6 w-6 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`} />
     </button>
   )
@@ -68,7 +68,7 @@ export function Dial({ value = 0, size = 150, icon: Icon, ticks = 60 }) {
         })}
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="flex h-[44%] w-[44%] items-center justify-center rounded-full bg-[#111] text-[#FF4F1A] shadow-[0_10px_24px_-10px_rgba(0,0,0,.7)] dark:bg-black">
+        <span className="flex h-[44%] w-[44%] items-center justify-center rounded-full bg-[#111] text-ember shadow-[0_10px_24px_-10px_rgba(0,0,0,.7)] dark:bg-black">
           {Icon && <Icon className="h-1/2 w-1/2" />}
         </span>
       </div>
@@ -90,7 +90,7 @@ export function DotBars({ data, pick, onPick, rows = 11, format = (v) => v }) {
               {on && <span className="absolute -top-9 whitespace-nowrap rounded-full bg-[#111] px-2.5 py-1 text-[11px] font-bold text-white shadow dark:bg-white dark:text-black">{format(d.value)}</span>}
               <span className="grid grid-cols-2 gap-[3px]">
                 {Array.from({ length: rows }, (_, r) => rows - 1 - r).flatMap((r) => [0, 1].map((c) => (
-                  <span key={`${r}-${c}`} className={`h-[7px] w-[7px] rounded-full ${r < filled ? (on ? 'bg-[#FF4F1A]' : 'bg-ink') : 'bg-black/[.07] dark:bg-white/[.08]'}`} />
+                  <span key={`${r}-${c}`} className={`h-[7px] w-[7px] rounded-full ${r < filled ? (on ? 'bg-ember' : 'bg-ink') : 'bg-black/[.07] dark:bg-white/[.08]'}`} />
                 )))}
               </span>
               <span className={`text-[11px] ${on ? 'font-bold text-ink' : 'text-muted'}`}>{d.label}</span>
@@ -127,9 +127,9 @@ export function PillToggle({ value, onChange, options }) {
 export function QuickAction({ to, onClick, icon: Icon, label, primary = false, badge }) {
   const inner = (
     <>
-      <span className={`relative flex h-11 w-11 items-center justify-center rounded-full ${primary ? 'bg-[#FF4F1A] text-white shadow-[0_8px_18px_-6px_rgba(255,79,26,.8)]' : 'bg-white text-ink shadow-sm dark:bg-white/10'}`}>
+      <span className={`relative flex h-11 w-11 items-center justify-center rounded-full ${primary ? 'bg-ember text-white shadow-[0_8px_18px_-6px_rgb(var(--ember)/.8)]' : 'bg-white text-ink shadow-sm dark:bg-white/10'}`}>
         <Icon className="h-5 w-5" />
-        {badge > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#FF4F1A] px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-[rgb(var(--canvas))]">{badge > 9 ? '9+' : badge}</span>}
+        {badge > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-ember px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-[rgb(var(--canvas))]">{badge > 9 ? '9+' : badge}</span>}
       </span>
       <span className="text-[12.5px] font-semibold text-ink">{label}</span>
     </>
@@ -159,7 +159,7 @@ export function BarList({ items }) {
       {items.map(({ label, value, total, right }) => (
         <li key={label}>
           <div className="flex items-baseline justify-between text-[13px]"><span className="font-semibold">{label}</span><span className="tabular-nums"><b>{right ?? value}</b>{right == null && <span className="text-white/45"> / {total}</span>}</span></div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#FF4F1A]" style={{ width: `${Math.min(100, total ? (value / total) * 100 : 0)}%` }} /></div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-ember" style={{ width: `${Math.min(100, total ? (value / total) * 100 : 0)}%` }} /></div>
         </li>
       ))}
     </ul>
@@ -192,7 +192,7 @@ export function EmberSummary({ caption, value, chips = [], share, children, test
   if (look !== 'ember') return null
   return (
     <ECard dark className="relative mb-4 overflow-hidden !p-5" data-testid={testid}>
-      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#FF4F1A]/25 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-ember/25 blur-3xl" />
       <Caption dark className="relative">{caption}</Caption>
       <p className="relative mt-1 text-[40px] font-extrabold leading-none tracking-tight"><BigNum value={value ?? 0} /></p>
       {share != null && <div className="relative mt-3"><DotProgress value={share} n={26} dark /></div>}

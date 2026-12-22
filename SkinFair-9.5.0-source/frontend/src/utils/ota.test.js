@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decide, isNewer } from './ota'
+import { decide, isNewer, toManifest } from './ota'
 
 describe('over-the-air update decision', () => {
   const t = (d) => d.toString(36)
@@ -18,5 +18,14 @@ describe('over-the-air update decision', () => {
     expect(decide(info, { mine: `9.11.0-${t(4)}`, nativeBuild: 91100, failed: [info.build] })).toBe('failed-before')
     expect(decide(info, { mine: info.build, nativeBuild: 91100 })).toBe('none')
     expect(decide({ build: null }, {})).toBe('none')
+  })
+  it('turns the server file list into the updater manifest, dropping bad entries', () => {
+    const h = 'a'.repeat(64)
+    const m = toManifest([
+      { file_name: 'index.html', file_hash: h, path: '/api/app/web-file/b1/index.html' },
+      { file_name: 'x.js', file_hash: 'short', path: '/api/app/web-file/b1/x.js' },
+      { file_name: 'y.js', file_hash: h, path: 'https://evil.example/y.js' },
+    ], 'https://clinic.example')
+    expect(m).toEqual([{ file_name: 'index.html', file_hash: h, download_url: 'https://clinic.example/api/app/web-file/b1/index.html' }])
   })
 })

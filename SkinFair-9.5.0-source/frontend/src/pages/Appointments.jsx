@@ -238,7 +238,7 @@ export default function Appointments() {
       <BookSlot open={booking} onClose={() => setBooking(false)} onBooked={() => load()} />
       {params.get('call') === '1' && <CallPanel staff={doctor} />}
       <EmberSummary caption={tab === 'requests' ? (doctor ? 'Requests waiting' : 'Waiting for a doctor') : tab === 'past' ? 'Past check-ups' : tab === 'messages' ? 'Case messages' : 'Upcoming check-ups'} value={rows?.length ?? 0}
-        chips={tab === 'upcoming' && rows ? [['Video ', rows.filter((a) => a.mode === 'video').length, 'bg-[#FF4F1A]'], ['In person ', rows.filter((a) => a.mode !== 'video').length, 'bg-white']] : []} />
+        chips={tab === 'upcoming' && rows ? [['Video ', rows.filter((a) => a.mode === 'video').length, 'bg-ember'], ['In person ', rows.filter((a) => a.mode !== 'video').length, 'bg-white']] : []} />
       <Card>
         <div className="px-3 pt-1"><Tabs tabs={tabs} value={tab} onChange={(v) => setParams({ tab: v })} /></div>
         {tab === 'messages' ? <Messages /> : err ? <div className="p-5"><ErrorAlert message={err} onRetry={load} /></div>

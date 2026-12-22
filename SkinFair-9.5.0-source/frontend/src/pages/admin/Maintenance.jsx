@@ -41,15 +41,15 @@ export default function Maintenance() {
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]" data-testid="maintenance-admin">
       <div className="space-y-4">
-        <Card className={`overflow-hidden ${on ? 'ring-2 ring-[#FF4F1A]' : ''}`}>
+        <Card className={`overflow-hidden ${on ? 'ring-2 ring-ember' : ''}`}>
           <div className="flex flex-wrap items-center gap-4 p-5">
-            <span className={`flex h-14 w-14 flex-none items-center justify-center rounded-2xl ${on ? 'bg-[#FF4F1A] text-white' : 'bg-accent-soft text-accent'}`}><Construction className="h-7 w-7" /></span>
+            <span className={`flex h-14 w-14 flex-none items-center justify-center rounded-2xl ${on ? 'bg-ember text-white' : 'bg-accent-soft text-accent'}`}><Construction className="h-7 w-7" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-lg font-extrabold text-ink">{on ? (data.scope === 'phones' ? 'The phone app is closed' : 'SkinFair is closed') : 'The app is open'}</p>
               <p className="text-sm text-muted">{on ? `Since ${new Date(data.started_at).toLocaleString()}. People see the under-construction screen; admins keep working.` : 'Close it while you update the server or the model.'}</p>
             </div>
             <button type="button" disabled={busy} onClick={() => save(!on)} data-testid="maintenance-toggle"
-              className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-button transition active:scale-95 disabled:opacity-60 ${on ? 'bg-emerald-600' : 'bg-[#FF4F1A]'}`}>
+              className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-button transition active:scale-95 disabled:opacity-60 ${on ? 'bg-emerald-600' : 'bg-ember'}`}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Power className="h-4 w-4" />}{on ? 'Open the app again' : f.scope === 'phones' ? 'Shut down the phone app' : 'Shut down all apps'}
             </button>
           </div>

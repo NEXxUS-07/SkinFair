@@ -112,4 +112,41 @@ function repoint(oldPath, newPath, dirs) {
   return changed
 }
 
-module.exports = { versionOf, newer, collect, verify, join, isAppImage, isExe, repoint, sha256 }
+/** 9.12: menu icons. A menu entry that a tool such as AppImageLauncher made keeps its own copy of the icon, so after
+ *  an update the menu still shows the old one. For each SkinFair entry in `appsDir`, this writes the new icon over the
+ *  icon file the entry uses: an absolute path, or a name looked up in `iconsDir` (every size and theme folder found).
+ *  When a name is found nowhere it is added to hicolor in the standard sizes. `png(size)` gives the icon as PNG bytes.
+ *  Returns the files written. */
+function refreshMenuIcons(appsDir, iconsDir, png) {
+  const written = []
+  const sizeOf = (p) => { const m = /(\d+)x\1/.exec(p); return m ? Number(m[1]) : 256 }
+  const write = (file) => { try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, png(sizeOf(file))); written.push(file) } catch { /* read-only, skip */ } }
+  const walk = (d, name, out) => {
+    let list = []
+    try { list = fs.readdirSync(d, { withFileTypes: true }) } catch { return out }
+    for (const e of list) {
+      const p = path.join(d, e.name)
+      if (e.isDirectory()) walk(p, name, out)
+      else if (e.name === `${name}.png`) out.push(p)
+    }
+    return out
+  }
+  let entries = []
+  try { entries = fs.readdirSync(appsDir).filter((f) => f.endsWith('.desktop')) } catch { return written }
+  for (const f of entries) {
+    let s
+    try { s = fs.readFileSync(path.join(appsDir, f), 'utf8') } catch { continue }
+    if (!/skinfair/i.test(s)) continue
+    const m = /^Icon=(.+)$/m.exec(s)
+    if (!m) continue
+    const icon = m[1].trim()
+    if (path.isAbsolute(icon)) { if (/\.png$/i.test(icon) && fs.existsSync(icon)) write(icon); continue }
+    if (/[\\/]/.test(icon)) continue
+    const found = walk(iconsDir, icon, [])
+    if (found.length) found.forEach(write)
+    else for (const n of [48, 64, 128, 256, 512]) write(path.join(iconsDir, 'hicolor', `${n}x${n}`, 'apps', `${icon}.png`))
+  }
+  return written
+}
+
+module.exports = { versionOf, newer, collect, verify, join, isAppImage, isExe, repoint, sha256, refreshMenuIcons }

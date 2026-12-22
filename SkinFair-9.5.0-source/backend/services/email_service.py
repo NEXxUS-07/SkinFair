@@ -44,7 +44,9 @@ class Email:
 
 
 # ------------------------------------------------------------------ layout
-EMBER = "#FF4F1A"
+EMBER = "#2F54D6"      # 9.12: the blue of the new navy app icon (was ember orange #FF4F1A)
+ICON_CID = "sf-icon@skinfair"
+_ICON = Path(__file__).resolve().parents[1] / "email_art" / "icon.png"
 HEADER_CID = "sf-header@skinfair"
 _ART = Path(__file__).resolve().parents[1] / "email_art" / "header.gif"
 
@@ -54,6 +56,8 @@ def _with_art(e: Email) -> Email:
     shows it. Missing file: the header's dark background and alt text still show."""
     if f"cid:{HEADER_CID}" in e.html and not any(c == HEADER_CID for c, _, _ in e.images) and _ART.is_file():
         e.images = [*e.images, (HEADER_CID, _ART.read_bytes(), "gif")]
+    if f"cid:{ICON_CID}" in e.html and not any(c == ICON_CID for c, _, _ in e.images) and _ICON.is_file():
+        e.images = [*e.images, (ICON_CID, _ICON.read_bytes(), "png")]
     return e
 
 
@@ -101,7 +105,7 @@ def quote_html(text: str | None) -> str:
     if not text:
         return ""
     t = html.escape(text.strip()[:1500]).replace("\n", "<br>")
-    return (f'<div style="margin:14px 0 4px;padding:12px 14px;border-left:3px solid {EMBER};background:#FFF6F2;'
+    return (f'<div style="margin:14px 0 4px;padding:12px 14px;border-left:3px solid {EMBER};background:#EEF3FF;'
             f'border-radius:0 10px 10px 0;font-size:15px;line-height:1.55;color:#0F172A">{t}</div>')
 
 
@@ -121,19 +125,21 @@ def _layout(title: str, intro: str, button: tuple[str, str] | None = None, body:
     sender, patient = cards if cards else (_sender_line(_care_team()), "")
     app = html.escape(settings.APP_NAME)
     pill = (f'<span style="float:right;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
-            f'color:#FFB199">{html.escape(tag)}</span>') if tag else ""
+            f'color:#9DB6FF">{html.escape(tag)}</span>') if tag else ""
     return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <style>
 @keyframes sf-pop{{0%{{transform:scale(.6);opacity:0}}70%{{transform:scale(1.08);opacity:1}}100%{{transform:scale(1)}}}}
-@keyframes sf-ring{{0%{{box-shadow:0 0 0 0 rgba(255,79,26,.45)}}100%{{box-shadow:0 0 0 8px rgba(255,79,26,0)}}}}
+@keyframes sf-ring{{0%{{box-shadow:0 0 0 0 rgba(47,84,214,.45)}}100%{{box-shadow:0 0 0 8px rgba(47,84,214,0)}}}}
 .sf-av{{animation:sf-pop .6s cubic-bezier(.16,1,.3,1) both,sf-ring 1.8s .6s ease-out 2}}
-@media (prefers-reduced-motion:reduce){{.sf-av{{animation:none}}}}
+@keyframes sf-logo{{0%{{transform:scale(.7) rotate(-8deg);opacity:0}}100%{{transform:none;opacity:1}}}}
+.sf-logo{{animation:sf-logo .7s cubic-bezier(.34,1.56,.64,1) both}}
+@media (prefers-reduced-motion:reduce){{.sf-av,.sf-logo{{animation:none}}}}
 </style></head>
 <body style="margin:0;background:#F1F1F1;font-family:{_font()};color:#0F172A">
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="padding:18px 8px"><tr><td align="center">
 <table width="560" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;width:100%;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #E5E7EB">
-<tr><td style="background:#0B0B0C;padding:12px 22px;font-size:15px;font-weight:800;color:#fff">{pill}<span style="color:{EMBER}">&#9679;</span> {app}</td></tr>
+<tr><td style="background:#0B1122;background-image:linear-gradient(180deg,#22304F,#0B1122 60%,#000);padding:11px 22px;font-size:15px;font-weight:800;color:#fff">{pill}<img class="sf-logo" src="cid:{ICON_CID}" width="22" height="22" alt="" style="vertical-align:-6px;border-radius:5px;margin-right:8px;border:0">{app}</td></tr>
 <tr><td style="padding:20px 22px 6px">
 <h1 style="font-size:19px;line-height:1.3;margin:0 0 14px;color:#0F172A;font-weight:800">{html.escape(title)}</h1>
 {sender}

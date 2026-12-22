@@ -16,6 +16,8 @@ export default {
         ink2: v('ink2'),
         muted: v('muted'),
         accent: v('accent'),
+        ember: v('ember'),
+        ember2: v('ember-2'),
         'accent-soft': v('accent-soft'),
         // green brand (reference design); 600 is the AA-contrast button/link colour on white
         brand: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((n) => [n, v(`brand-${n}`)])),

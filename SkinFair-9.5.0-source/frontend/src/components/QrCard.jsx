@@ -59,11 +59,11 @@ export function QrCode({ value, size = 220, className = '', tone = 'green' }) {
 
 const FRAME = {
   green: 'bg-gradient-to-br from-emerald-400 via-brand-600 to-indigo-900 shadow-[0_24px_50px_-20px_rgba(6,95,70,.55)]',
-  ember: 'bg-gradient-to-br from-amber-300 via-[#FF4F1A] to-rose-600 shadow-[0_24px_50px_-18px_rgba(255,79,26,.6)]',
+  ember: 'bg-gradient-to-br from-amber-300 via-ember to-rose-600 shadow-[0_24px_50px_-18px_rgb(var(--ember)/.6)]',
 }
 const COPY = {
   green: 'bg-gradient-to-r from-brand-600 to-emerald-500',
-  ember: 'bg-gradient-to-r from-[#FF4F1A] to-rose-500',
+  ember: 'bg-gradient-to-r from-ember to-rose-500',
 }
 
 export default function QrCard({ value, caption, copyText, title, subtitle, size = 210, children, tone = 'green', top = null, copyLabel = 'Copy address' }) {

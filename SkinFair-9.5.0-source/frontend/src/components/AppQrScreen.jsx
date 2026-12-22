@@ -40,7 +40,7 @@ export default function AppQrScreen({ onBack, onPoster, clinic }) {
         <div role="tablist" aria-label="What the QR code opens" className="grid grid-cols-2 gap-1 rounded-full bg-black p-1 shadow-lg">
           {MODES.map(([k, l, Icon]) => (
             <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => pick(k)} data-testid={`qr-mode-${k}`}
-              className={`inline-flex h-11 items-center justify-center gap-2 rounded-full text-sm font-bold transition ${mode === k ? 'bg-[#FF4F1A] text-white shadow' : 'text-white/60'}`}>
+              className={`inline-flex h-11 items-center justify-center gap-2 rounded-full text-sm font-bold transition ${mode === k ? 'bg-ember text-white shadow' : 'text-white/60'}`}>
               <Icon className="h-4 w-4" /> {l}
             </button>
           ))}
@@ -49,7 +49,7 @@ export default function AppQrScreen({ onBack, onPoster, clinic }) {
         <div className="mt-6 flex justify-center">
           <QrCard value={url} caption={short} copyText={url} tone="ember" size={220} copyLabel="Copy link"
             title={clinic || 'SkinFair'} subtitle={hint}
-            top={<span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-white p-1.5 shadow-[0_10px_30px_-10px_rgba(255,79,26,.7)] ring-4 ring-[#FF4F1A]/25"><LogoMark className="!h-14 !w-14" /></span>}>
+            top={<span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-white p-1.5 shadow-[0_10px_30px_-10px_rgb(var(--ember)/.7)] ring-4 ring-ember/25"><LogoMark className="!h-14 !w-14" /></span>}>
             <a href={mode === 'apk' ? links.apkFile : links.webApp} target="_blank" rel="noreferrer" download={mode === 'apk' ? 'SkinFair-AI.apk' : undefined}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-black text-sm font-bold text-white dark:bg-white dark:text-black">
               {mode === 'apk' ? <Download className="h-4 w-4" /> : <Globe2 className="h-4 w-4" />} {mode === 'apk' ? 'Download the APK' : 'Open the web app'}
@@ -59,7 +59,7 @@ export default function AppQrScreen({ onBack, onPoster, clinic }) {
 
         <div className="mt-6 rounded-[26px] bg-white p-4 shadow-sm dark:bg-white/5">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#FF4F1A]/10 text-[#FF4F1A]"><ScanLine className="h-5 w-5" /></span>
+            <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-ember/10 text-ember"><ScanLine className="h-5 w-5" /></span>
             <div className="min-w-0">
               <p className="text-sm font-bold">Scan with the phone camera</p>
               <p className="text-xs text-black/50 dark:text-white/50">{label}: {mode === 'apk' ? 'Android asks once to allow installing from the browser.' : 'Works on any phone; add it to the home screen.'}</p>

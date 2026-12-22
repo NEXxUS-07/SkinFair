@@ -111,7 +111,7 @@ export default function Sidebar({ open, onClose, collapsed, onCollapse }) {
             </div>
           </Link>
           {can('share_app') && <button type="button" data-testid="sidebar-share-app" onClick={() => nav('/poster')}
-            className={`flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF4F1A] to-rose-500 py-2.5 text-sm font-bold text-white shadow-button transition active:scale-[.98] ${collapsed ? 'lg:hidden' : ''}`}>
+            className={`flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-ember to-rose-500 py-2.5 text-sm font-bold text-white shadow-button transition active:scale-[.98] ${collapsed ? 'lg:hidden' : ''}`}>
             <Share2 className="h-4 w-4" /> Share the app
           </button>}
           {promo && !collapsed && <div className="[@media(max-height:1080px)]:hidden"><UpdateCard onClose={hidePromo} online={online} /></div>}

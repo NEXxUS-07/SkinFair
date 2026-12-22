@@ -141,7 +141,7 @@ export default function AdminConsole() {
           <button type="button" onClick={() => setOpenG(openG === g ? null : g)} aria-expanded={!!find || openG === g}
             className="admin-group flex w-full items-center gap-2 rounded-lg px-3 py-1 text-left text-[10.5px] font-bold uppercase tracking-wider text-white/50 hover:text-white">
             <span className="flex-1">{g}</span>
-            {openG !== g && !find && items.reduce((n, [k]) => n + (waiting[k] || 0), 0) > 0 && <span className="h-1.5 w-1.5 rounded-full bg-[#FF4F1A]" />}
+            {openG !== g && !find && items.reduce((n, [k]) => n + (waiting[k] || 0), 0) > 0 && <span className="h-1.5 w-1.5 rounded-full bg-ember" />}
             <ChevronDown className={`h-3.5 w-3.5 transition-transform ${find || openG === g ? 'rotate-180' : ''}`} />
           </button>
           {(find || openG === g) && items.map(([k, l, I]) => (
