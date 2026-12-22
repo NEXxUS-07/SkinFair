@@ -1,6 +1,6 @@
 {
- "t_conf": 0.4555695652961731,
- "t_disagree": 0.49811482429504395,
+ "t_conf": 0.584,
+ "t_disagree": 0.7,
  "t_ood": 29.185510635375977,
  "coverage_target": 0.9,
  "ood_percentile": 99.0,
@@ -9,5 +9,18 @@
   "min_mean": 35,
   "max_mean": 230,
   "min_std": 12
+ },
+ "calibrated_for": "9.11: ConvNeXt + DINOv2 (9.10 model); disagreement = ConvNeXt vs DINOv2",
+ "report_9_11": {
+  "chosen_on": "validation, 90% confidence coverage, disagreement cut keeps >=85% answered",
+  "test": {
+   "answered": 0.863,
+   "accuracy_all": 0.8802,
+   "accuracy_answered": 0.9283,
+   "accuracy_not_sure": 0.5777,
+   "balanced_accuracy_answered": 0.8567,
+   "errors_caught": 0.483,
+   "error_detection_auroc": 0.878
+  }
  }
 }

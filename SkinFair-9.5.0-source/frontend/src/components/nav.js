@@ -1,4 +1,4 @@
-import { Gauge, ClipboardList, UserRound, MessagesSquare, LineChart, CalendarCheck, Smartphone, BarChart3, ShieldHalf, Stethoscope, ScrollText, BookOpen, Boxes, Camera, FileBadge2, GitCompareArrows, History, LayoutDashboard, MapPinned, ScanSearch, Settings, Sparkles, Users, Workflow } from 'lucide-react'
+import { BookHeart, Video, Bandage, Gauge, ClipboardList, UserRound, MessagesSquare, LineChart, CalendarCheck, Smartphone, BarChart3, ShieldHalf, Stethoscope, ScrollText, BookOpen, Boxes, Camera, FileBadge2, GitCompareArrows, History, LayoutDashboard, MapPinned, ScanSearch, Settings, Sparkles, Users, Workflow } from 'lucide-react'
 
 export const NAV_GROUPS = [
   {
@@ -12,7 +12,10 @@ export const NAV_GROUPS = [
       { to: '/batch', label: 'Batch Analysis', icon: Boxes, feature: 'batch' },
       { to: '/history', label: 'Patients', icon: History },
       { to: '/timeline', label: 'Lesion Tracking', icon: GitCompareArrows, feature: 'lesion_tracking' },
+      { to: '/checks', label: 'Scalp & Wounds', icon: Bandage, anyFeature: ['scalp_check', 'wound_check'] },
+      { to: '/diary', label: 'Skin diary', icon: BookHeart },
       { to: '/appointments', label: 'Appointments', icon: CalendarCheck, feature: 'appointments' },
+      { to: '/appointments?call=1', label: 'Video call', icon: Video, feature: 'appointments' },
       { to: '/messages', label: 'Messages', icon: MessagesSquare, badge: 'messages', feature: 'messages' },
       { to: '/reviews', label: 'Doctor Review', icon: Stethoscope, roles: ['clinician', 'admin', 'super_admin'] },
       { to: '/care', label: 'Find Care', icon: MapPinned, feature: 'care_finder' },
@@ -45,4 +48,4 @@ export const ALL_NAV = NAV_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, gro
 
 /** Nav items this user may see: admin-only pages for admins, and features not switched off for the role. */
 const TOUCH = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
-export const visibleNav = (items, user, can) => items.filter((i) => !(i.desktopOnly && TOUCH) && !(i.notFor || []).includes(user?.role) && (!i.admin || ['admin', 'super_admin'].includes(user?.role)) && (!i.feature || can(i.feature)) && (!i.roles || i.roles.includes(user?.role)))
+export const visibleNav = (items, user, can) => items.filter((i) => !(i.desktopOnly && TOUCH) && !(i.notFor || []).includes(user?.role) && (!i.admin || ['admin', 'super_admin'].includes(user?.role)) && (!i.feature || can(i.feature)) && (!i.anyFeature || i.anyFeature.some((f) => can(f))) && (!i.roles || i.roles.includes(user?.role)))

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 9.8 light theme: white icon tile with a black mark (dark theme in values-night) -->
+<resources>
+    <color name="sf_icon_bg">#FFFFFF</color>
+    <color name="sf_icon_mark">#0A0A0B</color>
+</resources>

@@ -1,0 +1,83 @@
+{
+ "model": "U-Net (EfficientNet-B0 encoder)",
+ "input": 224,
+ "data": "HAM10000 lesion masks (Tschandl 2020, CC BY-NC 4.0)",
+ "val": {
+  "dice": 0.9504646450338534,
+  "jaccard": 0.9103789033782296,
+  "thresholded_jaccard": 0.8971262738086602,
+  "n": 1503
+ },
+ "test": {
+  "dice": 0.9440408798053181,
+  "jaccard": 0.90180472652727,
+  "thresholded_jaccard": 0.8870897190874183,
+  "n": 1503
+ },
+ "history": [
+  {
+   "epoch": 0,
+   "loss": 0.5031365354508509,
+   "val_dice": 0.93278674239168,
+   "val_jaccard": 0.8820307674909019,
+   "val_thresholded_jaccard": 0.8532137761183302,
+   "val_n": 1503
+  },
+  {
+   "epoch": 1,
+   "loss": 0.19006172671809896,
+   "val_dice": 0.9358404490746279,
+   "val_jaccard": 0.8856662416833834,
+   "val_thresholded_jaccard": 0.8614675109793953,
+   "val_n": 1503
+  },
+  {
+   "epoch": 2,
+   "loss": 0.158974913189878,
+   "val_dice": 0.9425269216455967,
+   "val_jaccard": 0.8981659158177286,
+   "val_thresholded_jaccard": 0.8777503925337383,
+   "val_n": 1503
+  },
+  {
+   "epoch": 3,
+   "loss": 0.14192828011540545,
+   "val_dice": 0.9449495788281845,
+   "val_jaccard": 0.9021603670625149,
+   "val_thresholded_jaccard": 0.8832531542376074,
+   "val_n": 1503
+  },
+  {
+   "epoch": 4,
+   "loss": 0.13024847909356607,
+   "val_dice": 0.9497890027574931,
+   "val_jaccard": 0.9092230318203328,
+   "val_thresholded_jaccard": 0.8963909582580981,
+   "val_n": 1503
+  },
+  {
+   "epoch": 5,
+   "loss": 0.11919955513277254,
+   "val_dice": 0.9490933255525443,
+   "val_jaccard": 0.9083233810898345,
+   "val_thresholded_jaccard": 0.8939036534396794,
+   "val_n": 1503
+  },
+  {
+   "epoch": 6,
+   "loss": 0.11191724154811639,
+   "val_dice": 0.9504243833363096,
+   "val_jaccard": 0.9102492094981023,
+   "val_thresholded_jaccard": 0.8957438639617272,
+   "val_n": 1503
+  },
+  {
+   "epoch": 7,
+   "loss": 0.10903117765774538,
+   "val_dice": 0.9504646450338534,
+   "val_jaccard": 0.9103789033782296,
+   "val_thresholded_jaccard": 0.8971262738086602,
+   "val_n": 1503
+  }
+ ]
+}

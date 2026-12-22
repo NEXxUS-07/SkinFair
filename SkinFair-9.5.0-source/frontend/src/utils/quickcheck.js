@@ -55,6 +55,25 @@ async function headsSession() {
   return headsPromise
 }
 
+/** 9.9: the DINOv2 description of a photo (4 views x 768) and its photo type, for the offline scalp and wound checks. */
+export async function photoEmbedding(file) {
+  const bitmap = await createImageBitmap(file)
+  const data = tensorData(pixels(bitmap))
+  const d = await dinoSession()
+  if (!d?.dual) throw new Error('The offline model is not in this app build')
+  const ort = await ortModule()
+  const out = await d.s.run({ input: new ort.Tensor('float32', data, [4, 3, SIZE, SIZE]) })
+  let photoType = null
+  const heads = await headsSession()
+  if (heads) {
+    const h = await heads.run({ embedding: new ort.Tensor('float32', out.embedding.data, [4, 768]) })
+    const type = viewsAverage(h.photo_type.data, PHOTO_TYPES.length)
+    photoType = PHOTO_TYPES[type.indexOf(Math.max(...type))]
+  }
+  return { ort, embedding: out.embedding.data, photoType }
+}
+export { ortModule, viewsAverage }
+
 /** Start loading the models in the background (about 40 MB, from inside the app). */
 export const warmUp = () => { session().catch(() => {}); dinoSession(); headsSession() }
 

@@ -220,6 +220,51 @@ class SkinAnalysis(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
 
 
+class WoundCheck(Base):
+    """9.8 wound and burn check: one photo of a named wound, its outline area and type, for the healing chart."""
+    __tablename__ = "wound_checks"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    wound_name: Mapped[str] = mapped_column(String(80), index=True)
+    image_path: Mapped[str] = mapped_column(String(500))
+    wound_type: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    area_cm2: Mapped[float | None] = mapped_column(Float, nullable=True)       # when the photo had a scale
+    area_fraction: Mapped[float | None] = mapped_column(Float, nullable=True)  # share of the photo otherwise
+    result: Mapped[dict] = mapped_column(JSONType)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+
+class MolePin(Base):
+    """9.10 3D body map: one mole or spot pinned on the 3D body, with its own analyses over time."""
+    __tablename__ = "mole_pins"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    patient_ref: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)   # staff: whose body
+    label: Mapped[str] = mapped_column(String(80))
+    site: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    x: Mapped[float] = mapped_column(Float)
+    y: Mapped[float] = mapped_column(Float)
+    z: Mapped[float] = mapped_column(Float)
+    note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    prediction_ids: Mapped[list] = mapped_column(JSONType, default=list)   # linked lesion analyses, oldest first
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+
+class DiaryEntry(Base):
+    """9.11 skin diary: what the patient felt and did on a day (itching, pain, creams), shown on the timeline."""
+    __tablename__ = "diary_entries"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    day: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    itch: Mapped[int] = mapped_column(Integer, default=0)          # 0-10
+    pain: Mapped[int] = mapped_column(Integer, default=0)          # 0-10
+    symptoms: Mapped[list] = mapped_column(JSONType, default=list)  # e.g. ["bleeding", "redness"]
+    treatments: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    note: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    pin_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("mole_pins.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+
 class Notification(Base):
     """A notification for one person, kept on the server: the bell lists it on every device until it is read, and the
     phone app's background check shows it when the app is closed."""

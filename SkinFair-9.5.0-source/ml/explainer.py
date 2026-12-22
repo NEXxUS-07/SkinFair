@@ -30,7 +30,7 @@ class Explainer:
         self.model, ck = load_classifier(ckpt, device)
         self.size = ck["img_size"]
         self.device = device
-        self.cam = GradCAMExplainer(self.model)
+        self.cam = GradCAMExplainer(self.model, models_dir=Path(ckpt).resolve().parent)
         self.shap = ShapExplainer(self.model, nsamples=shap_samples)
 
     def predict(self, img: Image.Image) -> dict:
@@ -50,6 +50,10 @@ class Explainer:
         rgb = np.asarray(img.convert("RGB").resize((self.size, self.size), Image.BICUBIC))
         Image.fromarray(self.cam.overlay(rgb, cam)).save(path)
         return path
+
+    def cam_array(self, img: Image.Image, cls: int) -> np.ndarray:
+        """The raw heat map (size x size, 0..1) for one class."""
+        return self.cam.heatmaps(preprocess(img, self.size).to(self.device), [cls])[0]
 
     def shap_map(self, img: Image.Image, path: Path) -> tuple[Path, list[dict]]:
         x = preprocess(img, self.size).to(self.device)

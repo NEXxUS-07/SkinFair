@@ -1,0 +1,177 @@
+{
+ "scalp": {
+  "test": {
+   "accuracy": 0.7441860465116279,
+   "balanced_accuracy": 0.7333333333333334,
+   "top3_accuracy": 0.9418604651162791,
+   "per_class": {
+    "Alopecia areata (patchy hair loss)": {
+     "precision": 0.8571,
+     "recall": 0.75,
+     "f1-score": 0.8,
+     "support": 24.0
+    },
+    "Pattern, traction or pulling hair loss": {
+     "precision": 0.5,
+     "recall": 0.8,
+     "f1-score": 0.6154,
+     "support": 5.0
+    },
+    "Scalp psoriasis": {
+     "precision": 0.6842,
+     "recall": 1.0,
+     "f1-score": 0.8125,
+     "support": 13.0
+    },
+    "Seborrhoeic dermatitis (dandruff)": {
+     "precision": 0.4545,
+     "recall": 0.5,
+     "f1-score": 0.4762,
+     "support": 10.0
+    },
+    "Tinea capitis (scalp ringworm)": {
+     "precision": 0.75,
+     "recall": 0.6,
+     "f1-score": 0.6667,
+     "support": 10.0
+    },
+    "Folliculitis and scarring scalp conditions": {
+     "precision": 0.9474,
+     "recall": 0.75,
+     "f1-score": 0.8372,
+     "support": 24.0
+    }
+   }
+  },
+  "helpers_used": false,
+  "validation": {
+   "scalp_only": 0.7103,
+   "with_helpers": 0.6709
+  }
+ },
+ "wound": {
+  "test": {
+   "accuracy": 0.8230088495575221,
+   "balanced_accuracy": 0.7825388201687014,
+   "top3_accuracy": 0.9646017699115044,
+   "per_class": {
+    "Burn": {
+     "precision": 0.7647,
+     "recall": 1.0,
+     "f1-score": 0.8667,
+     "support": 13.0
+    },
+    "Cut": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1-score": 0.6667,
+     "support": 4.0
+    },
+    "Abrasion (graze)": {
+     "precision": 0.8333,
+     "recall": 0.8333,
+     "f1-score": 0.8333,
+     "support": 12.0
+    },
+    "Laceration (torn wound)": {
+     "precision": 0.4,
+     "recall": 0.4,
+     "f1-score": 0.4,
+     "support": 10.0
+    },
+    "Bruise": {
+     "precision": 0.8667,
+     "recall": 0.6842,
+     "f1-score": 0.7647,
+     "support": 19.0
+    },
+    "Pressure ulcer (bed sore)": {
+     "precision": 0.8077,
+     "recall": 0.84,
+     "f1-score": 0.8235,
+     "support": 50.0
+    },
+    "Diabetic foot ulcer": {
+     "precision": 0.881,
+     "recall": 0.8222,
+     "f1-score": 0.8506,
+     "support": 45.0
+    },
+    "Venous leg ulcer": {
+     "precision": 0.85,
+     "recall": 0.9714,
+     "f1-score": 0.9067,
+     "support": 35.0
+    },
+    "Surgical wound": {
+     "precision": 0.8276,
+     "recall": 0.7742,
+     "f1-score": 0.8,
+     "support": 31.0
+    },
+    "Normal skin (no wound)": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1-score": 1.0,
+     "support": 7.0
+    }
+   }
+  }
+ },
+ "severity": {
+  "test": {
+   "accuracy": 0.827433628318584,
+   "balanced_accuracy": 0.8212948744552812,
+   "top3_accuracy": 1.0,
+   "per_class": {
+    "Mild": {
+     "precision": 0.7778,
+     "recall": 0.84,
+     "f1-score": 0.8077,
+     "support": 25.0
+    },
+    "Moderate": {
+     "precision": 0.7564,
+     "recall": 0.7468,
+     "f1-score": 0.7516,
+     "support": 79.0
+    },
+    "Severe": {
+     "precision": 0.8843,
+     "recall": 0.877,
+     "f1-score": 0.8807,
+     "support": 122.0
+    }
+   }
+  }
+ },
+ "classes": {
+  "scalp": [
+   "Alopecia areata (patchy hair loss)",
+   "Pattern, traction or pulling hair loss",
+   "Scalp psoriasis",
+   "Seborrhoeic dermatitis (dandruff)",
+   "Tinea capitis (scalp ringworm)",
+   "Folliculitis and scarring scalp conditions"
+  ],
+  "wound": [
+   "Burn",
+   "Cut",
+   "Abrasion (graze)",
+   "Laceration (torn wound)",
+   "Bruise",
+   "Pressure ulcer (bed sore)",
+   "Diabetic foot ulcer",
+   "Venous leg ulcer",
+   "Surgical wound",
+   "Normal skin (no wound)"
+  ],
+  "severity": [
+   "Mild",
+   "Moderate",
+   "Severe"
+  ]
+ },
+ "how": "phone DINOv2 int8 description (768) + small heads; 4 views averaged; same split as the server models",
+ "size_mb": 4.57
+}

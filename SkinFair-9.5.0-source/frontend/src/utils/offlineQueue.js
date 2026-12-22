@@ -25,8 +25,9 @@ const changed = () => count().then((n) => listeners.forEach((f) => f(n))).catch(
 /** Is this error "no connection" (as opposed to the server refusing the photo)? */
 export const isOffline = (e) => (typeof navigator !== 'undefined' && navigator.onLine === false) || (!!e && !e.response && (e.code === 'ERR_NETWORK' || e.code === 'ECONNABORTED' || /network/i.test(e.message || '')))
 
-export async function enqueue(file, meta = {}) {
-  const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, blob: file, name: file.name || 'photo.jpg', type: file.type || 'image/jpeg', meta, at: Date.now() }
+/** kind: 'predict' (New analysis), 'scalp' or 'wound' (9.10: the checks done on the phone are saved on the server too). */
+export async function enqueue(file, meta = {}, kind = 'predict') {
+  const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, blob: file, name: file.name || 'photo.jpg', type: file.type || 'image/jpeg', meta, kind, at: Date.now() }
   await tx('readwrite', (s) => s.put(item))
   changed()
   return item.id

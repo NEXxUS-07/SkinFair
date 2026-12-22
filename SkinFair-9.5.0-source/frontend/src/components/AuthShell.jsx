@@ -119,7 +119,7 @@ function EmberAuthShell({ children }) {
       {intro && <Onboarding onDone={() => setIntro(false)} />}
       <div className="relative z-[1] mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:min-h-0 lg:max-w-[1180px]">
         <div className="flex items-center justify-between">
-          <span className="text-[22px] font-extrabold tracking-tight lg:text-[26px]">SkinFair<sup className="text-[13px]">°</sup></span>
+          <span className="flex items-center gap-2.5"><LogoMark className="h-9 w-9 lg:h-10 lg:w-10" /><span className="text-[22px] font-extrabold tracking-tight lg:text-[26px]">SkinFair<sup className="text-[13px]">°</sup></span></span>
           <span className="flex items-center gap-2">
             <span className="text-[12px] text-muted">Version {APP_VERSION.split('.').slice(0, 2).join('.')}</span>
             <AutoThemeSwitch />

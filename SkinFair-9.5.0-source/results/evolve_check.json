@@ -1,0 +1,825 @@
+{
+ "pairs": 80,
+ "measured": 80,
+ "aligned_share": 0.838,
+ "growth_found": 0.775,
+ "stable_called_stable_size": 0.975,
+ "stable_any_flag": 0.15,
+ "stable_any_flag_when_aligned": 0.143,
+ "growth_found_when_aligned": 0.969,
+ "grown_area_pct_median": 55.0,
+ "stable_area_pct_median_abs": 2.0999999999999996,
+ "true_change": "+56% area (1.25x across); second photo zoomed 0.8x and turned 10 deg",
+ "rows": [
+  {
+   "photo": "ISIC_0000000.jpg",
+   "pair": "stable",
+   "basis": "photo",
+   "area_pct": -35.4,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0000000.jpg",
+   "pair": "grown",
+   "basis": "photo",
+   "area_pct": 16.8,
+   "flagged": true,
+   "size_flag": false,
+   "findings": [
+    "Edge more irregular (0.21 -> 0.41)"
+   ]
+  },
+  {
+   "photo": "ISIC_0000128_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -0.0,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0000128_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 61.5,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 62% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0000258.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -2.3,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0000258.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 42.0,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 42% in area",
+    "Edge more irregular (0.23 -> 0.39)"
+   ]
+  },
+  {
+   "photo": "ISIC_0000410_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -16.2,
+   "flagged": true,
+   "size_flag": false,
+   "findings": [
+    "New colour: dark brown"
+   ]
+  },
+  {
+   "photo": "ISIC_0000410_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 31.6,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 32% in area",
+    "New colour: dark brown"
+   ]
+  },
+  {
+   "photo": "ISIC_0000556.jpg",
+   "pair": "stable",
+   "basis": "photo",
+   "area_pct": -32.8,
+   "flagged": true,
+   "size_flag": false,
+   "findings": [
+    "Edge more irregular (0.21 -> 0.32)"
+   ]
+  },
+  {
+   "photo": "ISIC_0000556.jpg",
+   "pair": "grown",
+   "basis": "photo",
+   "area_pct": 21.7,
+   "flagged": true,
+   "size_flag": false,
+   "findings": [
+    "More asymmetric (6% -> 13% mismatch)",
+    "Edge more irregular (0.21 -> 0.45)"
+   ]
+  },
+  {
+   "photo": "ISIC_0006326_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 1.3,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0006326_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 57.2,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 57% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0009927.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -3.0,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0009927.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 51.1,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 51% in area",
+    "Edge more irregular (0.18 -> 0.24)"
+   ]
+  },
+  {
+   "photo": "ISIC_0010079.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 0.6,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0010079.jpg",
+   "pair": "grown",
+   "basis": "photo",
+   "area_pct": 3.7,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0010367.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 9.4,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0010367.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 67.9,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 68% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0011088.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -1.4,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0011088.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 47.1,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 47% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0011343.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -1.7,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0011343.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 56.0,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 56% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0012258_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 93.6,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 94% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0012258_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 154.5,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 154% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0012517_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -1.9,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0012517_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 68.0,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 68% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0012852_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -27.6,
+   "flagged": true,
+   "size_flag": false,
+   "findings": [
+    "Smaller by 28% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0012852_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 39.9,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 40% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0013121_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -3.5,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0013121_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 52.2,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 52% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0013383_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -0.8,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0013383_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 55.4,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 55% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0013664_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -48.1,
+   "flagged": true,
+   "size_flag": false,
+   "findings": [
+    "Smaller by 48% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0013664_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": -7.3,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0013933_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 10.8,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0013933_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 72.7,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 73% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0014222_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -13.5,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0014222_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 38.3,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 38% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0014569_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -0.4,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0014569_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 57.7,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 58% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0014723_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -2.3,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0014723_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 39.5,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 40% in area",
+    "Edge more irregular (0.17 -> 0.23)"
+   ]
+  },
+  {
+   "photo": "ISIC_0014919_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 1.5,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0014919_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 61.1,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 61% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0015150_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -5.4,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0015150_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 54.6,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 55% in area",
+    "Edge more irregular (0.24 -> 0.31)"
+   ]
+  },
+  {
+   "photo": "ISIC_0015526_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 0.4,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0015526_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 64.5,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 65% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0016049_downsampled.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 1.7,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0016049_downsampled.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 57.6,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 58% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0024403.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 1.4,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0024403.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 57.9,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 58% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0024523.jpg",
+   "pair": "stable",
+   "basis": "photo",
+   "area_pct": -30.0,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0024523.jpg",
+   "pair": "grown",
+   "basis": "photo",
+   "area_pct": -1.0,
+   "flagged": true,
+   "size_flag": false,
+   "findings": [
+    "Edge more irregular (0.21 -> 0.44)"
+   ]
+  },
+  {
+   "photo": "ISIC_0024643.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -5.0,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0024643.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 51.2,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 51% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0024763.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 1.2,
+   "flagged": true,
+   "size_flag": false,
+   "findings": [
+    "Edge more irregular (0.24 -> 0.30)"
+   ]
+  },
+  {
+   "photo": "ISIC_0024763.jpg",
+   "pair": "grown",
+   "basis": "photo",
+   "area_pct": 40.1,
+   "flagged": true,
+   "size_flag": false,
+   "findings": [
+    "Edge more irregular (0.24 -> 0.32)"
+   ]
+  },
+  {
+   "photo": "ISIC_0024883.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 0.6,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0024883.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 57.0,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 57% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0025003.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 0.7,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025003.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 62.8,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 63% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0025123.jpg",
+   "pair": "stable",
+   "basis": "photo",
+   "area_pct": -37.1,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025123.jpg",
+   "pair": "grown",
+   "basis": "photo",
+   "area_pct": 3.1,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025243.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 3.8,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025243.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 56.5,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 57% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0025363.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -1.5,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025363.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 59.3,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 59% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0025483.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 1.2,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025483.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 61.4,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 61% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0025603.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 0.2,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025603.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 63.3,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 63% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0025723.jpg",
+   "pair": "stable",
+   "basis": "photo",
+   "area_pct": -35.5,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025723.jpg",
+   "pair": "grown",
+   "basis": "photo",
+   "area_pct": 16.5,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025843.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 0.8,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025843.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 62.0,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 62% in area"
+   ]
+  },
+  {
+   "photo": "ISIC_0025963.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": -0.7,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0025963.jpg",
+   "pair": "grown",
+   "basis": "photo",
+   "area_pct": 18.6,
+   "flagged": true,
+   "size_flag": false,
+   "findings": [
+    "Edge more irregular (0.21 -> 0.29)"
+   ]
+  },
+  {
+   "photo": "ISIC_0026083.jpg",
+   "pair": "stable",
+   "basis": "aligned",
+   "area_pct": 5.6,
+   "flagged": false,
+   "size_flag": false,
+   "findings": []
+  },
+  {
+   "photo": "ISIC_0026083.jpg",
+   "pair": "grown",
+   "basis": "aligned",
+   "area_pct": 47.9,
+   "flagged": true,
+   "size_flag": true,
+   "findings": [
+    "Larger by 48% in area"
+   ]
+  }
+ ]
+}

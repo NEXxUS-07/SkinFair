@@ -24,6 +24,7 @@ import OfflineBar from './OfflineBar'
 import PresentationMode from './PresentationMode'
 import NativeIntents from './NativeIntents'
 import Onboarding, { onboarded } from './Onboarding'
+import RoleTour, { tourSeen } from './RoleTour'
 import LiveBridge from './LiveBridge'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
@@ -73,12 +74,24 @@ function ViewAsBanner() {
 }
 
 export default function Layout() {
+  const otaToast = useRef(null)
+  otaToast.current = useToast()
   const [open, setOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [palette, setPalette] = useState(false)
   const [intro, setIntro] = useState(() => !onboarded())
   const { pathname } = useLocation()
-  const { can } = useAuth()
+  const { can, user } = useAuth()
+  const [tour, setTour] = useState(false)
+  useEffect(() => { if (user?.role && !tourSeen(user.role)) setTour(true) }, [user?.role])
+  // 9.11 over-the-air update of the phone app from the clinic's server (used from the next start)
+  useEffect(() => {
+    if (!user?.id) return
+    import('../utils/ota').then(({ checkOta }) => import('../utils/api').then(({ default: api }) =>
+      checkOta(api, () => otaToast.current?.success('App update ready', 'The new version starts the next time you open SkinFair.'))))
+      .catch(() => {})
+  }, [user?.id])
+  useEffect(() => { const h = () => setTour(true); window.addEventListener('sf-show-tour', h); return () => window.removeEventListener('sf-show-tour', h) }, [])
   useEffect(() => { unlockAudio() }, [])
 
   useEffect(() => {
@@ -126,6 +139,7 @@ export default function Layout() {
       <PresentationMode />
       <NativeIntents />
       {intro && <Onboarding onDone={() => setIntro(false)} />}
+      {!intro && tour && user?.role && can('onboarding') && <RoleTour role={user.role} onDone={() => setTour(false)} />}
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
       {can('assistant') && !pathname.startsWith('/messages') && <ChatWidget />}
       <AlertCenter />

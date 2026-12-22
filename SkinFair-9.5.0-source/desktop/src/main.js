@@ -23,6 +23,8 @@ const READY_TIMEOUT_MS = 5 * 60 * 1000 // first start on a slow disk can take a 
 let server = null
 let serverUrl = null
 let serverPort = null
+const crashes = []          // times the analysis engine stopped unexpectedly (restarted automatically)
+const MAX_CRASHES = 3
 let mainWin = null
 let splash = null
 let quitting = false
@@ -295,7 +297,22 @@ function startServer(port) {
   server.on('exit', (code) => {
     log.write(`--- server exited with code ${code}\n`)
     server = null
-    if (!quitting) {
+    if (quitting) return
+    // 9.10: a crash (e.g. at the first start after an update, while the AI models load) restarts the engine by itself,
+    // up to 3 times in 3 minutes, instead of asking the user to restart the whole app
+    const now = Date.now()
+    crashes.push(now)
+    while (crashes.length && now - crashes[0] > 180000) crashes.shift()
+    if (crashes.length <= MAX_CRASHES) {
+      log.write(`--- restarting the analysis engine (${crashes.length}/${MAX_CRASHES})\n`)
+      setTimeout(() => {
+        if (quitting) return
+        startServer(port)
+        waitReady(serverUrl, Date.now() + READY_TIMEOUT_MS).then(() => mainWin?.webContents.reload()).catch(() => {})
+      }, 1500)
+      return
+    }
+    {
       dialog.showMessageBox({ type: 'error', title: 'SkinFair', message: 'The analysis engine stopped unexpectedly.',
         detail: `Exit code ${code}. You can restart the app; details are in the log file.`, buttons: ['Open logs', 'Quit'] })
         .then(({ response }) => { if (response === 0) shell.openPath(LOG_DIR); app.quit() })
@@ -307,7 +324,8 @@ function waitReady(url, deadline) {
   return new Promise((resolve, reject) => {
     const tick = () => {
       if (Date.now() > deadline) return reject(new Error('The analysis engine did not start in time.'))
-      if (!server) return reject(new Error('The analysis engine exited during start-up.'))
+      if (!server && crashes.length > MAX_CRASHES) return reject(new Error('The analysis engine exited during start-up.'))
+      if (!server) return setTimeout(tick, 700)   // restarting after a crash
       // liveness, not readiness: the window opens while the AI models finish loading in the background
       http.get(`${url}/api/health`, (res) => {
         res.resume()

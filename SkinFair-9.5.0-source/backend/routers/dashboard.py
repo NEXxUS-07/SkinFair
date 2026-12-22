@@ -71,6 +71,9 @@ def stats(db: Session = Depends(get_db), user: User = Depends(get_current_user))
         "trend_pct": ((this_week - last_week) / last_week * 100) if last_week else (100.0 if this_week else 0.0),
         "model_accuracy": _combined().get("test_acc", m.get("accuracy")),
         "balanced_accuracy": _combined().get("test_bal_acc", m.get("balanced_accuracy")),
+        "accuracy_when_sure": _combined().get("test_acc_when_sure"),       # 9.11
+        "answered_share": _combined().get("answered_share"),
+        "melanoma_recall": _combined().get("test_melanoma_recall"),
         "macro_f1": m.get("macro_f1"),
         "macro_auc": m.get("macro_auc_roc"),
         "fairness_score": (m.get("fairness") or {}).get("fairness_score"),

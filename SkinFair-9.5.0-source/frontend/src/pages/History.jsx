@@ -6,6 +6,7 @@ import PredictionDrawer from '../components/PredictionDrawer'
 import AnalysisActions from '../components/AnalysisActions'
 import { Button, Card, ClassBadge, EmptyState, ErrorAlert, PageHeader, Progress, RiskBadge, Segmented, Skeleton } from '../components/ui'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
 import useAsync from '../hooks/useAsync'
 import { EmberSummary } from '../components/EmberKit'
 import { errorMessage, historyApi, mediaUrl, skinApi } from '../utils/api'
@@ -37,17 +38,19 @@ export default function History() {
   const [sel, setSel] = useState(null)
   const [exporting, setExporting] = useState(false)
   const toast = useToast()
+  const { user } = useAuth()
   const q = useDebounced(search)
 
   useEffect(() => setPage(1), [q, cls, risk, savedOnly, sort])
 
-  const params = { page, page_size: 12, search: q || undefined, predicted_class: cls || undefined, risk: risk || undefined, saved_only: savedOnly || undefined, sort_by: sort.by, order: sort.order }
+  const params = { page, page_size: 12, mine: true, search: q || undefined, predicted_class: cls || undefined, risk: risk || undefined, saved_only: savedOnly || undefined, sort_by: sort.by, order: sort.order }
   const { data, loading, error, reload } = useAsync(() => historyApi.list(params), [JSON.stringify(params)])
   useLiveEvent(['prediction.', 'records.'], () => reload())
   // skin-photo analyses (whole-skin photos) live in their own list; they appear here the moment one is saved
-  const skin = useAsync(() => skinApi.recent(12).catch(() => []), [])
+  const skin = useAsync(() => skinApi.recent(12, { mine: true }).catch(() => []), [])
   useLiveEvent(['skin.', 'analysis.skin', 'records.'], () => skin.reload())
-  const skinItems = Array.isArray(skin.data) ? skin.data : []
+  // 9.11: only this person's own skin photos here, even when an older server ignores mine=true
+  const skinItems = (Array.isArray(skin.data) ? skin.data : []).filter((a) => !a.owner?.id || !user?.id || a.owner.id === String(user.id))
   const filtered = q || cls || risk || savedOnly
 
   const toggleSort = (key) => key && setSort((s) => ({ by: key, order: s.by === key && s.order === 'desc' ? 'asc' : 'desc' }))
@@ -56,7 +59,7 @@ export default function History() {
   const exportCsv = async () => {
     setExporting(true)
     try {
-      const blob = await historyApi.exportCsv({ search: q || undefined, predicted_class: cls || undefined, saved_only: savedOnly || undefined })
+      const blob = await historyApi.exportCsv({ mine: true, search: q || undefined, predicted_class: cls || undefined, saved_only: savedOnly || undefined })
       const url = URL.createObjectURL(blob)
       Object.assign(document.createElement('a'), { href: url, download: `skinfair_history_${new Date().toISOString().slice(0, 10)}.csv` }).click()
       URL.revokeObjectURL(url)
@@ -66,6 +69,10 @@ export default function History() {
   const remove = async (id) => {
     if (!window.confirm('Delete this analysis permanently?')) return
     try { await historyApi.remove(id); toast.success('Analysis deleted'); reload() } catch (e) { toast.error('Delete failed', errorMessage(e)) }
+  }
+  const removeSkin = async (id) => {
+    if (!window.confirm('Delete this skin photo analysis permanently?')) return
+    try { await skinApi.remove(id); toast.success('Analysis deleted'); skin.reload() } catch (e) { toast.error('Delete failed', errorMessage(e)) }
   }
   const toggleSaved = async (p) => {
     try { await historyApi.save(p.id, { saved: !p.saved }); reload() } catch (e) { toast.error('Update failed', errorMessage(e)) }
@@ -80,7 +87,7 @@ export default function History() {
       </PageHeader>
       <EmberSummary caption="Analyses on record" value={data?.total}
         share={data?.items?.length ? data.items.filter((p) => CLASS_META[p.predicted_class]?.risk === 'high').length / data.items.length : 0}
-        chips={[['High risk ', data?.items?.filter((p) => CLASS_META[p.predicted_class]?.risk === 'high').length, 'bg-red-500'], ['Medium ', data?.items?.filter((p) => CLASS_META[p.predicted_class]?.risk === 'medium').length, 'bg-amber-400'], ['Low ', data?.items?.filter((p) => CLASS_META[p.predicted_class]?.risk === 'low').length, 'bg-emerald-400'], ['Skin photos ', skin.data?.length]]} />
+        chips={[['High risk ', data?.items?.filter((p) => CLASS_META[p.predicted_class]?.risk === 'high').length, 'bg-red-500'], ['Medium ', data?.items?.filter((p) => CLASS_META[p.predicted_class]?.risk === 'medium').length, 'bg-amber-400'], ['Low ', data?.items?.filter((p) => CLASS_META[p.predicted_class]?.risk === 'low').length, 'bg-emerald-400'], ['Skin photos ', skinItems.length]]} />
 
       <Card className="mb-4 p-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -113,10 +120,10 @@ export default function History() {
               <div key={a.id} className="w-60 flex-none rounded-2xl bg-subtle/60 p-2 ring-1 ring-line transition hover:ring-accent/50">
                 <Link to={`/skin-analysis/${a.id}`} className="block">
                   {a.image_url ? <img src={mediaUrl(a.image_url)} alt="" loading="lazy" className="h-24 w-full rounded-xl object-cover" /> : <div className="grid h-24 place-items-center rounded-xl bg-surface"><Camera className="h-6 w-6 text-muted" /></div>}
-                  <p className="mt-2 truncate text-[13px] font-semibold text-ink">{skinLabel(a.top_condition) || 'Skin photo'}</p>
+                  <p className="mt-2 truncate text-[13px] font-semibold text-ink">{a.probability != null && a.probability < 0.3 ? 'Not sure: see a doctor' : skinLabel(a.top_condition) || 'Skin photo'}</p>
                   <p className="truncate text-[11px] text-muted">{[a.probability != null && pct(a.probability, 0), a.owner?.name, fmtDate(a.created_at)].filter(Boolean).join(' · ')}</p>
                 </Link>
-                <AnalysisActions id={a.id} kind="skin" short ownerId={a.owner?.id} ownerName={a.owner?.name} className="mt-2 !gap-1.5"
+                <AnalysisActions id={a.id} kind="skin" short onDelete={() => removeSkin(a.id)} ownerId={a.owner?.id} ownerName={a.owner?.name} className="mt-2 !gap-1.5"
                   summary={[skinLabel(a.top_condition), a.probability != null && pct(a.probability, 0)].filter(Boolean).join(' · ')} />
               </div>
             ))}
@@ -141,7 +148,7 @@ export default function History() {
               {p.saved && <Bookmark className="h-4 w-4 fill-current text-accent" />}
             </div>
           </button>
-          <AnalysisActions id={p.id} ownerId={p.owner_id} ownerName={p.user_name} className="mt-3" />
+          <AnalysisActions id={p.id} ownerId={p.owner_id} ownerName={p.user_name} onDelete={() => remove(p.id)} className="mt-3" />
           </div>
         ))}
       </div>

@@ -1,4 +1,4 @@
-import { forgetAll } from '../utils/offlineCache'
+import { forgetAll, ownedBy } from '../utils/offlineCache'
 import { clearAsyncCache } from '../hooks/useAsync'
 import { forgetLocation } from '../utils/location'
 import { forgetNotifications } from '../utils/notifications'
@@ -18,6 +18,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
   // feature switches for this role + read-only "view as" state (admin console)
   const [access, setAccess] = useState({ features: {}, read_only: false })
+  useEffect(() => { if (user?.id) ownedBy(user.id) }, [user?.id])   // 9.11: offline copy belongs to this account
 
   useEffect(() => {
     // Android app without a server yet: nothing to ask (the Connect screen comes first)

@@ -294,6 +294,16 @@ def verify_report(pid: uuid.UUID, c: str = Query(..., max_length=40), db: Sessio
             "reviewer": reviewer.full_name if reviewer else None, "reviewed_at": p.reviewed_at}
 
 
+def priority(p: Prediction) -> float:
+    """How urgently a case needs a doctor: the chance of melanoma, BCC or (less) actinic keratosis, plus a bump when
+    the AI was not sure. 0..~1.3; ties keep the oldest first."""
+    sc = p.all_class_scores or {}
+    risk = max(float(sc.get("mel", 0)), float(sc.get("bcc", 0)), 0.6 * float(sc.get("akiec", 0)))
+    if CLASS_INFO[p.predicted_class][1] == "high":
+        risk = max(risk, 0.5)
+    return risk + (0.25 if (p.uncertainty or {}).get("status") == "uncertain" else 0.0)
+
+
 @router.get("/reviews/queue")
 def queue(status_: Literal["pending", "confirmed", "corrected", "inconclusive"] = Query("pending", alias="status"),
           risk: Literal["high", "medium", "low"] | None = None, mine: bool = False, page: int = Query(1, ge=1),
@@ -308,12 +318,12 @@ def queue(status_: Literal["pending", "confirmed", "corrected", "inconclusive"] 
     # high-risk first, then oldest first: the cases that most need a doctor's eyes
     rows = q.order_by(Prediction.created_at).all() if status_ == "pending" else q.order_by(desc(Prediction.reviewed_at)).all()
     if status_ == "pending":
-        rank = {"high": 0, "medium": 1, "low": 2}
-        rows.sort(key=lambda p: rank[CLASS_INFO[p.predicted_class][1]])
+        rows.sort(key=lambda p: -priority(p))       # 9.11: riskiest first, by the real cancer probabilities
     rows = rows[(page - 1) * page_size: page * page_size]
     counts = Counter(s for (s,) in _scope(db, user).with_entities(Prediction.review_status).all())
     return {"total": total, "page": page, "counts": dict(counts),
-            "items": [{**_item(p).model_dump(mode="json"), "review": review_out(db, p),
+            "items": [{**_item(p).model_dump(mode="json"), "review": review_out(db, p), "priority": round(priority(p), 3),
+                       "not_sure": (p.uncertainty or {}).get("status") == "uncertain",
                        "assignee": (db.get(User, p.assigned_to).full_name if p.assigned_to and db.get(User, p.assigned_to) else None)}
                       for p in rows]}
 
@@ -466,20 +476,34 @@ def fairness(db: Session = Depends(get_db), user: User = Depends(require_reviewe
 
 # ------------------------------------------------------------------ ABCDE check measured from the photo
 @router.get("/history/{pid}/abcde")
-def abcde(pid: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    """The dermatologist's ABCDE rule, measured on the photo by image analysis (services/lesion_change.measure):
-    Asymmetry, Border irregularity, Colours, Diameter (relative: millimetres need a ruler in the photo) and
-    Evolution (from the change check against the previous photo of the same spot). Guidance, not a diagnosis."""
+def abcde(pid: uuid.UUID, field_mm: float | None = Query(None, gt=0, le=200), db: Session = Depends(get_db),
+          user: User = Depends(get_current_user)) -> dict:
+    """The dermatologist's ABCDE rule, measured on the photo: Asymmetry, Border irregularity, Colours, Diameter and
+    Evolution (from the change check against the previous photo of the same spot). Guidance, not a diagnosis.
+
+    9.8: with the lesion-outline AI installed (ml/lesion_outline.py, trained on 10,015 dermatologist-drawn HAM10000
+    outlines) A, B, C and D come from the AI outline, and the result says how much of the heat map lies inside it.
+    field_mm = the width the photo covers in mm (a dermatoscope's field of view, or a ruler) gives D in mm.
+    Without the model it falls back to classic image analysis (services/lesion_change.measure)."""
     from services import lesion_change
     from services.change_service import photo_path
     p = _get(db, user, pid)
+    cc = p.change_check or {}
+    evo = {"key": "E", "name": "Evolution", "value": cc.get("verdict"),
+           "flag": cc.get("verdict") == "changed" if cc.get("verdict") in ("changed", "stable") else None,
+           "text": ("Changed since the last photo: " + "; ".join(cc.get("findings", []))) if cc.get("verdict") == "changed"
+           else "No measurable change since the last photo" if cc.get("verdict") == "stable" else "Take another photo of this spot later to track change"}
+    ai = _abcde_ai(p, photo_path(p), field_mm)
+    if ai:
+        ai["items"].append(evo)
+        ai["warning_signs"] = sum(1 for i in ai["items"] if i["flag"])
+        return ai
     try:
         m = lesion_change.measure(photo_path(p))
     except lesion_change.LesionNotFound as e:
         return {"available": False, "reason": str(e)}
     except Exception:  # noqa: BLE001
         return {"available": False, "reason": "The photo could not be measured."}
-    cc = p.change_check or {}
     items = [
         {"key": "A", "name": "Asymmetry", "value": m["asymmetry"], "flag": m["asymmetry"] > 0.25,
          "text": "The two halves differ in shape" if m["asymmetry"] > 0.25 else "Fairly symmetrical"},
@@ -489,8 +513,73 @@ def abcde(pid: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(ge
          "text": f"{m['colours']} distinct shades" + (" (several colours)" if m["colours"] >= 3 else "")},
         {"key": "D", "name": "Diameter", "value": m["area_pct"], "flag": None,
          "text": f"Covers {m['area_pct']:.0f}% of the photo. For millimetres, photograph it next to a ruler; over 6 mm is a warning sign."},
-        {"key": "E", "name": "Evolution", "value": cc.get("verdict"), "flag": cc.get("verdict") == "changed" if cc.get("verdict") in ("changed", "stable") else None,
-         "text": ("Changed since the last photo: " + "; ".join(cc.get("findings", []))) if cc.get("verdict") == "changed"
-         else "No measurable change since the last photo" if cc.get("verdict") == "stable" else "Take another photo of this spot later to track change"},
+        evo,
     ]
-    return {"available": True, "items": items, "warning_signs": sum(1 for i in items if i["flag"]), "outline": m.get("outline")}
+    return {"available": True, "method": "image analysis", "items": items,
+            "warning_signs": sum(1 for i in items if i["flag"]), "outline": m.get("outline")}
+
+
+def _abcde_ai(p: Prediction, path, field_mm: float | None) -> dict | None:
+    import json
+
+    from PIL import Image
+
+    from config import settings
+    from services.ml_service import MLService, ModelNotReadyError
+    try:
+        import lesion_outline as lo
+        if not lo.available(settings.MODELS_DIR, "lesion") or not path or not path.exists():
+            return None
+        img = Image.open(path).convert("RGB")
+        mmpp = field_mm / img.width if field_mm else None
+        key = f"_{field_mm:.2f}" if field_mm else ""
+        cache = settings.STATIC_DIR / "explanations" / f"{path.stem}_abcde{key}.json"
+        if cache.exists():
+            o = json.loads(cache.read_text())
+        else:
+            found = None
+            if not mmpp:    # 9.9: a scale sticker, ruler or coin in the photo gives the size in mm by itself
+                import auto_scale
+                found = auto_scale.detect(img)
+                if found.get("found") and found.get("confidence", 0) >= 0.5:
+                    mmpp = found["mm_per_px"]
+                else:
+                    found = None
+            o = MLService.instance().outline(img, "lesion", mmpp, predicted_class=p.reviewed_class or p.predicted_class)
+            o["scale"] = found
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps(o))
+    except (ModelNotReadyError, OSError, ValueError):
+        return None
+    except Exception:  # noqa: BLE001
+        import logging
+        logging.getLogger("skinfair.abcde").exception("AI outline failed")
+        return None
+    if not o.get("found"):
+        return {"available": False, "reason": "The AI could not find a clear spot outline on this photo."}
+    a, b, c, d, f = o["asymmetry"], o["border"], o["colour"], o["diameter"], o["flags"]
+    cols = ", ".join(c["present"]) or "one shade"
+    items = [
+        {"key": "A", "name": "Asymmetry", "value": a["score"], "flag": f["A"],
+         "text": (f"The two halves differ by {a['score'] * 100:.0f}% when folded along both axes (above 9%)" if f["A"]
+                  else f"Fairly symmetrical ({a['score'] * 100:.0f}% mismatch when folded)")},
+        {"key": "B", "name": "Border", "value": b["irregularity"], "flag": f["B"],
+         "text": (f"Uneven edge (irregularity {b['irregularity']:.2f}, {b['notches']} notch{'es' if b['notches'] != 1 else ''})"
+                  if f["B"] else f"Fairly smooth, even edge (irregularity {b['irregularity']:.2f})")},
+        {"key": "C", "name": "Colour", "value": c["count"], "flag": f["C"],
+         "text": f"{c['count']} dermoscopy colour{'s' if c['count'] != 1 else ''}: {cols}"
+                 + (f" · {', '.join(c['suspicious'])} areas (a warning sign in dermoscopy)" if c.get("suspicious") else "")},
+        {"key": "D", "name": "Diameter", "value": d.get("mm", d["fraction"]), "flag": f["D"],
+         "text": (f"{d['mm']:.1f} mm across" + (" (over 6 mm)" if f["D"] else "")) if "mm" in d
+         else f"Spans {d['fraction'] * 100:.0f}% of the photo. Enter the photo's width in mm for a size; over 6 mm is a warning sign."},
+    ]
+    return {"available": True, "method": "AI outline", "items": items, "outline": (o["outline"] or [None])[0],
+            "outlines": o["outline"], "heat_trust": o.get("heat_trust"), "touches_edge": o.get("touches_edge"),
+            "outline_confidence": o.get("confidence"), "field_mm": field_mm, "scale": o.get("scale"),
+            "asymmetry_axes": a.get("axes"), "colour_shares": c.get("shares"), "heat_method": _heat_label()}
+
+
+def _heat_label() -> str | None:
+    from services.ml_service import MLService
+    ex = MLService.instance().explainer
+    return getattr(getattr(ex, "cam", None), "label", None)

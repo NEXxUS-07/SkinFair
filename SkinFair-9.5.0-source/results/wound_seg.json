@@ -1,0 +1,109 @@
+{
+ "model": "U-Net (EfficientNet-B0 encoder), started from the lesion outline model",
+ "input": 224,
+ "data": "FUSeg 2021 + Medetec foot ulcers (uwm-bigdata/wound-segmentation)",
+ "val": {
+  "dice": 0.8110597896321123,
+  "jaccard": 0.7351685796460697,
+  "thresholded_jaccard": 0.6432538417055067,
+  "n": 86
+ },
+ "test (FUSeg validation set)": {
+  "dice": 0.8024442661659004,
+  "jaccard": 0.7085754363948409,
+  "thresholded_jaccard": 0.5898837411524053,
+  "n": 200
+ },
+ "history": [
+  {
+   "epoch": 0,
+   "loss": 1.8240091855879184,
+   "seconds": 71,
+   "val_dice": 0.16707954461627186,
+   "val_jaccard": 0.13670344421571895,
+   "val_thresholded_jaccard": 0.09302325581395349,
+   "val_n": 86
+  },
+  {
+   "epoch": 1,
+   "loss": 0.6810801227887472,
+   "seconds": 78,
+   "val_dice": 0.565805824389185,
+   "val_jaccard": 0.47430676973011665,
+   "val_thresholded_jaccard": 0.3122338999468228,
+   "val_n": 86
+  },
+  {
+   "epoch": 2,
+   "loss": 0.5156837138864729,
+   "seconds": 67,
+   "val_dice": 0.615137789746925,
+   "val_jaccard": 0.5322420330994616,
+   "val_thresholded_jaccard": 0.4141006594979139,
+   "val_n": 86
+  },
+  {
+   "epoch": 3,
+   "loss": 0.44573838732860704,
+   "seconds": 68,
+   "val_dice": 0.7406142294653278,
+   "val_jaccard": 0.658784623078278,
+   "val_thresholded_jaccard": 0.5488173906035332,
+   "val_n": 86
+  },
+  {
+   "epoch": 4,
+   "loss": 0.40910571979151833,
+   "seconds": 75,
+   "val_dice": 0.6798348321486188,
+   "val_jaccard": 0.6015275521030269,
+   "val_thresholded_jaccard": 0.5318265820033466,
+   "val_n": 86
+  },
+  {
+   "epoch": 5,
+   "loss": 0.3847717157116643,
+   "seconds": 78,
+   "val_dice": 0.7424595556074746,
+   "val_jaccard": 0.6672611229457688,
+   "val_thresholded_jaccard": 0.5972262245316261,
+   "val_n": 86
+  },
+  {
+   "epoch": 6,
+   "loss": 0.3635267987847328,
+   "seconds": 76,
+   "val_dice": 0.7170000100902374,
+   "val_jaccard": 0.6409090288678244,
+   "val_thresholded_jaccard": 0.5423192447504256,
+   "val_n": 86
+  },
+  {
+   "epoch": 7,
+   "loss": 0.3576105198374501,
+   "seconds": 77,
+   "val_dice": 0.7384719594200944,
+   "val_jaccard": 0.6612390494057948,
+   "val_thresholded_jaccard": 0.5625590631833499,
+   "val_n": 86
+  },
+  {
+   "epoch": 8,
+   "loss": 0.3484833146686907,
+   "seconds": 76,
+   "val_dice": 0.8077589289233249,
+   "val_jaccard": 0.732086944112948,
+   "val_thresholded_jaccard": 0.6498374389603323,
+   "val_n": 86
+  },
+  {
+   "epoch": 9,
+   "loss": 0.3511271639554589,
+   "seconds": 70,
+   "val_dice": 0.8110597896321123,
+   "val_jaccard": 0.7351685796460697,
+   "val_thresholded_jaccard": 0.6432538417055067,
+   "val_n": 86
+  }
+ ]
+}

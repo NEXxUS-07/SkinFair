@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useLiveEvent } from '../../utils/live'
 import { Link, NavLink, Navigate, useParams } from 'react-router-dom'
-import { Activity as ActivityIcon, Archive, BarChart3, Construction, Building2, Megaphone, ArrowLeft, BellRing, Bot, ChevronDown, Cpu, FileSearch, Gauge, HeartPulse, Mail, MailCheck, Menu, ScrollText, ShieldAlert, ShieldHalf, SlidersHorizontal, Smartphone, ToggleLeft, Users as UsersIcon, X, UserCheck, BrainCircuit, KeyRound, Hospital, Cloud } from 'lucide-react'
+import { Activity as ActivityIcon, Archive, BarChart3, Construction, Building2, Megaphone, ArrowLeft, BellRing, Bot, ChevronDown, Cpu, FileSearch, Gauge, HeartPulse, Mail, MailCheck, Menu, ScrollText, ShieldAlert, ShieldHalf, SlidersHorizontal, Smartphone, ToggleLeft, Users as UsersIcon, X, UserCheck, BrainCircuit, KeyRound, Hospital, Cloud, Puzzle } from 'lucide-react'
 import Avatar from '../../components/Avatar'
 import { LogoMark } from '../../components/Logo'
 import { Skeleton } from '../../components/ui'
@@ -22,6 +22,7 @@ const Policy = lazy(() => import('./Policy'))
 const Features = lazy(() => import('./Features'))
 const RoleRequests = lazy(() => import('./RoleRequests'))
 const AiModels = lazy(() => import('./AiModels'))
+const Plugins = lazy(() => import('./Plugins'))
 const GoogleSignin = lazy(() => import('./GoogleSignin'))
 const Phones = lazy(() => import('./Phones'))
 const Backups = lazy(() => import('./Backups'))
@@ -76,6 +77,7 @@ const GROUPS = [
   ['Maintenance', [
     ['backups', 'Backups', Archive, Backups, true, 'Encrypted database backups: create, download, restore.'],
     ['ai-models', 'AI models', BrainCircuit, AiModels, true, 'Every model, switches, and extra models added from a Hugging Face link.'],
+    ['plugins', 'Model plugins', Puzzle, Plugins, true, 'Add an ONNX image model without rebuilding the app.'],
     ['local-ai', 'Local AI', Bot, LocalAI, true, 'Optional Ollama models on this computer.'],
     ['logs', 'Server log', ScrollText, Logs, true, 'Recent server messages.'],
   ]],

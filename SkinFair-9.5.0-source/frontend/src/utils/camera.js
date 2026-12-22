@@ -14,8 +14,9 @@ export async function listCameras() {
  * Open a camera. Tries the preferred settings first (chosen camera or front/back, high resolution) and falls back
  * step by step to "any camera", so a laptop webcam that cannot do 1280×720 or has no "back" camera still works.
  */
-export async function openCamera({ deviceId, face = 'environment', width = 1280, height = 720 } = {}) {
+export async function openCamera({ deviceId, face = 'environment', width = 1280, height = 720, keepResolution = false } = {}) {
   const s = await openCameraRaw({ deviceId, face, width, height })
+  if (keepResolution) return s     // 9.11 photo helper: a still photo needs the full resolution, not a smooth preview
   // laptop webcams often drop to 5–15 frames per second at 720p (USB bandwidth, low light): if this one does,
   // ask for 640×480, which almost every webcam delivers at a smooth 30
   const track = s.getVideoTracks()[0]

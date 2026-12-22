@@ -56,6 +56,7 @@ def load(models_dir: Path, threads: int = 4) -> dict | None:
     out["clip"] = OrtModel(d / cfg["clip"], threads) if cfg.get("clip") and (d / cfg["clip"]).exists() else None
     # extra models added later (e.g. the ISIC 2019 model from ml/notebooks/train_isic_colab.ipynb, added by
     # ml/integrate_isic_model.py): [{"file": "isic.onnx", "img_size": 384, "weight": 0.4}]
-    out["extra"] = [(OrtModel(d / e["file"], threads), int(e.get("img_size", 224)), float(e.get("weight", 0)))
+    out["extra"] = [(OrtModel(d / e["file"], threads), int(e.get("img_size", 224)), float(e.get("weight", 0)),
+                     bool(e.get("crop")))                      # 9.10: centre square crop first (models trained so)
                     for e in cfg.get("extra", []) if (d / e["file"]).exists() and float(e.get("weight", 0)) > 0]
     return out

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CalendarCheck, CalendarClock, CheckCircle2, Download, History, Inbox, MessageSquare, Plus, Video, XCircle } from 'lucide-react'
+import { CalendarCheck, CalendarClock, CalendarPlus, CheckCircle2, Download, History, Inbox, MessageSquare, Plus, Video, XCircle } from 'lucide-react'
 import { Badge, Button, Card, EmptyState, ErrorAlert, Modal, PageHeader, Skeleton, Tabs } from '../components/ui'
 import { EmberSummary } from '../components/EmberKit'
 import { useAuth } from '../context/AuthContext'
@@ -8,6 +8,9 @@ import { useToast } from '../context/ToastContext'
 import { appointmentApi, chatApi, dmApi, errorMessage, mediaUrl } from '../utils/api'
 import { useLiveEvent } from '../utils/live'
 import { MODES, saveCalendar, when } from '../components/CheckupPanel'
+import BookSlot from '../components/BookSlot'
+import CallPanel from '../components/CallPanel'
+import VideoCallButton from '../components/VideoCallButton'
 
 const DOCTOR = ['clinician', 'admin', 'super_admin']
 const TONE = { requested: 'amber', scheduled: 'green', done: 'neutral', declined: 'red', cancelled: 'neutral' }
@@ -143,7 +146,7 @@ function Row({ a, doctor, onBook, onAction }) {
       </div>
       <div className="flex flex-wrap gap-2">
         {a.case && <Link to={`/report/${a.case.id}?chat=1`} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-ink2 ring-1 ring-inset ring-line hover:bg-subtle"><MessageSquare className="h-3.5 w-3.5" /> Case &amp; chat</Link>}
-        {a.status === 'scheduled' && a.mode === 'video' && /^https:\/\//.test(a.location || '') && <a href={a.location} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white"><Video className="h-3.5 w-3.5" /> Join video call</a>}
+        {a.status === 'scheduled' && a.mode === 'video' && /^https:\/\//.test(a.location || '') && <Link to={`/consult/${a.id}`} data-testid="join-consult" className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white"><Video className="h-3.5 w-3.5" /> Join video call</Link>}
         {a.status === 'scheduled' && <Button size="sm" variant="secondary" onClick={() => saveCalendar(a)}><Download className="h-3.5 w-3.5" /> Calendar</Button>}
         {doctor && a.status === 'requested' && <Button size="sm" onClick={() => onBook(a)}><CalendarCheck className="h-3.5 w-3.5" /> Book</Button>}
         {doctor && a.status === 'requested' && <Button size="sm" variant="secondary" onClick={() => onAction('decline', a)}>Decline</Button>}
@@ -196,6 +199,7 @@ export default function Appointments() {
   const [err, setErr] = useState('')
   const [book, setBook] = useState(null)
   const [fresh, setFresh] = useState(false)
+  const [booking, setBooking] = useState(false)
 
   const load = () => {
     if (tab === 'messages') return
@@ -227,8 +231,12 @@ export default function Appointments() {
       <PageHeader eyebrow="Care team" title={doctor ? 'Appointments & messages' : 'My check-ups'}
         subtitle={doctor ? 'Book check-ups that patients ask for, and answer messages about their cases.' : 'Ask a doctor for a check-up from any result, and talk with them about it.'}>
         {doctor && <Button onClick={() => setFresh(true)} data-testid="book-new"><Plus className="h-4 w-4" /> Book for a patient</Button>}
-        {!doctor && <Link to="/history" className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">Ask from a result</Link>}
+        {!doctor && <Button onClick={() => setBooking(true)} data-testid="book-slot-open"><CalendarPlus className="h-4 w-4" /> Book a check-up</Button>}
+        {!doctor && <VideoCallButton label="Video call now" className="h-10 px-4" />}
+        {!doctor && <Link to="/history" className="inline-flex items-center gap-2 rounded-full bg-subtle px-4 py-2.5 text-sm font-semibold text-ink ring-1 ring-line">Ask from a result</Link>}
       </PageHeader>
+      <BookSlot open={booking} onClose={() => setBooking(false)} onBooked={() => load()} />
+      {params.get('call') === '1' && <CallPanel staff={doctor} />}
       <EmberSummary caption={tab === 'requests' ? (doctor ? 'Requests waiting' : 'Waiting for a doctor') : tab === 'past' ? 'Past check-ups' : tab === 'messages' ? 'Case messages' : 'Upcoming check-ups'} value={rows?.length ?? 0}
         chips={tab === 'upcoming' && rows ? [['Video ', rows.filter((a) => a.mode === 'video').length, 'bg-[#FF4F1A]'], ['In person ', rows.filter((a) => a.mode !== 'video').length, 'bg-white']] : []} />
       <Card>

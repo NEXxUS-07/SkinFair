@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="16.1" android:translateY="22.5" android:scaleX="0.75" android:scaleY="0.75">
+        <group android:translateX="19" android:translateY="36.9" android:scaleX="0.62" android:scaleY="0.62">
+            <path android:fillColor="@color/sf_icon_mark" android:pathData="M46.2,0.9 L0,38.7 L0,52.8 L32.7,27 L33,44.7 L46.2,54.7 Z"/>
+            <path android:fillColor="@color/sf_icon_mark" android:pathData="M99.7,0 L65.7,27 L65.1,11 L51.6,0.3 L51.6,53.1 L99.7,15.4 Z"/>
+        </group>
+        <path android:fillColor="#22C55E" android:pathData="M73.7,13.2h3.2v5.4h5.4v3.2h-5.4v5.4h-3.2v-5.4h-5.4v-3.2h5.4z"/>
+    </group>
+</vector>

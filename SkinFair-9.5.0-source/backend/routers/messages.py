@@ -369,7 +369,10 @@ async def send(uid: uuid.UUID, request: Request, body: str | None = Form(None), 
     people = ({u.id} | _staff_ids(db, u)) - {me.id}
     title = f"Diagnosis from {me.full_name}" if diag else f"New message from {me.full_name}"
     tell(db, people, {"type": "dm.message", "thread": str(u.id), "id": str(m.id), "by_id": str(me.id)},
-         title, "You have a new message in SkinFair.", "/messages", "Read the message", clinic=u.clinic_id)
+         title, "You have a new message in SkinFair.", "/messages", "Reply in SkinFair", clinic=u.clinic_id,
+         quote=text or (f"Diagnosis: {diag['condition']}" + (f" ({diag['urgency']})" if diag.get("urgency") else "")
+                      + (f". {diag['advice']}" if diag.get("advice") else "") if diag else None)
+         or ("Sent you a photo." if name else None))
     return _out(db, m, me, _names(db, [me.id]))
 
 

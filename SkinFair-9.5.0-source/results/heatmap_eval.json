@@ -1,0 +1,49 @@
+{
+ "n_images": 300,
+ "mean_lesion_share_of_image": 0.2647,
+ "note": "energy above the lesion share means the map prefers the lesion over the surrounding skin",
+ "methods": {
+  "Grad-CAM (last layer, until 9.7)": {
+   "pointing": 0.2033,
+   "energy": 0.1817,
+   "iou": 0.1403
+  },
+  "Grad-CAM++ (last layer)": {
+   "pointing": 0.03,
+   "energy": 0.0958,
+   "iou": 0.0848
+  },
+  "HiResCAM (last layer)": {
+   "pointing": 0.7067,
+   "energy": 0.3364,
+   "iou": 0.3973
+  },
+  "LayerCAM (last layer)": {
+   "pointing": 0.0233,
+   "energy": 0.1404,
+   "iou": 0.0884
+  },
+  "Grad-CAM (14x14 stage)": {
+   "pointing": 0.3267,
+   "energy": 0.253,
+   "iou": 0.2016
+  },
+  "LayerCAM (14x14 stage)": {
+   "pointing": 0.5833,
+   "energy": 0.3349,
+   "iou": 0.263
+  },
+  "Fusion: LayerCAM 14x14 x Grad-CAM++ last": {
+   "pointing": 0.12,
+   "energy": 0.1365,
+   "iou": 0.1205
+  },
+  "DINOv2 attention (CLS, last block)": {
+   "pointing": 0.38,
+   "energy": 0.3185,
+   "iou": 0.3527
+  }
+ },
+ "chosen": "HiResCAM (last layer)",
+ "dino_note": "the DINOv2 member of the ensemble; attention is class-agnostic (where it looks, not why)"
+}

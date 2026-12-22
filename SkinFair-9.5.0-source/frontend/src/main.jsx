@@ -33,7 +33,8 @@ const hideBoot = () => {
 }
 
 // the Android app first loads its saved server address and sign-in (no-op elsewhere)
-const ready = initNative()
+// 9.11: switch to a downloaded app update first (it reloads at start-up, never mid-task)
+const ready = import('./utils/ota').then((m) => m.otaBoot()).catch(() => {}).then(() => initNative())
 ready.finally(() => setTimeout(hideBoot, 30))
 ready.finally(() => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

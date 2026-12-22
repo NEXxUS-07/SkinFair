@@ -44,7 +44,7 @@ STATUS_CODES = {400: "bad_request", 401: "not_authenticated", 403: "forbidden", 
 CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data: blob: https://upload.wikimedia.org https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://tiles.openfreemap.org; "
        "font-src 'self' data:; connect-src 'self' blob: https://tiles.openfreemap.org; media-src 'self' blob:; worker-src 'self' blob:; "
-       "manifest-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self' "
+       "manifest-src 'self'; frame-src 'self' https://meet.jit.si; frame-ancestors 'self'; base-uri 'self'; form-action 'self' "
        "https://accounts.google.com; object-src 'none'")
 DOCS_CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https://fastapi.tiangolo.com; "
@@ -224,7 +224,8 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         h.setdefault("X-Content-Type-Options", "nosniff")
         h.setdefault("X-Frame-Options", "SAMEORIGIN")
         h.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-        h.setdefault("Permissions-Policy", "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()")
+        h.setdefault("Permissions-Policy", "camera=(self \"https://meet.jit.si\"), geolocation=(self), microphone=(self \"https://meet.jit.si\"), "
+                                          "display-capture=(self \"https://meet.jit.si\"), payment=(), usb=()")
         h.setdefault("Cross-Origin-Opener-Policy", "same-origin")
         # pictures (analyses, heatmaps, avatars, condition gallery) may be shown by the Android app, whose pages
         # live on another address; their file names are random. Everything else stays same-origin.

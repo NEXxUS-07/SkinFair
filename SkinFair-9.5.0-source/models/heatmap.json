@@ -1,0 +1,1 @@
+{"method": "hirescam", "source": "results/heatmap_eval.json: pointing 0.71, energy 0.34, IoU 0.40 vs Grad-CAM 0.20 / 0.18 / 0.14 on 300 HAM10000 test outlines"}

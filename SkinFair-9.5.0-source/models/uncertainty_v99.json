@@ -1,0 +1,13 @@
+{
+ "t_conf": 0.4555695652961731,
+ "t_disagree": 0.49811482429504395,
+ "t_ood": 29.185510635375977,
+ "coverage_target": 0.9,
+ "ood_percentile": 99.0,
+ "quality": {
+  "min_blur_var": 25.0,
+  "min_mean": 35,
+  "max_mean": 230,
+  "min_std": 12
+ }
+}

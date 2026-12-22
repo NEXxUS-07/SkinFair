@@ -23,7 +23,7 @@ ROLES = ["super_admin", "admin", "clinician", "researcher", "patient"]
 PATIENT_FEATURES = {"assistant", "live_camera", "care_finder", "messages", "appointments", "spot_finder", "second_opinion",
                     "pdf_report", "share", "lesion_tracking", "library", "weather", "body_map",
                     "look_switch", "share_app", "instant_alerts", "motion_background", "update_prompt",
-                    "deep_analysis", "photo_guide"}
+                    "deep_analysis", "photo_guide", "lesion_outline", "scalp_check", "wound_check", "onboarding"}
 FEATURES = {"assistant": "AI assistant", "generator": "Synthetic generator", "live_camera": "Live camera",
             "care_finder": "Find care nearby", "batch": "Batch analysis",
             "messages": "Messages with the care team", "send_alerts": "Send alerts (with tones)",
@@ -38,7 +38,11 @@ FEATURES = {"assistant": "AI assistant", "generator": "Synthetic generator", "li
             "motion_background": "Moving dot background", "swipe_review": "Swipe to approve reviews on phones",
             "update_prompt": "Update prompt in the phone app",
             # 9.7.1
-            "deep_analysis": "Deep analysis (heat map, spots, skin conditions)", "photo_guide": "Photo guide before the camera"}
+            "deep_analysis": "Deep analysis (heat map, spots, skin conditions)", "photo_guide": "Photo guide before the camera",
+            # 9.8
+            "lesion_outline": "Lesion outline and automatic ABCD", "scalp_check": "Hair and scalp check",
+            "wound_check": "Wound and burn check (healing chart)", "onboarding": "Welcome tour for each role",
+            "plugins": "Extra AI models (plugins)"}
 
 
 def _defaults() -> dict:

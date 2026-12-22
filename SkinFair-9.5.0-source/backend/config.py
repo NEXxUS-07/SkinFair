@@ -18,11 +18,20 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(ROOT_DIR / ".env", BACKEND_DIR / ".env"), extra="ignore")
 
     APP_NAME: str = "SkinFair"
-    APP_VERSION: str = "9.7.2"
+    APP_VERSION: str = "9.11.0"
     API_PREFIX: str = "/api"
     ENV: str = "development"                       # development | production | test
     # Public URL of the web app, used in e-mail links (verify, reset) and the OAuth redirect
     PUBLIC_URL: str = "http://localhost:8000"
+    # 9.10 online model store: a catalogue JSON on the web, listed for super admins next to the built-in one
+    # ("" turns it off). Checked once a day for newer model versions.
+    # e.g. https://github.com/NEXxUS-07/SkinFair/releases/download/model-store/catalog.json once that release exists
+    MODEL_STORE_URL: str = ""
+    # 9.11 appointment booking: patients pick a free slot. Clinic hours in the clinic's own time zone.
+    CLINIC_TZ: str = "Asia/Kolkata"
+    BOOKING_HOURS: str = "09:00-17:00"
+    BOOKING_SLOT_MIN: int = 30
+    BOOKING_DAYS: str = "0,1,2,3,4,5"          # Monday=0 ... Sunday=6
     # Writable folder for the SQLite DB, uploads, e-mail outbox and backups (the desktop app points it at
     # the user's app-data folder). SQLite works out of the box; docker-compose sets a PostgreSQL URL.
     DATA_DIR: Path = BACKEND_DIR
@@ -81,7 +90,7 @@ class Settings(BaseSettings):
 
     CLASSIFIER_CKPT: str = "best_model.pth"
     DIFFUSION_CKPT: str = "diffusion_checkpoint.pth"
-    MODEL_VERSION: str = "effnet-dino-ensemble-v2"
+    MODEL_VERSION: str = "convnext-dinov2-v910"
     TORCH_THREADS: int = 4
     SHAP_SAMPLES: int = 24
     MAX_UPLOAD_MB: int = 10

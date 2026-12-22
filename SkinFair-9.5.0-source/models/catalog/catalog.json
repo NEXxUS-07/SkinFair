@@ -1,0 +1,173 @@
+{
+ "name": "SkinFair built-in catalogue",
+ "version": "9.9",
+ "note": "Scores: one view, photo squashed to 224 px (how plugins run), 1,503 held-out HAM10000 test photos.",
+ "testset": {
+  "path": "testset",
+  "photos_per_label": 20,
+  "labels": [
+   "akiec",
+   "bcc",
+   "bkl",
+   "df",
+   "mel",
+   "nv",
+   "vasc"
+  ]
+ },
+ "entries": [
+  {
+   "key": "effnet-1",
+   "name": "SkinFair lesion type (EfficientNet-B0)",
+   "version": "1.0",
+   "file": "effnet_v1.onnx",
+   "released": "8.0",
+   "description": "The first SkinFair lesion model (HAM10000, class-weighted training).",
+   "labels": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+   ],
+   "label_names": {
+    "akiec": "actinic keratosis / Bowen's",
+    "bcc": "basal cell carcinoma",
+    "bkl": "benign keratosis",
+    "df": "dermatofibroma",
+    "mel": "melanoma",
+    "nv": "mole (naevus)",
+    "vasc": "vascular lesion"
+   },
+   "input_size": 224,
+   "mean": [
+    0.48500001430511475,
+    0.4560000002384186,
+    0.4059999883174896
+   ],
+   "std": [
+    0.2290000021457672,
+    0.2240000069141388,
+    0.22499999403953552
+   ],
+   "output": "softmax",
+   "applies_to": [
+    "dermoscopic"
+   ],
+   "credit": "SkinFair; trained on HAM10000 (CC BY-NC 4.0)",
+   "sha256": "b1ad97f60e428e51db9577f8d23f50410e779e572f9fbd96d39da20bdc33fd1b",
+   "size_mb": 15.3,
+   "metrics": {
+    "n": 1503,
+    "accuracy": 0.837,
+    "balanced_accuracy": 0.6256,
+    "melanoma_recall": 0.2952,
+    "ms_per_photo": 143.6
+   }
+  },
+  {
+   "key": "effnet-2",
+   "name": "SkinFair lesion type (EfficientNet-B0)",
+   "version": "2.0",
+   "file": "effnet_v2.onnx",
+   "released": "8.5",
+   "description": "Trained with fairness balancing (skin tone, age and sex groups re-weighted). The model the app uses today.",
+   "labels": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+   ],
+   "label_names": {
+    "akiec": "actinic keratosis / Bowen's",
+    "bcc": "basal cell carcinoma",
+    "bkl": "benign keratosis",
+    "df": "dermatofibroma",
+    "mel": "melanoma",
+    "nv": "mole (naevus)",
+    "vasc": "vascular lesion"
+   },
+   "input_size": 224,
+   "mean": [
+    0.48500001430511475,
+    0.4560000002384186,
+    0.4059999883174896
+   ],
+   "std": [
+    0.2290000021457672,
+    0.2240000069141388,
+    0.22499999403953552
+   ],
+   "output": "softmax",
+   "applies_to": [
+    "dermoscopic"
+   ],
+   "credit": "SkinFair; trained on HAM10000 (CC BY-NC 4.0)",
+   "sha256": "46828415cec9d6063bbc812aa6bb12b25c450675ad13e8325d3ef8389b6bf7e6",
+   "size_mb": 15.3,
+   "metrics": {
+    "n": 1503,
+    "accuracy": 0.831,
+    "balanced_accuracy": 0.665,
+    "melanoma_recall": 0.5482,
+    "ms_per_photo": 27.0
+   }
+  },
+  {
+   "key": "dino-1",
+   "name": "SkinFair lesion type (DINOv2 ViT-S/14, int8)",
+   "version": "1.0",
+   "file": "dino_v1_int8.onnx",
+   "released": "9.0",
+   "description": "DINOv2 small vision transformer fine-tuned on HAM10000, int8 weights.",
+   "labels": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+   ],
+   "label_names": {
+    "akiec": "actinic keratosis / Bowen's",
+    "bcc": "basal cell carcinoma",
+    "bkl": "benign keratosis",
+    "df": "dermatofibroma",
+    "mel": "melanoma",
+    "nv": "mole (naevus)",
+    "vasc": "vascular lesion"
+   },
+   "input_size": 224,
+   "mean": [
+    0.48500001430511475,
+    0.4560000002384186,
+    0.4059999883174896
+   ],
+   "std": [
+    0.2290000021457672,
+    0.2240000069141388,
+    0.22499999403953552
+   ],
+   "output": "softmax",
+   "applies_to": [
+    "dermoscopic"
+   ],
+   "credit": "SkinFair; trained on HAM10000 (CC BY-NC 4.0)",
+   "sha256": "24f683d3abc4e897553579404ad0e9ce078ad8b5321a3ff7b68aa8e46ea663d0",
+   "size_mb": 23.5,
+   "metrics": {
+    "n": 1503,
+    "accuracy": 0.8124,
+    "balanced_accuracy": 0.6725,
+    "melanoma_recall": 0.488,
+    "ms_per_photo": 77.1
+   }
+  }
+ ]
+}

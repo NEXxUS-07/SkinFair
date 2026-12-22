@@ -57,56 +57,103 @@ def _with_art(e: Email) -> Email:
     return e
 
 
-def _layout(title: str, intro: str, button: tuple[str, str] | None = None, body: str = "", footer: str = "",
-            cards: tuple[str, str] | None = None) -> str:
-    """The SkinFair e-mail: a gradient header, the sender's ID card (the care team when no person sent it), the
-    message, the patient's medical identity card when the e-mail is about a patient, the button and a footer."""
+AVATAR_CID = "sf-avatar@skinfair"
+
+
+def _sender_line(c, photo: bool = False) -> str:
+    """One compact line: who sent it (small round profile photo or initials, name, role, clinic, ID). 9.11: the
+    photo pops in gently (mail apps that do not animate just show it; off for people who reduce motion)."""
     from services import email_cards
+    if c is None:
+        return ""
+    bits = " &middot; ".join(html.escape(x) for x in (c.role, c.clinic, c.code) if x)
+    face = (f'<img class="sf-av" src="cid:{AVATAR_CID}" width="36" height="36" alt="{html.escape(c.name)}" '
+            f'style="display:block;width:36px;height:36px;border-radius:999px;object-fit:cover;border:2px solid {EMBER}">'
+            if photo else
+            f'<div class="sf-av" style="width:36px;height:36px;line-height:36px;border-radius:999px;background:{EMBER};color:#fff;'
+            f'font-weight:800;font-size:13px;text-align:center">{html.escape(email_cards._initials(c.name))}</div>')
+    return (f'<table cellpadding="0" cellspacing="0" role="presentation" style="margin:0 0 14px"><tr>'
+            f'<td style="width:40px;vertical-align:middle">{face}</td>'
+            f'<td style="padding-left:10px;font-size:13px;line-height:1.35;color:#64748B">Sent by <b style="color:#0F172A">'
+            f'{html.escape(c.name)}</b><br>{bits}</td></tr></table>')
+
+
+def _avatar_image(c) -> list[tuple[str, bytes, str]]:
+    """The sender's photo as one small inline image (made 96 px so the e-mail stays light)."""
+    if c is None or not c.photo:
+        return []
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(c.photo)).convert("RGB")
+        w, h = im.size
+        side = min(w, h)
+        im = im.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).resize((96, 96))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=82)
+        return [(AVATAR_CID, buf.getvalue(), "jpeg")]
+    except Exception:  # noqa: BLE001 - a bad photo only means initials
+        return []
+
+
+def quote_html(text: str | None) -> str:
+    """The message itself, quoted, so it can be read straight from the e-mail."""
+    if not text:
+        return ""
+    t = html.escape(text.strip()[:1500]).replace("\n", "<br>")
+    return (f'<div style="margin:14px 0 4px;padding:12px 14px;border-left:3px solid {EMBER};background:#FFF6F2;'
+            f'border-radius:0 10px 10px 0;font-size:15px;line-height:1.55;color:#0F172A">{t}</div>')
+
+
+def _layout(title: str, intro: str, button: tuple[str, str] | None = None, body: str = "", footer: str = "",
+            cards: tuple[str, str] | None = None, tag: str = "") -> str:
+    """9.10 compact SkinFair e-mail: a slim header (name + what it is), the title, who sent it, the message, the
+    patient line, one button and a one-line footer. Readable at a glance on a phone."""
     btn = ""
     if button and _local(button[1]):  # a desktop-app link (127.0.0.1) cannot open from a mail app: leave it out
         button = None
     if button:
         label, url = button
-        btn = (f'<table cellpadding="0" cellspacing="0" role="presentation" style="margin:26px 0 8px"><tr><td class="sf-btn" style="border-radius:999px;'
-               f'background:{EMBER};background-image:linear-gradient(135deg,#FF7A4D 0%,{EMBER} 55%,#E8400F 100%)">'
-               f'<a href="{html.escape(url, quote=True)}" style="display:inline-block;padding:15px 30px;color:#fff;'
-               f'text-decoration:none;font-weight:800;font-size:15px;letter-spacing:.01em">{html.escape(label)} &rarr;</a></td></tr></table>'
-               f'<p style="font-size:12px;color:#94A3B8;margin:10px 0 0">If the button does not work, copy this link:<br>'
-               f'<span style="word-break:break-all;color:#64748B">{html.escape(url)}</span></p>')
-    sender, patient = cards if cards else (email_cards.sender_html(email_cards.sender_card(None, None), None), "")
+        btn = (f'<table cellpadding="0" cellspacing="0" role="presentation" style="margin:18px 0 4px"><tr>'
+               f'<td style="border-radius:999px;background:{EMBER}"><a href="{html.escape(url, quote=True)}" '
+               f'style="display:inline-block;padding:11px 22px;color:#fff;text-decoration:none;font-weight:700;font-size:14px">'
+               f'{html.escape(label)} &rarr;</a></td></tr></table>')
+    sender, patient = cards if cards else (_sender_line(_care_team()), "")
     app = html.escape(settings.APP_NAME)
+    pill = (f'<span style="float:right;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
+            f'color:#FFB199">{html.escape(tag)}</span>') if tag else ""
     return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <style>
-@keyframes sf-in{{from{{opacity:0;transform:translateY(14px)}}to{{opacity:1;transform:none}}}}
-@keyframes sf-pulse{{0%{{box-shadow:0 0 0 0 rgba(255,79,26,.55)}}100%{{box-shadow:0 0 0 16px rgba(255,79,26,0)}}}}
-@keyframes sf-bar{{from{{background-position:0 0}}to{{background-position:200% 0}}}}
-.sf-card{{animation:sf-in .8s cubic-bezier(.16,1,.3,1) both}}
-.sf-body{{animation:sf-in .8s .25s cubic-bezier(.16,1,.3,1) both}}
-.sf-btn{{animation:sf-pulse 2.2s 1.2s ease-out infinite}}
-.sf-bar{{background-size:200% 100%!important;animation:sf-bar 3s linear infinite}}
-@media (prefers-reduced-motion:reduce){{.sf-card,.sf-body,.sf-btn,.sf-bar{{animation:none}}}}
+@keyframes sf-pop{{0%{{transform:scale(.6);opacity:0}}70%{{transform:scale(1.08);opacity:1}}100%{{transform:scale(1)}}}}
+@keyframes sf-ring{{0%{{box-shadow:0 0 0 0 rgba(255,79,26,.45)}}100%{{box-shadow:0 0 0 8px rgba(255,79,26,0)}}}}
+.sf-av{{animation:sf-pop .6s cubic-bezier(.16,1,.3,1) both,sf-ring 1.8s .6s ease-out 2}}
+@media (prefers-reduced-motion:reduce){{.sf-av{{animation:none}}}}
 </style></head>
-<body style="margin:0;background:#EDEDED;font-family:{email_cards.FONT};color:#0F172A">
-<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="padding:28px 10px"><tr><td align="center">
-<table class="sf-card" width="600" cellpadding="0" cellspacing="0" role="presentation" style="max-width:600px;width:100%;background:#fff;border-radius:28px;
-overflow:hidden;box-shadow:0 24px 60px -30px rgba(0,0,0,.45)">
-<tr><td style="background:#0B0B0C;line-height:0;font-size:0"><img src="cid:{HEADER_CID}" width="600" alt="{app} - AI skin check"
-style="display:block;width:100%;max-width:600px;height:auto;border:0;color:#fff;font-size:20px;font-weight:800;line-height:1.4;background:#0B0B0C"></td></tr>
-<tr><td style="background:#0B0B0C;padding:4px 30px 28px">
-<h1 style="font-size:26px;line-height:1.2;margin:0;color:#fff;font-weight:800;letter-spacing:-.01em">{html.escape(title)}</h1>
-<div class="sf-bar" style="margin-top:16px;height:4px;border-radius:4px;background:{EMBER};background-image:linear-gradient(90deg,{EMBER} 0%,#FFB199 25%,{EMBER} 50%,#FFB199 75%,{EMBER} 100%)"></div>
-</td></tr>
-<tr><td class="sf-body" style="padding:26px 30px 8px">
+<body style="margin:0;background:#F1F1F1;font-family:{_font()};color:#0F172A">
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="padding:18px 8px"><tr><td align="center">
+<table width="560" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;width:100%;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #E5E7EB">
+<tr><td style="background:#0B0B0C;padding:12px 22px;font-size:15px;font-weight:800;color:#fff">{pill}<span style="color:{EMBER}">&#9679;</span> {app}</td></tr>
+<tr><td style="padding:20px 22px 6px">
+<h1 style="font-size:19px;line-height:1.3;margin:0 0 14px;color:#0F172A;font-weight:800">{html.escape(title)}</h1>
 {sender}
-<p style="font-size:15px;line-height:1.65;color:#334155;margin:0">{intro}</p>
-{patient}{btn}{body}
+<p style="font-size:14px;line-height:1.6;color:#334155;margin:0">{intro}</p>
+{body}{patient}{btn}
 </td></tr>
-<tr><td style="padding:18px 30px 26px">
-<p style="font-size:12px;line-height:1.6;color:#94A3B8;margin:0;border-top:1px solid #EEF2F7;padding-top:16px">{footer or
-    "You received this e-mail because of activity on your " + app + " account."}<br>
-<span style="color:#CBD5E1">{app} &middot; {datetime.now(timezone.utc):%d %b %Y}</span></p>
+<tr><td style="padding:12px 22px 18px">
+<p style="font-size:11px;line-height:1.5;color:#94A3B8;margin:0;border-top:1px solid #F1F5F9;padding-top:12px">{footer or
+    "You received this e-mail because of activity on your " + app + " account."} &middot; {datetime.now(timezone.utc):%d %b %Y, %H:%M} UTC</p>
 </td></tr></table></td></tr></table></body></html>"""
+
+
+def _font() -> str:
+    from services import email_cards
+    return email_cards.FONT
+
+
+def _care_team():
+    from services import email_cards
+    return email_cards.sender_card(None, None)
 
 
 def _text(*parts: str) -> str:
@@ -201,23 +248,28 @@ def _cards(sender_id=None, patient_id=None, prediction_id=None, to: str = "", to
     from services import email_cards
     s, p, images, sc, pc = email_cards.build(sender_id, patient_id, prediction_id)
     if not s:
-        return None, images
-    rows = [("Sent by", f"{sc.name} · {sc.role}" if sc else ""), ("From clinic", sc.clinic if sc else ""), ("Sent to", to),
-            ("Date", datetime.now(timezone.utc).strftime("%d %b %Y, %H:%M UTC")), ("Subject", topic),
-            ("Patient", f"{pc.name}" + (f" ({pc.code})" if pc and pc.code else "") if pc else "")]
-    return (s, p + email_cards.details_html(rows)), images
+        return None, []
+    patient = ""
+    if pc is not None:
+        cond = next((v for k, v in pc.rows if k == "Condition"), "")
+        bits = " &middot; ".join(html.escape(x) for x in (pc.code, cond) if x)
+        patient = (f'<p style="margin:14px 0 0;padding:9px 12px;background:#F8FAFC;border-radius:10px;font-size:13px;color:#475569">'
+                   f'Patient: <b style="color:#0F172A">{html.escape(pc.name)}</b>{" &middot; " + bits if bits else ""}</p>')
+    images = _avatar_image(sc)                 # 9.11: one small profile photo (or initials), nothing else
+    return (_sender_line(sc, photo=bool(images)), patient), images
 
 
 def care_email(to: str, name: str, title: str, text: str, path: str, button: str, kind: str = "care",
-               sender_id=None, patient_id=None, prediction_id=None) -> Email:
-    """Appointments, messages and case updates: who sent it (photo ID card), the patient it is about (medical
-    identity card) and a link to read it in the app. The message itself stays in the app."""
+               sender_id=None, patient_id=None, prediction_id=None, quote: str | None = None) -> Email:
+    """Appointments, messages and case updates: who sent it, the message itself (quote, 9.10), the patient it is
+    about and a link to reply in the app."""
     link = f"{settings.PUBLIC_URL}{path}"
     cards, images = _cards(sender_id, patient_id, prediction_id, to, title)
-    return Email(to, title, _layout(title, f"Hi {html.escape(name)}, {html.escape(text)}", (button, link), cards=cards,
-                                    footer="Sign in to SkinFair to read the full message and reply. Keep this e-mail private: "
-                                           "it identifies a patient."),
-                 _text(f"Hi {name},", text, link), link, kind, images)
+    intro = f"Hi {html.escape(name)}, {html.escape(text)}" if not quote else f"Hi {html.escape(name)},"
+    tag = "Message" if quote else "Update"
+    return Email(to, title, _layout(title, intro, (button, link), body=quote_html(quote), cards=cards, tag=tag,
+                                    footer="Reply in SkinFair. Keep this e-mail private: it may identify a patient."),
+                 _text(f"Hi {name},", f'"{quote.strip()}"' if quote else text, link), link, kind, images)
 
 
 def consult_email(to: str, name: str, clinician: str, link: str, expires: str, password: bool, sender_id=None) -> Email:
@@ -283,6 +335,69 @@ def digest_email(to: str, name: str, stats: dict) -> Email:
                          f'<table width="100%" cellspacing="8" style="margin-top:8px"><tr>{cells}</tr></table>',
                          footer="You can turn off the weekly summary in Settings → Notifications."),
                  _text(f"Hi {name},", *[f"{k}: {v}" for k, v in stats["cards"].items()], link), link, "digest")
+
+
+STATUS_STYLE = {"fail": ("#DC2626", "#FEF2F2", "Not working"), "warn": ("#D97706", "#FFFBEB", "Needs a look"),
+                "ok": ("#16A34A", "#F0FDF4", "Working")}
+CHECK_NAMES = {"database": "Database", "model": "AI model", "disk": "Disk space", "email": "E-mail", "backup": "Backups",
+               "jobs": "Background jobs", "errors": "Server errors"}
+
+
+def system_alert_email(to: str, name: str, failing: dict[str, str], health: dict | None = None) -> Email:
+    """Monitoring alert for super admins: which checks fail, with a status table and the server's details.
+    failing = {check: detail}; health = monitor_service.health() for the other checks and the version."""
+    from services import email_cards
+    link = f"{settings.PUBLIC_URL}/admin/monitoring"
+    n = len(failing)
+    title = f"System alert: {n} check{'s' if n != 1 else ''} failing"
+    checks = dict((health or {}).get("checks") or {})
+    for k, d in failing.items():
+        checks[k] = {"status": "fail", "detail": d}
+    order = sorted(checks, key=lambda k: ({"fail": 0, "warn": 1}.get(checks[k]["status"], 2), k))
+    rows = ""
+    for k in order:
+        color, bg, label = STATUS_STYLE.get(checks[k]["status"], STATUS_STYLE["warn"])
+        rows += (f'<tr><td style="padding:12px 14px;border-bottom:1px solid #EEF2F7;font:700 14px {email_cards.FONT};color:#0F172A;'
+                 f'white-space:nowrap" valign="top">{html.escape(CHECK_NAMES.get(k, k.title()))}</td>'
+                 f'<td style="padding:12px 14px;border-bottom:1px solid #EEF2F7" valign="top"><span style="display:inline-block;'
+                 f'padding:3px 10px;border-radius:999px;background:{bg};color:{color};font:800 11px {email_cards.FONT};'
+                 f'letter-spacing:.06em;text-transform:uppercase;white-space:nowrap">&#9679; {label}</span></td>'
+                 f'<td style="padding:12px 14px;border-bottom:1px solid #EEF2F7;font:500 13px {email_cards.FONT};color:#475569" '
+                 f'valign="top">{html.escape(checks[k]["detail"])}</td></tr>')
+    table = (f'<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin:22px 0 0;border:1px solid #E2E8F0;'
+             f'border-radius:16px;border-collapse:separate;overflow:hidden"><tr style="background:#F8FAFC">'
+             + "".join(f'<td style="padding:10px 14px;font:800 11px {email_cards.FONT};letter-spacing:.12em;color:#64748B;'
+                       f'text-transform:uppercase">{h}</td>' for h in ("Check", "Status", "Details"))
+             + f"</tr>{rows}</table>")
+    up = (health or {}).get("uptime_s")
+    when = datetime.now(timezone.utc)
+    details = email_cards.details_html([
+        ("Server", settings.PUBLIC_URL), ("Version", f"{settings.APP_NAME} {settings.APP_VERSION}"),
+        ("Detected", when.strftime("%d %b %Y, %H:%M UTC")),
+        ("Running for", f"{up // 3600} h {up % 3600 // 60} min" if isinstance(up, int) else ""), ("Sent to", to)])
+    steps = ('<p style="font:600 14px {f};color:#0F172A;margin:22px 0 6px">What to do</p><ol style="margin:0;padding-left:20px;'
+             'font:400 14px/1.6 {f};color:#334155"><li>Open Monitoring in the admin panel to see the live status.</li>'
+             '<li>AI model not loaded: restart the SkinFair server (desktop app: close and open it); the model loads by itself. '
+             'If it fails again, check Admin panel &rarr; Server log.</li>'
+             '<li>You will get one alert per problem per hour until it is fixed.</li></ol>').format(f=email_cards.FONT)
+    banner = (f'<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin:0 0 22px;border-radius:16px;'
+              f'background:#FEF2F2;border:1px solid #FECACA"><tr><td width="56" valign="middle" style="padding:16px 0 16px 18px">'
+              f'<div style="width:40px;height:40px;border-radius:12px;background:#DC2626;color:#fff;font:800 22px/40px {email_cards.FONT};'
+              f'text-align:center">!</div></td><td valign="middle" style="padding:16px 18px 16px 12px">'
+              f'<div style="font:800 15px {email_cards.FONT};color:#991B1B">Action needed &middot; {n} of {len(checks) or n} checks failing</div>'
+              f'<div style="font:500 13px {email_cards.FONT};color:#7F1D1D;margin-top:3px">Automated health check &middot; '
+              f'{html.escape(settings.APP_NAME)} server</div></td></tr></table>')
+    intro = (f"Hello {html.escape(name)}, the automatic health check found {n} problem{'s' if n != 1 else ''} on your "
+             f"{html.escape(settings.APP_NAME)} server. Patients and staff may not be able to run analyses until "
+             f"{'it is' if n == 1 else 'they are'} fixed.")
+    text = _text(f"Hello {name},", f"{settings.APP_NAME} system alert: {n} check(s) failing.",
+                 "\n".join(f"- {CHECK_NAMES.get(k, k)}: {d}" for k, d in failing.items()),
+                 f"Version {settings.APP_VERSION}, detected {when:%d %b %Y %H:%M} UTC.", f"Open Monitoring: {link}")
+    return Email(to, title, _layout(title, intro, ("Open monitoring", link), body=table + steps + details,
+                                    footer=f"You receive this alert because you are a super admin of {html.escape(settings.APP_NAME)}. "
+                                           "Alerts are sent automatically by the server's health check.",
+                                    cards=(banner, "")),
+                 text, link, "system_alert")
 
 
 def drift_alert_email(to: str, name: str, report: dict) -> Email:

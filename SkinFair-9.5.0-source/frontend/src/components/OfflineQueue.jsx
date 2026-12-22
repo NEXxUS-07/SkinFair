@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CloudOff, Loader2 } from 'lucide-react'
-import { predictApi } from '../utils/api'
+import { checksApi, predictApi } from '../utils/api'
 import { count, list, onQueueChange, remove } from '../utils/offlineQueue'
 import { useToast } from '../context/ToastContext'
 
@@ -19,9 +19,14 @@ export default function OfflineQueue() {
       for (const item of await list()) {
         const file = new File([item.blob], item.name, { type: item.type })
         try {
-          const r = await predictApi.predict(file, item.meta || {})
+          const kind = item.kind || 'predict'
+          const r = kind === 'scalp' ? await checksApi.scalp(file)
+            : kind === 'wound' ? await checksApi.wound(file, item.meta || {})
+              : await predictApi.predict(file, item.meta || {})
           await remove(item.id)
-          toast.success('Saved photo analysed', r?.id ? 'The result is in your history' : undefined)
+          if (kind === 'predict') toast.success('Saved photo analysed', r?.id ? 'The result is in your history' : undefined)
+          else toast.success(kind === 'wound' ? 'Offline wound check saved' : 'Offline scalp check synced',
+            kind === 'wound' ? `${r?.wound_name || 'Wound'} is in the healing chart` : 'Checked again by the server AI')
         } catch (e) {
           if (e?.response && e.response.status < 500) await remove(item.id)   // refused for good (e.g. not an image)
           else break                                                          // still offline: try later

@@ -1,4 +1,5 @@
 import WeatherChip from './WeatherChip'
+import ConnectionStatus from './ConnectionStatus'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -357,6 +358,7 @@ export default function Topbar({ onMenu, onSearch }) {
         <span className="kbd hidden sm:inline">⌘K</span>
       </button>
       <div className="hidden flex-1 md:block" />
+      <ConnectionStatus />
       {['admin', 'super_admin'].includes(user?.role) && <AdminShortcuts />}
       <Notifications />
       <button onClick={toggle} className="icon-btn hidden sm:inline-flex" aria-label={`Switch to ${resolved === 'dark' ? 'light' : 'dark'} theme`}>

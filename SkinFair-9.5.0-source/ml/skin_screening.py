@@ -501,6 +501,7 @@ class SkinScreener:
 
     def __init__(self, ckpt: Path = CKPT, device: str = "cpu"):
         ck = torch.load(ckpt, map_location="cpu", weights_only=False)
+        self.ckpt_dir = Path(ckpt).parent
         self.enc = ClipEncoder(device)
         self.gate = {k: (torch.as_tensor(v) if k != "classes" else v) for k, v in ck["gate"].items()}
         self.gate_threshold = 0.0
@@ -565,6 +566,73 @@ class SkinScreener:
         each = torch.cat([h(c).softmax(-1) for h in self.v2["heads"]])          # (heads * views, k)
         mean = self._adjust(each.mean(0))
         return (mean, self._adjust(each)) if members else mean
+
+    def extra_available(self, name: str) -> bool:
+        return (Path(self.ckpt_dir) / f"{name}_head.pt").is_file()
+
+    def _load_extra(self, name: str) -> dict:
+        import improve_skin_head as ih
+        cache = self.__dict__.setdefault("_extra", {})
+        if name not in cache:
+            ck = torch.load(Path(self.ckpt_dir) / f"{name}_head.pt", map_location="cpu", weights_only=False)
+
+            def heads(sds, k):
+                out = []
+                for sd in sds:
+                    h = ih.Head(ck["dim"], k)
+                    h.load_state_dict(sd)
+                    out.append(h.eval())
+                return out
+            e = {"classes": ck["classes"], "heads": heads(ck["heads"], len(ck["classes"]))}
+            if ck.get("severity"):
+                sv = ck["severity"]
+                dim = ck["dim"] + (len(sv["tissue"]["mean"]) if sv.get("tissue") else 0)
+                hs = []
+                for sd in sv["heads"]:
+                    h = ih.Head(dim, len(sv["classes"]))
+                    h.load_state_dict(sd)
+                    hs.append(h.eval())
+                e["severity"] = {"classes": sv["classes"], "heads": hs, "tissue": sv.get("tissue")}
+            if self.v2 is None or self.v2.get("dino") is None:
+                self.__dict__["_extra_dino"] = self.__dict__.get("_extra_dino") or ih.load_dino_backbone()
+            cache[name] = e
+        return cache[name]
+
+    @torch.no_grad()
+    def extra(self, img: Image.Image, name: str, top: int = 5, tissue: np.ndarray | None = None) -> dict:
+        """9.8 extra checks on the same CLIP + DINOv2 features: name = scalp (hair and scalp conditions) or wound
+        (wound type + severity). Mean of the heads x 2 views, with the heads' spread as a range. 9.9: the wound
+        severity heads also take 7 tissue numbers from the wound outline (lesion_outline.wound_features)."""
+        import improve_skin_head as ih
+        e = self._load_extra(name)
+        base = self.enc.prep(img)
+        flip = np.ascontiguousarray(base[:, ::-1])
+        c = torch.as_tensor(self.enc.encode(np.stack([base, flip])))
+        dino = (self.v2 or {}).get("dino") or self.__dict__.get("_extra_dino")
+        c = torch.cat([c, torch.as_tensor(ih.dino_embed(dino, np.stack([base, flip])))], -1)
+
+        def run(hs, classes, x=None):
+            x = c if x is None else x
+            each = torch.cat([h(x).softmax(-1) for h in hs])
+            m = each.mean(0)
+            order = torch.argsort(m, descending=True)[:top]
+            return [{"name": classes[i], "probability": round(float(m[i]), 4), "range": self._range(m, each, int(i))}
+                    for i in order]
+        out = {"conditions": run(e["heads"], e["classes"])}
+        if "severity" in e:
+            sv = e["severity"]
+            x = None
+            if sv.get("tissue"):
+                import lesion_outline as lo
+                if tissue is None:
+                    tissue = lo.wound_features(img, Path(self.ckpt_dir).parent) if lo.available(Path(self.ckpt_dir).parent, "wound") \
+                        else np.zeros(len(sv["tissue"]["mean"]), np.float32)
+                t = sv["tissue"]
+                z = (np.asarray(tissue, np.float32) - np.asarray(t["mean"], np.float32)) / np.asarray(t["std"], np.float32) * t["weight"]
+                x = torch.cat([c, torch.as_tensor(z, dtype=c.dtype).expand(len(c), -1)], -1)
+                out["tissue_numbers"] = {k: round(float(v), 3) for k, v in zip(t["names"], tissue)}
+            out["severity"] = run(sv["heads"], sv["classes"], x)
+        return out
 
     @staticmethod
     def _range(s: torch.Tensor, members, i: int, min_width: float = 0.05) -> list[float] | None:

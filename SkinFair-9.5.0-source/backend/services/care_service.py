@@ -61,7 +61,7 @@ def _about(db: Session, event: dict) -> tuple:
 
 
 def tell(db: Session, user_ids, event: dict, title: str, text: str, path: str, button: str,
-         staff_if_nobody: bool = False, email_always: bool = False, clinic=None, sender=None) -> None:
+         staff_if_nobody: bool = False, email_always: bool = False, clinic=None, sender=None, quote: str | None = None) -> None:
     """Live event to all; push + e-mail to those who are not looking at the app right now. Never raises."""
     from services import email_service, live_service, push_service
     ids = [u for u in {*user_ids} if u]
@@ -78,7 +78,7 @@ def tell(db: Session, user_ids, event: dict, title: str, text: str, path: str, b
             if user and user.is_active and user.email:
                 pid = patient_id or (user.id if user.role == "patient" and not prediction_id else None)
                 email_service.send(email_service.care_email(user.email, user.full_name, title, text, path, button,
-                                                            sender_id=sender_id, patient_id=pid, prediction_id=prediction_id))
+                                                            sender_id=sender_id, patient_id=pid, prediction_id=prediction_id, quote=quote))
     except Exception as e:  # noqa: BLE001 - a failed notification must never break the action
         db.rollback()
         log.warning("care notification failed: %s", e)

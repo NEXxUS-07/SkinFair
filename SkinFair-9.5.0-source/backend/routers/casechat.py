@@ -154,7 +154,8 @@ async def post(pid: uuid.UUID, request: Request, body: str | None = Form(None), 
     others = case_people(db, p) - {me.id}
     tell(db, others, {"type": "case.message", "case": str(p.id), "id": str(m.id), "by_id": str(me.id)},
          f"New message from {me.full_name}", "You have a new message about a skin analysis.", f"/report/{p.id}?chat=1",
-         "Read the message", staff_if_nobody=True, clinic=me.clinic_id)
+         "Reply in SkinFair", staff_if_nobody=True, clinic=me.clinic_id,
+         quote=text or ("Sent a photo." if name else None))
     return _msg(m, _names(db, [me.id]), me)
 
 
