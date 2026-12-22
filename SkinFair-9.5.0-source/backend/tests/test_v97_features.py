@@ -220,15 +220,13 @@ def test_maintenance_switch(client, auth):
     assert anon.get("/api/maintenance").json()["on"] is False
 
 
-def test_emails_carry_the_animated_header():
+def test_emails_are_compact():
+    """9.10: slim header, no large images, small size."""
     from services import email_service as es
     e = es.verification_email("anim@example.org", "Anim", "https://example.org/verify?t=1")
-    assert "cid:sf-header@skinfair" in e.html and "@keyframes" in e.html
+    assert "cid:sf-header@skinfair" not in e.html and "Verify" in e.html and len(e.html) < 8000
     m = es._build(e, {"from": "no-reply@example.org"})
-    gifs = [p for p in m.walk() if p.get_content_type() == "image/gif"]
-    assert len(gifs) == 1 and gifs[0]["Content-ID"] == "<sf-header@skinfair>"
-    data = gifs[0].get_payload(decode=True)
-    assert data[:6] == b"GIF89a" and len(data) < 300_000
+    assert not [p for p in m.walk() if p.get_content_type().startswith("image/")]
 
 
 def test_deep_analysis_gives_skin_conditions_for_a_lesion(client, auth):

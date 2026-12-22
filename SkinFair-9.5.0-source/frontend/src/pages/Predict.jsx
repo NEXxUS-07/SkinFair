@@ -6,12 +6,14 @@ import TreatmentButton from '../components/TreatmentPanel'
 import LocationView from '../components/LocationView'
 import MedsiglipOpinion from '../components/MedsiglipOpinion'
 import PdfButton from '../components/PdfButton'
+import PhotoHelper from '../components/PhotoHelper'
+import { cameraSupported } from '../utils/camera'
 import { notify } from '../utils/desktop'
 import { useDropzone } from 'react-dropzone'
 import { lazy, Suspense } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  AlertTriangle, Ban, Crosshair, BookOpen, BookmarkCheck, Camera, Microscope, BookmarkPlus, Brain, CheckCircle2, ClipboardList, FileImage, FileText, Flame, ImagePlus,
+  AlertTriangle, Lightbulb, Ban, Bandage, Crosshair, Scissors, BookOpen, BookmarkCheck, Camera, Microscope, BookmarkPlus, Brain, CheckCircle2, ClipboardList, FileImage, FileText, Flame, ImagePlus,
   ChevronDown, Columns2, Info, Loader2, MapPin, RotateCcw, Video, ScanSearch, ShieldCheck, Sparkles, Stethoscope, Trash2, UploadCloud, UserRound, WifiOff, XCircle,
 } from 'lucide-react'
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -28,7 +30,9 @@ import useChartTheme from '../hooks/useChartTheme'
 import usePrediction from '../hooks/usePrediction'
 import { getLast, setLast } from '../utils/lastResult'
 import { conditionsApi, errorMessage, historyApi, mediaUrl, predictApi, reviewApi } from '../utils/api'
+import ExtraModels from '../components/ExtraModels'
 import BodySitePicker from '../components/BodySitePicker'
+import { explainResult } from '../utils/explainText'
 import { CLASS_META, CLASSES, SITES, highRiskAlternatives, pct, pctRange } from '../utils/classes'
 import UncertaintyBanner from '../components/UncertaintyBanner'
 import { useAuth } from '../context/AuthContext'
@@ -175,7 +179,10 @@ function TrafficLight({ r, alts, photo }) {
   const unsure = r.uncertainty?.status === 'uncertain' || r.low_confidence
   const level = r.risk_level === 'high' || alts.length ? 'red' : r.risk_level === 'medium' || unsure || changed ? 'amber' : 'green'
   const L = LIGHT[level]
-  const sentence = {
+  // 9.11: when the AI is not sure (and nothing serious is flagged) the answer is "Not sure", not a guess
+  const notSure = r.uncertainty?.status === 'uncertain' && level !== 'red'
+  const headline = notSure ? 'Not sure: see a doctor' : meta.full
+  const sentence = notSure ? `The AI cannot give a reliable answer for this photo. Its best guess is ${meta.full.toLowerCase()}, but please have it checked by a doctor, or retake a sharper close-up in good light.` : {
     red: alts.length && r.risk_level !== 'high'
       ? `Most likely ${meta.name.toLowerCase()}, but ${CLASS_META[alts[0][0]].name.toLowerCase()} cannot be ruled out. Please see a dermatologist soon.`
       : `This looks like ${meta.full.toLowerCase()}, which can be serious. Please see a dermatologist soon, ideally within 2 weeks.`,
@@ -196,7 +203,7 @@ function TrafficLight({ r, alts, photo }) {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12px] font-bold ring-1 ring-white/10">
               <span className="h-2 w-2 rounded-full" style={{ background: DOT, boxShadow: `0 0 10px ${DOT}` }} />{L.label}
             </span>
-            <h2 className="mt-2 text-[26px] font-extrabold leading-tight tracking-tight">{meta.full}</h2>
+            <h2 className="mt-2 text-[26px] font-extrabold leading-tight tracking-tight" data-testid="result-headline">{headline}</h2>
             <p className="mt-1 flex items-baseline gap-2 text-white/60" data-testid="likely-range">
               <span className="text-[34px] font-extrabold leading-none text-white"><BigNum value={r.confidence * 100} decimals={1} suffix="%" /></span>
               <span className="text-[12px] font-medium">likely{r.confidence_range ? ` · range ${pctRange(r.confidence, r.confidence_range)}` : ''}</span>
@@ -225,7 +232,7 @@ function TrafficLight({ r, alts, photo }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold uppercase tracking-wider opacity-80">{L.label}</p>
-          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight">{meta.full}</h2>
+          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight" data-testid="result-headline">{headline}</h2>
           <p className="mt-2 text-[15px] leading-relaxed">{sentence}</p>
           <p className="mt-1.5 text-sm font-semibold opacity-90" data-testid="likely-range">{pctRange(r.confidence, r.confidence_range)} likely{r.confidence_range ? ' (where the AI\'s models agree)' : ''}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2"><ListenButton text={summaryText(r)} /><AskButton />{r.id && <PdfButton id={r.id} createdAt={r.created_at} className="!px-3 !py-1.5 text-xs font-semibold text-ink" />}</div>
@@ -300,48 +307,97 @@ function BodyLocation({ r }) {
   )
 }
 
-/** ABCDE rule measured on the photo (asymmetry, border, colours, size, change). */
-function AbcdeCheck({ r, preview }) {
-  const [d, setD] = useState(null)
-  useEffect(() => { if (r?.id) reviewApi.abcde(r.id).then(setD).catch(() => setD({ available: false })) }, [r?.id])
-  if (!d?.available) return null
+/** ABCDE rule measured on the photo. 9.8: from the AI lesion outline (trained on 10,015 dermatologist-drawn
+ *  outlines) when installed: the border is drawn on the photo, the size is in mm once the photo's width is known. */
+function AbcdeCheck({ r, preview, d, fieldMm, setFieldMm }) {
+  const [mm, setMm] = useState(fieldMm || '')
+  if (!d) return <div className="flex items-center gap-2 p-2 text-sm text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Drawing the outline…</div>
+  if (!d.available) return <p className="text-sm text-muted" data-testid="abcde-unavailable">{d.reason || 'The outline is not available for this photo.'}</p>
+  const photo = preview || (r.image_url ? mediaUrl(r.image_url) : null)
+  const polys = d.outlines || (d.outline ? [d.outline] : [])
+  const trust = d.heat_trust
   return (
-    <Card>
-      <CardHeader icon={ScanSearch} title="ABCDE check" subtitle={`Measured on the photo by image analysis · ${d.warning_signs} warning sign${d.warning_signs === 1 ? '' : 's'} · guidance, not a diagnosis`} />
-      <div className="grid gap-5 p-5 md:grid-cols-[180px_1fr]">
-        {preview && d.outline?.length > 2 && (
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl ring-1 ring-line">
-            <img src={preview} alt="The spot with its measured outline" className="h-full w-full object-cover" />
-            <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><polygon points={d.outline.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#22d3ee" strokeWidth="0.008" /></svg>
+    <div data-testid="abcde-check">
+      <p className="mb-3 text-xs text-muted">{d.method === 'AI outline' ? 'The AI drew the spot’s border and measured it.' : 'Measured on the photo by image analysis.'} {d.warning_signs} warning sign{d.warning_signs === 1 ? '' : 's'} · guidance, not a diagnosis.</p>
+      <div className="grid gap-5 md:grid-cols-[200px_1fr]">
+        {photo && polys.length > 0 && (
+          <div>
+            <div className="relative aspect-square w-full overflow-hidden rounded-2xl ring-1 ring-line">
+              <img src={photo} alt="The spot with its measured outline" className="h-full w-full object-fill" />
+              <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" data-testid="abcde-outline">
+                {polys.map((o, i) => <polygon key={i} points={o.map(([x, y]) => `${x},${y}`).join(' ')} fill="rgba(34,211,238,0.12)" stroke="#22d3ee" strokeWidth="0.008" />)}
+              </svg>
+            </div>
+            {d.touches_edge && <p className="mt-2 text-[11px] text-amber-600">The spot reaches the photo’s edge: take a photo with the whole spot in view for exact numbers.</p>}
           </div>
         )}
-        <ul className="space-y-2">
-          {d.items.map((i) => (
-            <li key={i.key} className="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-line">
-              <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl text-lg font-extrabold ${i.flag ? 'bg-red-50 text-red-600 dark:bg-red-500/10' : i.flag === false ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10' : 'bg-subtle text-muted'}`}>{i.key}</span>
-              <div className="min-w-0"><p className="text-sm font-bold text-ink">{i.name} {i.flag && <span className="ml-1 text-xs font-semibold text-red-600">warning sign</span>}</p><p className="text-sm text-muted">{i.text}</p></div>
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-2">
+          <ul className="space-y-2">
+            {d.items.map((i) => (
+              <li key={i.key} className="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-line">
+                <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl text-lg font-extrabold ${i.flag ? 'bg-red-50 text-red-600 dark:bg-red-500/10' : i.flag === false ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10' : 'bg-subtle text-muted'}`}>{i.key}</span>
+                <div className="min-w-0"><p className="text-sm font-bold text-ink">{i.name} {i.flag && <span className="ml-1 text-xs font-semibold text-red-600">warning sign</span>}</p><p className="text-sm text-muted">{i.text}</p></div>
+              </li>
+            ))}
+          </ul>
+          {d.method === 'AI outline' && (
+            <form className="flex flex-wrap items-center gap-2 rounded-2xl bg-subtle p-3 text-sm" onSubmit={(e) => { e.preventDefault(); setFieldMm(mm ? +mm : null) }}>
+              <label htmlFor="field-mm" className="text-ink2">Photo width in mm</label>
+              <input id="field-mm" type="number" min="1" max="200" step="0.5" value={mm} onChange={(e) => setMm(e.target.value)} placeholder="e.g. 20" className="w-24 rounded-lg border border-line bg-surface px-2 py-1 text-ink" />
+              <Button size="sm" variant="secondary" type="submit">Measure</Button>
+              <span className="w-full text-[11px] text-muted">A dermatoscope shows about 15–25 mm across; or photograph the spot next to a ruler.</span>
+            </form>
+          )}
+          {trust && (
+            <p className={`rounded-2xl p-3 text-sm ${trust.on_target ?? trust.inside >= 0.5 ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300' : 'bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300'}`} data-testid="heat-trust">
+              <b>Heat map check:</b> {Math.round(trust.inside * 100)}% of the heat lies on the spot{trust.spot_share != null ? `, which covers ${Math.round(trust.spot_share * 100)}% of the photo` : ''}{trust.peak_inside ? '; its hottest point is on the spot' : '; its hottest point is off the spot'}. {(trust.on_target ?? trust.inside >= 0.5) ? 'The AI looked at the right place.' : 'The AI also looked at the skin around it: treat the result with more care.'}
+            </p>
+          )}
+        </div>
       </div>
-    </Card>
+    </div>
   )
 }
 
 
-/** Deep analysis, shown open on every lesion result: the heat map (where the AI looked), the spot finder (a box
- *  on each spot) and which everyday skin conditions (acne, ringworm, eczema...) the same photo also resembles. */
+/** 9.11: plain-language reasons for the result. */
+function WhyText({ r, abcd }) {
+  const lines = explainResult(r, abcd)
+  if (!lines.length) return null
+  return (
+    <Card className="p-5" data-testid="why-text">
+      <p className="mb-2 flex items-center gap-2 text-sm font-bold text-ink"><Lightbulb className="h-4 w-4 text-amber-500" /> Why the AI says this</p>
+      <ul className="space-y-1.5 text-sm leading-relaxed text-ink2">{lines.map((t) => <li key={t} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-brand-600" />{t}</li>)}</ul>
+    </Card>
+  )
+}
+
+/** Deep analysis, shown open on every lesion result: the heat map (where the AI looked) with the AI's spot outline,
+ *  the outline and ABCD numbers, the spot finder and which everyday skin conditions the same photo resembles. */
 function DeepAnalysis({ r, preview, can }) {
   const conds = (r.skin_conditions || []).filter((c) => c.probability >= 0.03).slice(0, 5)
+  const outlineOn = r.id && can('lesion_outline')
+  const [abcd, setAbcd] = useState(null)
+  const [fieldMm, setFieldMm] = useState(null)
+  useEffect(() => {
+    if (!outlineOn) return
+    let live = true
+    setAbcd(null)
+    reviewApi.abcde(r.id, fieldMm).then((d) => live && setAbcd(d)).catch(() => live && setAbcd({ available: false }))
+    return () => { live = false }
+  }, [r?.id, outlineOn, fieldMm])
   const views = [
     r.gradcam_image_url && ['heat', 'Heat map', Flame],
+    outlineOn && ['outline', 'Outline & ABCD', ScanSearch],
     r.id && can('spot_finder') && ['spots', 'Spots', Crosshair],
-    conds.length > 0 && ['skin', 'Skin conditions', ScanSearch],
+    conds.length > 0 && ['skin', 'Skin conditions', Sparkles],
   ].filter(Boolean)
   const [view, setView] = useState(views[0]?.[0])
   if (!views.length || !can('deep_analysis')) return null
   const cur = views.some((v) => v[0] === view) ? view : views[0][0]
-  return (
+  const outlines = abcd?.method === 'AI outline' ? abcd.outlines : null
+  return (<>
+    <WhyText r={r} abcd={abcd} />
     <Card className="overflow-hidden" data-testid="deep-analysis">
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4">
         <p className="flex items-center gap-2 text-sm font-bold text-ink"><Microscope className="h-4 w-4 text-accent" /> Deep analysis</p>
@@ -351,8 +407,9 @@ function DeepAnalysis({ r, preview, can }) {
       <div className="p-5 pt-4">
         {cur === 'heat' && (
           <div data-testid="deep-heat">
-            <p className="mb-3 text-xs text-muted">Red and yellow show where the AI looked to decide “{CLASS_META[r.predicted_class].name}”. Drag the slider to compare with the photo.</p>
-            <HeatmapViewer image={preview || r.image_url} heatmap={r.gradcam_image_url} />
+            <p className="mb-3 text-xs text-muted">Red and yellow show where the AI looked to decide “{CLASS_META[r.predicted_class].name}”.{outlines ? ' The dashed cyan line is the spot’s border drawn by the outline AI.' : ''} Drag the slider to compare with the photo.</p>
+            <HeatmapViewer image={preview || r.image_url} heatmap={r.gradcam_image_url} outlines={outlines} label={abcd?.heat_method} />
+            {abcd?.heat_trust && <p className="mt-3 text-center text-xs font-semibold text-ink2" data-testid="heat-trust-short">{Math.round(abcd.heat_trust.inside * 100)}% of the heat is on the spot</p>}
             {(r.top_regions || []).length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {r.top_regions.slice(0, 3).map((g, i) => <Badge key={i} tone="neutral">Area {i + 1} · {(g.share * 100).toFixed(0)}% of the evidence</Badge>)}
@@ -360,6 +417,7 @@ function DeepAnalysis({ r, preview, can }) {
             )}
           </div>
         )}
+        {cur === 'outline' && <AbcdeCheck r={r} preview={preview} d={abcd} fieldMm={fieldMm} setFieldMm={setFieldMm} />}
         {cur === 'spots' && <SpotFinder id={r.id} image={preview || r.image_url} className="!bg-transparent !p-0" />}
         {cur === 'skin' && (
           <div data-testid="deep-skin">
@@ -372,8 +430,9 @@ function DeepAnalysis({ r, preview, can }) {
           </div>
         )}
       </div>
+      {r.id && <ExtraModels image={r.image_url} kind="dermoscopic" />}
     </Card>
-  )
+  </>)
 }
 
 export function Results({ r, preview, onSave, onUpdate }) {
@@ -572,7 +631,7 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
         <ECard dark className="relative overflow-hidden !p-5 animate-pop sm:!p-6" data-testid="ember-skin-result">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#FF4F1A]/25 blur-3xl" />
           <Caption dark className="relative">{IMAGE_TYPES[r.image_type]} · skin photo analysis</Caption>
-          <h2 className="relative mt-1 text-[26px] font-extrabold leading-tight tracking-tight">{unsure ? 'Not sure what this is' : healthy ? 'No visible skin condition' : skinLabel(top.name)}</h2>
+          <h2 className="relative mt-1 text-[26px] font-extrabold leading-tight tracking-tight">{unsure ? 'Not sure: see a doctor' : healthy ? 'No visible skin condition' : skinLabel(top.name)}</h2>
           <p className="relative mt-1 flex items-baseline gap-2 text-white/60">
             <span className="text-[34px] font-extrabold leading-none text-white"><BigNum value={top.probability * 100} decimals={1} suffix="%" /></span>
             <span className="text-[12px] font-medium">{unsure ? 'closest match' : sure === 'sure' ? 'clear match' : 'likely'}{urg ? ` · ${urg.label}` : ''}</span>
@@ -603,7 +662,7 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
               <>
                 {unsure ? (
                   <>
-                    <h2 className="mt-1 text-xl font-bold tracking-tight text-ink" data-testid="result-unsure">Not sure what this is</h2>
+                    <h2 className="mt-1 text-xl font-bold tracking-tight text-ink" data-testid="result-unsure">Not sure: see a doctor</h2>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <Badge tone="amber">Low certainty</Badge>
                       <span className="text-xs text-muted">Closest matches:</span>
@@ -708,6 +767,7 @@ export default function Predict() {
   // free the photo's memory when it is replaced, but not while the Results page still shows it
   useEffect(() => () => { if (preview && getLast().preview !== preview) URL.revokeObjectURL(preview) }, [preview])
 
+  const [helper, setHelper] = useState(false)   // 9.11 live photo helper
   const onDrop = useCallback(async (accepted, rejected) => {
     setReject('')
     if (rejected.length) {
@@ -745,7 +805,7 @@ export default function Predict() {
   }, [location.state]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const clear = () => { setFile(null); setPreview(null); setQuality(null); setPhotoCheck(null); setMeta(EMPTY_META); setOffline(null); reset() }
-  const retake = () => { clear(); if (TOUCH) setTimeout(() => cameraInput.current?.click(), 50); else setTimeout(() => browse(), 50) }
+  const retake = () => { clear(); if (TOUCH) setTimeout(() => (cameraSupported() ? setHelper(true) : cameraInput.current?.click()), 50); else setTimeout(() => browse(), 50) }
   const run = async (force = false) => {
     const r = await predict(file, { ...meta, quality_score: quality?.score, force_dermoscopic: force || undefined })
     if (!r) return
@@ -787,6 +847,7 @@ export default function Predict() {
           <div className="space-y-4 lg:-mr-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pb-1 lg:pr-2">
           <Card className="p-5">
             <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[11px] text-white">1</span> Add a photo</p>
+            {helper && <PhotoHelper onClose={() => setHelper(false)} onPhoto={(f) => { setHelper(false); onDrop([f], []) }} onFallback={() => { setHelper(false); setTimeout(() => cameraInput.current?.click(), 50) }} />}
             <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" data-testid="camera-input"
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onDrop([f], []) }} />
             {!preview ? (
@@ -794,11 +855,17 @@ export default function Predict() {
                 <input {...getInputProps()} />
                 <div className={`grid gap-2 ${TOUCH ? 'grid-cols-3' : 'grid-cols-2'}`}>
                   <AddOption icon={UploadCloud} title="Upload" text={TOUCH ? 'From gallery' : 'JPG or PNG'} onClick={browse} />
-                  {TOUCH && <AddOption icon={Camera} title="Take photo" text="Phone camera" onClick={() => (guideSeen() || !can('photo_guide') ? cameraInput.current?.click() : setGuide(true))} />}
+                  {TOUCH && <AddOption icon={Camera} title="Take photo" text="With photo helper" onClick={() => (!guideSeen() && can('photo_guide') ? setGuide(true) : cameraSupported() ? setHelper(true) : cameraInput.current?.click())} />}
                   <AddOption icon={Video} title="Live camera" text="Real-time check" onClick={() => nav('/live')} />
                 </div>
                 <p className="mt-3 text-center text-xs text-muted">{isDragActive ? 'Drop the image here' : 'or drag a photo here'}</p>
                 <div className="mt-3"><PhotoTips compact /></div>
+                {(can('scalp_check') || can('wound_check')) && (
+                  <div className="mt-3 flex flex-wrap justify-center gap-2" onClick={(e) => e.stopPropagation()} data-testid="other-checks">
+                    {can('scalp_check') && <Link to="/checks?tab=scalp" className="pill-btn !h-9 text-xs"><Scissors className="h-3.5 w-3.5" /> Hair & scalp</Link>}
+                    {can('wound_check') && <Link to="/checks?tab=wound" className="pill-btn !h-9 text-xs"><Bandage className="h-3.5 w-3.5" /> Wound or burn</Link>}
+                  </div>
+                )}
               </div>
             ) : (
               <div>
@@ -812,7 +879,7 @@ export default function Predict() {
               </div>
             )}
             {reject && <p className="mt-3 text-sm text-red-600">{reject}</p>}
-            <PhotoGuide open={guide} onClose={() => { setGuide(false); setTimeout(() => cameraInput.current?.click(), 150) }} />
+            <PhotoGuide open={guide} onClose={() => { setGuide(false); setTimeout(() => (cameraSupported() ? setHelper(true) : cameraInput.current?.click()), 150) }} />
           </Card>
 
           <Card className="p-0">

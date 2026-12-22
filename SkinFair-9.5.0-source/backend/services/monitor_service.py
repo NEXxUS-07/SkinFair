@@ -92,7 +92,14 @@ def health(db) -> dict:
     try:
         from services.ml_service import MLService
         st = MLService.instance().status()
-        checks["model"] = ("ok", f"AI model loaded ({st.get('runtime') or 'ready'})") if st.get("classifier") else ("fail", "AI model not loaded")
+        svc = MLService.instance()
+        if st.get("classifier"):
+            checks["model"] = ("ok", f"AI model loaded ({st.get('runtime') or 'ready'})")
+        elif svc.loading() or time.time() - STARTED < 600:
+            # loading in the background after a start or reload: not a failure, no e-mail
+            checks["model"] = ("warn", "AI model is loading")
+        else:
+            checks["model"] = ("fail", "AI model not loaded" + (f": {svc.error}" if getattr(svc, "error", None) else ""))
     except Exception as e:  # noqa: BLE001
         checks["model"] = ("fail", f"AI model error: {e}")
     try:
@@ -153,9 +160,8 @@ def watch(db) -> tuple[str, dict]:
         from models.db_models import User
         from services import email_service
         admins = db.query(User).filter(User.role == "super_admin", User.is_active.is_(True)).all()
-        text = "SkinFair needs attention: " + "; ".join(f"{k}: {failing[k]}" for k in sent) + \
-            ". Open Admin panel → Monitoring for details."
+        text = "SkinFair needs attention: " + "; ".join(f"{k}: {failing[k]}" for k in sent)
         for a in admins:
-            email_service.send(email_service.security_notice_email(a.email, a.full_name, "SkinFair: something needs attention", text))
+            email_service.send(email_service.system_alert_email(a.email, a.full_name, {k: failing[k] for k in sent}, h))
         log.warning("monitor alert: %s", text)
     return (f"{len(failing)} failing check(s); alerted: {', '.join(sent) or 'none'}", {"failing": failing, "alerted": sent})

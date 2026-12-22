@@ -1,0 +1,271 @@
+{
+  "clinical_photos": {
+    "dataset": {
+      "name": "Fitzpatrick17k (subset with images)",
+      "images": 1237,
+      "per_skin_type": {
+        "1": 59,
+        "2": 246,
+        "3": 344,
+        "4": 349,
+        "5": 181,
+        "6": 58
+      },
+      "malignant": 364
+    },
+    "gate_routing": {
+      "1": {
+        "n": 59,
+        "skin_photo": 0.7457627118644068,
+        "dermoscopic": 0.23728813559322035,
+        "not_skin": 0.01694915254237288
+      },
+      "2": {
+        "n": 246,
+        "skin_photo": 0.8089430894308943,
+        "dermoscopic": 0.1910569105691057,
+        "not_skin": 0.0
+      },
+      "3": {
+        "n": 344,
+        "skin_photo": 0.8866279069767442,
+        "dermoscopic": 0.11046511627906977,
+        "not_skin": 0.0029069767441860465
+      },
+      "4": {
+        "n": 349,
+        "skin_photo": 0.9255014326647565,
+        "dermoscopic": 0.07449856733524356,
+        "not_skin": 0.0
+      },
+      "5": {
+        "n": 181,
+        "skin_photo": 0.9502762430939227,
+        "dermoscopic": 0.049723756906077346,
+        "not_skin": 0.0
+      },
+      "6": {
+        "n": 58,
+        "skin_photo": 0.9655172413793104,
+        "dermoscopic": 0.034482758620689655,
+        "not_skin": 0.0
+      }
+    },
+    "deployed_skin_condition_model": {
+      "overall_auroc": 0.7724720869050767,
+      "threshold": 0.08273763209581375,
+      "auroc_gap": 0.16982748434361328,
+      "worst_auroc": 0.7211981566820278,
+      "sensitivity_gap": 0.24031007751937983,
+      "per_skin_type": {
+        "1": {
+          "n": 59,
+          "malignant": 31,
+          "auroc": 0.7211981566820278,
+          "sensitivity": 0.7419354838709677,
+          "specificity": 0.5714285714285714
+        },
+        "2": {
+          "n": 246,
+          "malignant": 95,
+          "auroc": 0.8142906936214708,
+          "sensitivity": 0.7789473684210526,
+          "specificity": 0.7284768211920529
+        },
+        "3": {
+          "n": 344,
+          "malignant": 101,
+          "auroc": 0.7435521329910768,
+          "sensitivity": 0.6633663366336634,
+          "specificity": 0.7078189300411523
+        },
+        "4": {
+          "n": 349,
+          "malignant": 86,
+          "auroc": 0.748563091343178,
+          "sensitivity": 0.5930232558139535,
+          "specificity": 0.7946768060836502
+        },
+        "5": {
+          "n": 181,
+          "malignant": 45,
+          "auroc": 0.7929738562091503,
+          "sensitivity": 0.6,
+          "specificity": 0.8529411764705882
+        },
+        "6": {
+          "n": 58,
+          "malignant": 6,
+          "auroc": 0.8910256410256411,
+          "sensitivity": 0.8333333333333334,
+          "specificity": 0.7692307692307693
+        }
+      }
+    },
+    "mitigation": {
+      "class_balanced": {
+        "overall_auroc": 0.9005796608889393,
+        "auroc_gap": 0.147066643034385,
+        "worst_auroc": 0.8433179723502304,
+        "sensitivity_gap": 0.22093023255813948,
+        "per_skin_type": {
+          "1": {
+            "n": 59,
+            "malignant": 31,
+            "auroc": 0.8433179723502304,
+            "sensitivity": 0.8709677419354839,
+            "specificity": 0.6071428571428571
+          },
+          "2": {
+            "n": 246,
+            "malignant": 95,
+            "auroc": 0.9130707563611015,
+            "sensitivity": 0.968421052631579,
+            "specificity": 0.7350993377483444
+          },
+          "3": {
+            "n": 344,
+            "malignant": 101,
+            "auroc": 0.8886444199975554,
+            "sensitivity": 0.8712871287128713,
+            "specificity": 0.7695473251028807
+          },
+          "4": {
+            "n": 349,
+            "malignant": 86,
+            "auroc": 0.8679812538686003,
+            "sensitivity": 0.7790697674418605,
+            "specificity": 0.7452471482889734
+          },
+          "5": {
+            "n": 181,
+            "malignant": 45,
+            "auroc": 0.9367647058823529,
+            "sensitivity": 0.9111111111111111,
+            "specificity": 0.8676470588235294
+          },
+          "6": {
+            "n": 58,
+            "malignant": 6,
+            "auroc": 0.9903846153846154,
+            "sensitivity": 1.0,
+            "specificity": 0.8461538461538461
+          }
+        }
+      },
+      "skin_type_balanced": {
+        "overall_auroc": 0.8974988356431655,
+        "auroc_gap": 0.15783410138248855,
+        "worst_auroc": 0.8421658986175115,
+        "sensitivity_gap": 0.22093023255813948,
+        "per_skin_type": {
+          "1": {
+            "n": 59,
+            "malignant": 31,
+            "auroc": 0.8421658986175115,
+            "sensitivity": 0.8709677419354839,
+            "specificity": 0.6071428571428571
+          },
+          "2": {
+            "n": 246,
+            "malignant": 95,
+            "auroc": 0.9158591843848031,
+            "sensitivity": 0.9473684210526315,
+            "specificity": 0.7218543046357616
+          },
+          "3": {
+            "n": 344,
+            "malignant": 101,
+            "auroc": 0.8859960070081082,
+            "sensitivity": 0.8118811881188119,
+            "specificity": 0.7942386831275721
+          },
+          "4": {
+            "n": 349,
+            "malignant": 86,
+            "auroc": 0.863515783888938,
+            "sensitivity": 0.7790697674418605,
+            "specificity": 0.7642585551330798
+          },
+          "5": {
+            "n": 181,
+            "malignant": 45,
+            "auroc": 0.926470588235294,
+            "sensitivity": 0.9111111111111111,
+            "specificity": 0.8529411764705882
+          },
+          "6": {
+            "n": 58,
+            "malignant": 6,
+            "auroc": 1.0,
+            "sensitivity": 1.0,
+            "specificity": 0.9038461538461539
+          }
+        }
+      }
+    },
+    "deployed_malignancy_head": "class_balanced"
+  },
+  "dermoscopic_ham10000": {
+    "method": "Individual Typology Angle of healthy skin around the lesion (Del Bino groups)",
+    "train_distribution": {
+      "very light": 5965,
+      "light": 580,
+      "intermediate": 268,
+      "tan": 149,
+      "brown": 42,
+      "dark": 5
+    },
+    "test_per_group": {
+      "very light": {
+        "n": 1310,
+        "accuracy": 0.8412213740458016,
+        "balanced_accuracy": 0.7173769125030737,
+        "macro_f1": 0.7521892884349761,
+        "melanoma_n": 160,
+        "melanoma_recall": 0.58125
+      },
+      "light": {
+        "n": 102,
+        "accuracy": 0.9705882352941176,
+        "balanced_accuracy": 0.7928571428571428,
+        "macro_f1": 0.8065759637188208,
+        "melanoma_n": 4,
+        "melanoma_recall": 0.75
+      },
+      "intermediate": {
+        "n": 56,
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "melanoma_n": 0,
+        "melanoma_recall": null
+      },
+      "tan": {
+        "n": 24,
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "melanoma_n": 1,
+        "melanoma_recall": 1.0
+      },
+      "brown": {
+        "n": 9,
+        "accuracy": 1.0,
+        "balanced_accuracy": null,
+        "macro_f1": null,
+        "melanoma_n": 0,
+        "melanoma_recall": null
+      },
+      "dark": {
+        "n": 2,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.3333333333333333,
+        "melanoma_n": 1,
+        "melanoma_recall": 0.0
+      }
+    },
+    "accuracy_gap_groups_n30": 0.15877862595419845
+  }
+}

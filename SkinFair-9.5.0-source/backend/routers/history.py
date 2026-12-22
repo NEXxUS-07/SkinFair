@@ -91,9 +91,13 @@ def history(page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)
             date_from: datetime | None = None, date_to: datetime | None = None,
             risk: Literal["high", "medium", "low"] | None = None,
             sort_by: Literal["created_at", "confidence", "predicted_class", "processing_time_ms"] = "created_at",
-            order: Literal["asc", "desc"] = "desc", user_id: uuid.UUID | None = None,
+            order: Literal["asc", "desc"] = "desc", user_id: uuid.UUID | None = None, mine: bool = False,
             db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> HistoryPage:
+    """mine=true (the Results page): only this person's analyses and the cases assigned to them, for admins too;
+    everyone's analyses are in the admin panel."""
     q = _filtered(db, user, search, predicted_class, min_confidence, saved_only, date_from, date_to, risk, user_id)
+    if mine:
+        q = q.filter(or_(Prediction.user_id == user.id, Prediction.assigned_to == user.id))
     total = q.count()
     col = SORTS[sort_by]
     rows = q.order_by(desc(col) if order == "desc" else asc(col)).offset((page - 1) * page_size).limit(page_size).all()
@@ -103,10 +107,12 @@ def history(page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)
 
 @router.get("/export")
 def export_csv(request: Request, search: str | None = None, predicted_class: str | None = None, saved_only: bool = False,
-               user_id: uuid.UUID | None = None,
+               user_id: uuid.UUID | None = None, mine: bool = False,
                db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> StreamingResponse:
-    rows = _filtered(db, user, search, predicted_class, None, saved_only, None, None, None, user_id) \
-        .order_by(desc(Prediction.created_at)).all()
+    q = _filtered(db, user, search, predicted_class, None, saved_only, None, None, None, user_id)
+    if mine:
+        q = q.filter(or_(Prediction.user_id == user.id, Prediction.assigned_to == user.id))
+    rows = q.order_by(desc(Prediction.created_at)).all()
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["id", "created_at", "clinician", "patient_ref", "patient_age", "patient_sex", "lesion_site", "filename",
@@ -154,21 +160,74 @@ class CompareIn(BaseModel):
 
 @router.post("/compare")
 def compare(body: CompareIn, request: Request, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
-    """Measure how a spot changed between two analyses (size, colour, border, asymmetry, colours)."""
+    """Measure how a spot changed between two analyses (ABCDE "E", evolving).
+
+    9.9: with the AI outline model, the later photo is first aligned to the earlier one on the surrounding skin
+    (ml/lesion_evolve.py), which corrects a different camera distance and angle; a scale sticker or ruler in the
+    photos gives sizes in mm. Without the model: the classic measurement (services/lesion_change.py)."""
     from services import change_service, lesion_change
     a, b = (_scope(db, user).filter(Prediction.id == i).first() for i in (body.a, body.b))
     if a is None or b is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Analysis not found")
     if a.created_at > b.created_at:
         a, b = b, a
-    try:
-        r = lesion_change.compare(change_service.photo_path(a), change_service.photo_path(b))
-    except lesion_change.LesionNotFound as e:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from e
+    r = _evolve_ai(a, b, change_service.photo_path(a), change_service.photo_path(b))
+    if r is None:
+        try:
+            r = lesion_change.compare(change_service.photo_path(a), change_service.photo_path(b))
+        except lesion_change.LesionNotFound as e:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from e
+        r["method"] = "image analysis"
     r["days"] = (b.created_at - a.created_at).days
     r["a_id"], r["b_id"] = str(a.id), str(b.id)
     audit(db, request, "prediction.compare", user, target_type="prediction", target_id=b.id, patient_ref=b.patient_ref,
-          details={"verdict": r["verdict"], "other": str(a.id)})
+          details={"verdict": r["verdict"], "other": str(a.id), "method": r.get("method")})
+    return r
+
+
+def _evolve_ai(a: Prediction, b: Prediction, pa, pb) -> dict | None:
+    import json
+    import logging
+
+    from PIL import Image
+
+    from config import settings
+    log = logging.getLogger("skinfair.evolve")
+    try:
+        import auto_scale
+        import lesion_evolve
+        import lesion_outline as lo
+        if not lo.available(settings.MODELS_DIR, "lesion") or not pa or not pb or not pa.exists() or not pb.exists():
+            return None
+        cache = settings.STATIC_DIR / "explanations" / f"{pa.stem}_{pb.stem}_evolve.json"
+        if cache.exists():
+            return json.loads(cache.read_text())
+        ia, ib = Image.open(pa).convert("RGB"), Image.open(pb).convert("RGB")
+        sa, sb = auto_scale.detect(ia), auto_scale.detect(ib)
+        mm_a = sa["mm_per_px"] if sa.get("found") and sa.get("confidence", 0) >= 0.5 else None
+        mm_b = sb["mm_per_px"] if sb.get("found") and sb.get("confidence", 0) >= 0.5 else None
+        r = lesion_evolve.evolve(ia, ib, settings.MODELS_DIR, mm_a, mm_b)
+    except ValueError as e:     # no outline on one photo
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from e
+    except Exception:  # noqa: BLE001 - fall back to the classic measurement
+        log.exception("AI change check failed")
+        return None
+    aligned = r.pop("_aligned", None)
+    if aligned is not None:
+        out = settings.STATIC_DIR / "explanations" / f"{pa.stem}_{pb.stem}_aligned.jpg"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(aligned).save(out, quality=90)
+        r["aligned_url"] = f"/static/explanations/{out.name}"
+    c = r["change"]
+    # the fields the older screen reads
+    r["a"], r["b"] = {"outline": r["outline_a"]}, {"outline": r["outline_b"]}
+    r["change"] = {**c, "size_pct": c["area_pct"], "border_pct": round(100 * (c["border"][1] - c["border"][0]) / max(c["border"][0], 1e-6), 1),
+                   "asymmetry_pts": round(100 * (c["asymmetry"][1] - c["asymmetry"][0]), 1)}
+    r["note"] = ("The later photo was " + r["alignment"] + ". This flags changes for a doctor to look at; it is not a "
+                 "diagnosis.")
+    r["scale"] = {"earlier": mm_a and sa.get("label"), "later": mm_b and sb.get("label")}
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(r, default=str))
     return r
 
 
@@ -244,6 +303,39 @@ def compute_shap(pid: uuid.UUID, db: Session = Depends(get_db), user: User = Dep
         p.gradcam_path = p.gradcam_path or xai["gradcam_url"]
         db.commit()
     return to_response(p)
+
+
+@router.post("/{pid}/outline")
+def lesion_outline(pid: uuid.UUID, mm_per_px: float | None = Query(None, gt=0, le=5), db: Session = Depends(get_db),
+                   user: User = Depends(get_current_user)) -> dict:
+    """9.8: the lesion's outline and the automatic ABCD numbers (and how much of the heat map lies inside it).
+    Cached per analysis and scale; a mm-per-pixel scale (ruler or dermatoscope field of view) gives D in mm."""
+    import json
+
+    from PIL import Image
+
+    from config import settings
+    from services.ml_service import MLService, ModelNotReadyError
+
+    p = _get(db, user, pid)
+    img_file = settings.STATIC_DIR / p.image_path.removeprefix("/static/")
+    if not img_file.exists():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Original image no longer available")
+    key = f"_{mm_per_px:.5f}" if mm_per_px else ""
+    cache = settings.STATIC_DIR / "explanations" / f"{img_file.stem}_outline{key}.json"
+    if cache.exists():
+        try:
+            return json.loads(cache.read_text())
+        except ValueError:
+            pass
+    try:
+        res = MLService.instance().outline(Image.open(img_file).convert("RGB"), "lesion", mm_per_px,
+                                           predicted_class=p.reviewed_class or p.predicted_class)
+    except ModelNotReadyError as e:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(e)) from e
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(res))
+    return res
 
 
 @router.patch("/{pid}", response_model=PredictionResponse)

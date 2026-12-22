@@ -1,0 +1,73 @@
+{
+ "version": "9.9",
+ "split": "by groups of near-identical photos (DINOv2 cosine > 0.92), so no copy is in two parts",
+ "distinct_groups": 448,
+ "classes": [
+  "Alopecia areata (patchy hair loss)",
+  "Pattern, traction or pulling hair loss",
+  "Scalp psoriasis",
+  "Seborrhoeic dermatitis (dandruff)",
+  "Tinea capitis (scalp ringworm)",
+  "Folliculitis and scarring scalp conditions"
+ ],
+ "n_photos": {
+  "train": 424,
+  "validation": 87,
+  "test": 86,
+  "helper_photos_other_body_sites": 532
+ },
+ "added_in_9_9": {
+  "acne_keloidalis_photos": 49,
+  "scalp2_new_photos": 15
+ },
+ "validation": {
+  "scalp_only": 0.692,
+  "with_helper_photos": 0.7109,
+  "helpers_used": true
+ },
+ "epochs": 80,
+ "heads": 5,
+ "test": {
+  "accuracy": 0.7906976744186046,
+  "balanced_accuracy": 0.7913461538461538,
+  "top3_accuracy": 0.8837209302325582,
+  "per_class": {
+   "Alopecia areata (patchy hair loss)": {
+    "precision": 0.9565,
+    "recall": 0.9167,
+    "f1-score": 0.9362,
+    "support": 24.0
+   },
+   "Pattern, traction or pulling hair loss": {
+    "precision": 0.5556,
+    "recall": 1.0,
+    "f1-score": 0.7143,
+    "support": 5.0
+   },
+   "Scalp psoriasis": {
+    "precision": 0.6667,
+    "recall": 0.9231,
+    "f1-score": 0.7742,
+    "support": 13.0
+   },
+   "Seborrhoeic dermatitis (dandruff)": {
+    "precision": 0.5,
+    "recall": 0.4,
+    "f1-score": 0.4444,
+    "support": 10.0
+   },
+   "Tinea capitis (scalp ringworm)": {
+    "precision": 0.7273,
+    "recall": 0.8,
+    "f1-score": 0.7619,
+    "support": 10.0
+   },
+   "Folliculitis and scarring scalp conditions": {
+    "precision": 1.0,
+    "recall": 0.7083,
+    "f1-score": 0.8293,
+    "support": 24.0
+   }
+  }
+ }
+}

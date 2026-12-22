@@ -69,6 +69,30 @@ Both heads are logistic-regression classifiers on frozen CLIP ViT-B/32 embedding
 - **Phone app settings.** Settings → Phone shows the server the phone uses, lets you change it, and (since v9.6) set the clinic's *fixed internet address* the phone falls back to, tested before it is saved. Also app lock with fingerprint or screen lock, instant alerts, and the offline quick check.
 - **Interface.** Light, dark or system theme. A ⌘K / Ctrl+K command palette, a collapsible sidebar, toast notifications, skeleton loading states, and layouts that work on phones.
 
+## What's new in v9.9
+
+- **Hair & scalp check retrained**: balanced accuracy 0.791 (was 0.699), outlines of thinning, flaky and red areas, and treatment options.
+- **Wound check**: severity 0.762 (was 0.751), treatment options, wound-bed colour notes.
+- **Automatic size scale**: printed scale sticker, ruler or coin found in the photo, no tapping needed.
+- **"E" evolving check**: two photos of the same spot are aligned and the change in size, shape and colour is measured.
+- **New Checks screen** with animations, in the phone and desktop apps.
+- **Offline mode** in the phone app: choose where the AI runs (Automatic / On this device / Server only).
+- **Model marketplace**: catalogue, versions, roll back, compare models on the same test photos.
+
+See CHANGELOG.md for the measured numbers.
+
+## What's new in v9.8
+
+* **Lesion outline and automatic ABCD**: the AI draws the exact border of the spot (Jaccard 0.90 against
+  dermatologists' outlines on 1,503 test photos) and measures asymmetry, border, colours and size in mm.
+* **A heat map you can trust**: HiResCAM, chosen by checking seven methods and DINOv2 attention against lesion
+  outlines. The hottest point lands on the spot 71 % of the time (Grad-CAM: 20 %); every result shows how much of the
+  heat is on the spot, and the outline can be drawn over the heat map.
+* **Hair & scalp check**: hair-loss patterns, dandruff, scalp psoriasis, ringworm and folliculitis.
+* **Wound & burn check**: type, severity, outlined area in cm² (tap a ruler or coin) and a healing chart per wound.
+* **Model plugins**: super admins add an ONNX model with a manifest, no rebuild needed.
+* **Animated tour for each role**, light/dark app icon with Android themed-icon support, and a themed start screen.
+
 ## What's new in v9.7.2
 
 * **Google sign-in on phones fixed**: no more "Error 400: invalid_request". Phones use Android's account picker; the

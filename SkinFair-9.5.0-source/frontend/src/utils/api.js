@@ -289,7 +289,7 @@ export const reviewApi = {
   spots: (id) => api.get(`/history/${id}/spots`, { timeout: 60000 }).then((r) => r.data),
   reportPdf: (id) => api.get(`/history/${id}/report.pdf`, { responseType: 'blob', timeout: 60000 }).then((r) => r.data),
   fairness: () => api.get('/reviews/fairness').then((r) => r.data),
-  abcde: (id) => api.get(`/history/${id}/abcde`, { timeout: 30000 }).then((r) => r.data),
+  abcde: (id, fieldMm) => api.get(`/history/${id}/abcde`, { params: fieldMm ? { field_mm: fieldMm } : {}, timeout: 60000 }).then((r) => r.data),
   setSkinType: (id, skin_type) => api.put(`/history/${id}/skin-type`, { skin_type }).then((r) => r.data),
   verifyPublic: (id, c) => api.get(`/public/verify/${id}`, { params: { c } }).then((r) => r.data),
 }
@@ -307,12 +307,16 @@ export const remotecamApi = {
 export const appointmentApi = {
   doctors: () => api.get('/appointments/doctors').then((r) => r.data),
   list: (scope = 'all') => api.get('/appointments', { params: { scope } }).then((r) => r.data),
+  get: (id) => api.get(`/appointments/${id}`).then((r) => r.data),
   request: (body) => api.post('/appointments', body).then((r) => r.data),
   schedule: (id, body) => api.post(`/appointments/${id}/schedule`, body).then((r) => r.data),
   decline: (id, note) => api.post(`/appointments/${id}/decline`, { note }).then((r) => r.data),
   cancel: (id, note) => api.post(`/appointments/${id}/cancel`, { note }).then((r) => r.data),
   done: (id) => api.post(`/appointments/${id}/done`).then((r) => r.data),
   book: (body) => api.post('/appointments/book', body).then((r) => r.data),
+  call: (body) => api.post('/appointments/call', body).then((r) => r.data),
+  slots: (doctorId, days = 7) => api.get('/appointments/slots', { params: { doctor_id: doctorId, days } }).then((r) => r.data),
+  bookSlot: (body) => api.post('/appointments/book-slot', body).then((r) => r.data),
   calendar: (id) => api.get(`/appointments/${id}/calendar.ics`, { responseType: 'blob' }).then((r) => r.data),
 }
 
@@ -357,8 +361,23 @@ export const myDataApi = {
   export: () => api.get('/me/export', { responseType: 'blob', timeout: 300000 }).then((r) => r.data),
 }
 
+export const diaryApi = {
+  list: (userId) => api.get('/diary', { params: { user_id: userId || undefined } }).then((r) => r.data),
+  add: (body) => api.post('/diary', body).then((r) => r.data),
+  remove: (id) => api.delete(`/diary/${id}`),
+}
+
+export const moleApi = {
+  list: (patient_ref) => api.get('/moles', { params: patient_ref ? { patient_ref } : {} }).then((r) => r.data),
+  get: (id) => api.get(`/moles/${id}`).then((r) => r.data),
+  create: (body) => api.post('/moles', body).then((r) => r.data),
+  update: (id, body) => api.patch(`/moles/${id}`, body).then((r) => r.data),
+  remove: (id) => api.delete(`/moles/${id}`),
+}
+
 export const skinApi = {
-  recent: (limit = 1) => api.get('/skin-analyses', { params: { limit } }).then((r) => r.data),
+  recent: (limit = 1, extra = {}) => api.get('/skin-analyses', { params: { limit, ...extra } }).then((r) => r.data),
+  remove: (id) => api.delete(`/skin-analyses/${id}`),
   pdf: (id) => api.get(`/skin-analyses/${id}/pdf`, { responseType: 'blob', timeout: 60000 }).then((r) => r.data),
 }
 
@@ -402,6 +421,34 @@ export const metricsApi = {
   model: () => api.get('/metrics/model').then((r) => r.data),
   reliability: () => api.get('/metrics/reliability').then((r) => r.data),
   health: () => api.get('/health').then((r) => r.data),
+}
+
+const form = (o) => { const f = new FormData(); Object.entries(o).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') f.append(k, v) }); return f }
+// 9.8: hair & scalp, wounds & burns (with the healing chart)
+export const checksApi = {
+  available: () => api.get('/checks/available').then((r) => r.data),
+  scalp: (file) => api.post('/checks/scalp', form({ file }), { timeout: 120000 }).then((r) => r.data),
+  wound: (file, o = {}) => api.post('/checks/wound', form({ file, ...o }), { timeout: 120000 }).then((r) => r.data),
+  wounds: () => api.get('/checks/wounds').then((r) => r.data),
+  removeWound: (id) => api.delete(`/checks/wounds/${id}`),
+  // 9.9: find a scale sticker, ruler or coin (coin_mm = its width) in the photo
+  scale: (file, coin_mm) => api.post('/checks/scale', form({ file, coin_mm }), { timeout: 60000 }).then((r) => r.data),
+}
+// 9.8: extra AI models added by the super admin (ONNX + manifest)
+export const pluginApi = {
+  list: () => api.get('/plugins').then((r) => r.data),
+  upload: (model, manifest) => api.post('/plugins', form({ model, manifest }), { timeout: 600000 }).then((r) => r.data),
+  setEnabled: (id, enabled) => api.patch(`/plugins/${id}`, { enabled }).then((r) => r.data),
+  remove: (id) => api.delete(`/plugins/${id}`),
+  // 9.9 marketplace: catalogues, versions (use one, roll back), compare on labelled photos
+  catalog: () => api.get('/plugins/catalog', { timeout: 30000 }).then((r) => r.data),
+  addSource: (url) => api.post('/plugins/catalog/sources', { url }).then((r) => r.data),
+  removeSource: (url) => api.delete('/plugins/catalog/sources', { params: { url } }).then((r) => r.data),
+  install: (source, key) => api.post('/plugins/catalog/install', { source, key }, { timeout: 600000 }).then((r) => r.data),
+  versions: () => api.get('/plugins/versions').then((r) => r.data),
+  use: (id) => api.post(`/plugins/${id}/use`).then((r) => r.data),
+  compare: (ids, testset) => api.post('/plugins/compare', form({ ids: ids.join(','), testset }), { timeout: 600000 }).then((r) => r.data),
+  run: (image, kind, only) => api.post('/plugins/run', form({ image, kind, only }), { timeout: 120000 }).then((r) => r.data),
 }
 
 export const conditionsApi = {

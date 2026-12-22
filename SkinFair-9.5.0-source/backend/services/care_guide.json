@@ -1,0 +1,120 @@
+{
+ "version": "9.9",
+ "note": "General guidance for adults, from standard first-aid and dermatology advice. Not a prescription: medicines need a pharmacist's or doctor's check (allergies, pregnancy, children, other medicines).",
+ "scalp": {
+  "Alopecia areata (patchy hair loss)": {
+   "about": "Round, smooth patches of hair loss caused by the immune system. Hair often regrows within a year, especially in small patches.",
+   "self_care": ["Small patches often regrow by themselves; take a photo every month to follow them.", "Protect bare skin from the sun with a hat or sunscreen.", "A wig, hairpiece or scarf is fine if it helps you feel better."],
+   "pharmacy": ["Minoxidil 5 % may help regrowth, used together with a doctor's treatment."],
+   "doctor": ["Steroid injections into the patches (the usual first choice for a few patches).", "A strong steroid cream, lotion or foam.", "For wide hair loss, a specialist may offer contact immunotherapy or JAK-inhibitor tablets."],
+   "see_doctor_if": ["Patches spread quickly or join up.", "Eyebrows or eyelashes fall out.", "Nails become pitted or rough."]
+  },
+  "Pattern, traction or pulling hair loss": {
+   "about": "Gradual thinning at the crown or hairline (pattern loss), loss along the edges from tight styles (traction), or broken hairs from pulling (trichotillomania).",
+   "self_care": ["Loosen tight braids, ponytails, buns and extensions; change the parting.", "Avoid hot combs, chemical relaxers and bleaching while hair recovers.", "If you pull your hair, notice when it happens and keep your hands busy; habit-reversal training helps."],
+   "pharmacy": ["Minoxidil foam or solution (5 % for men, 2-5 % for women) on the scalp every day. It takes 4-6 months to show and works only while it is used."],
+   "doctor": ["Men: finasteride tablets.", "Women: spironolactone or low-dose minoxidil tablets from a specialist.", "Blood tests (iron, thyroid) if the hair sheds suddenly.", "For hair pulling: behaviour therapy (habit reversal, CBT)."],
+   "see_doctor_if": ["Hair loss is sudden, patchy or with a red, itchy, scaly or scarred scalp.", "It started after an illness, childbirth or a new medicine."]
+  },
+  "Scalp psoriasis": {
+   "about": "Thick, silvery scales on red, well-marked patches, often past the hairline. Long-lasting but controllable.",
+   "self_care": ["Soften thick scale with olive or coconut oil, leave it on for a few hours or overnight, then wash it out.", "Comb scale out gently; do not pick or scratch it."],
+   "pharmacy": ["Coal-tar shampoo.", "Salicylic-acid shampoo or scalp ointment to lift scale."],
+   "doctor": ["A strong steroid scalp lotion, foam or shampoo (for example clobetasol or betamethasone).", "Calcipotriol with betamethasone gel.", "For severe or widespread psoriasis: light treatment, tablets or injections from a specialist."],
+   "see_doctor_if": ["No better after 4 weeks of treatment.", "Joints are painful, stiff or swollen (psoriatic arthritis).", "It spreads widely on the body."]
+  },
+  "Seborrhoeic dermatitis (dandruff)": {
+   "about": "Greasy, yellowish or white flakes with mild redness and itch. It comes and goes; a yeast on the skin plays a part.",
+   "self_care": ["Wash the hair regularly.", "Leave a medicated shampoo on the scalp for 5 minutes before rinsing."],
+   "pharmacy": ["Ketoconazole 2 % shampoo twice a week for 2-4 weeks, then once a week to keep it away.", "Or selenium sulphide, zinc pyrithione or ciclopirox shampoo."],
+   "doctor": ["A mild steroid scalp lotion for a short time when it is red and itchy.", "Antifungal creams for the face, ears or eyebrows."],
+   "see_doctor_if": ["No better after 4 weeks of medicated shampoo.", "It weeps, crusts or spreads widely.", "A baby's cradle cap spreads or looks sore."]
+  },
+  "Tinea capitis (scalp ringworm)": {
+   "about": "A fungal infection, mostly in children: scaly patches with broken hairs, sometimes a painful swelling (kerion). It does not clear with creams alone.",
+   "self_care": ["Do not share combs, brushes, hats or pillows; wash them in hot water.", "Check others in the home and pets; they may need treatment too.", "Children can go to school once treatment has started."],
+   "pharmacy": ["Ketoconazole or selenium shampoo twice a week reduces spread, but does not cure it on its own."],
+   "doctor": ["Antifungal tablets or syrup for 4-8 weeks (for example terbinafine or griseofulvin), usually after a sample of hair or scale is tested."],
+   "see_doctor_if": ["Always: it needs tablets from a doctor.", "Urgently if there is a painful, swollen, oozing lump (kerion) or fever."]
+  },
+  "Folliculitis and scarring scalp conditions": {
+   "about": "Inflamed hair roots: red bumps or pus spots. Some kinds (lichen planopilaris, folliculitis decalvans, acne keloidalis) can leave scars where hair does not grow back.",
+   "self_care": ["Do not shave the area closely; avoid tight hats and helmets rubbing on it.", "Wash gently; a warm compress for 10 minutes eases sore spots.", "Do not squeeze spots."],
+   "pharmacy": ["An antiseptic wash (chlorhexidine or benzoyl peroxide) on the area."],
+   "doctor": ["Antibiotic lotion or tablets for bacterial folliculitis; antifungal treatment for the yeast kind.", "Scarring hair loss needs a dermatologist early: steroid creams or injections, doxycycline or hydroxychloroquine can stop it spreading.", "Acne keloidalis: steroid creams or injections, and avoiding close shaves."],
+   "see_doctor_if": ["Hair loss with shiny, smooth or scarred skin.", "Painful boils, spreading redness or fever.", "Spots keep coming back."]
+  }
+ },
+ "wound": {
+  "Burn": {
+   "self_care": ["Cool the burn under cool running water for 20 minutes (up to 3 hours after the burn).", "Take off rings, watches and tight clothing near it, unless stuck to the skin.", "Cover it loosely with cling film or a clean, non-fluffy cloth.", "Do not put ice, butter, toothpaste or oil on it; do not burst blisters."],
+   "pharmacy": ["Paracetamol or ibuprofen for pain.", "A non-stick or hydrogel burn dressing for a small, shallow burn."],
+   "doctor": ["Special burn dressings (for example silver dressings) and a tetanus booster if needed.", "Deep burns may need a skin graft."],
+   "see_doctor_if": ["The burn is larger than the person's palm, deep (white, leathery or charred) or painless.", "It is on the face, hands, feet, genitals or over a joint.", "It is a chemical or electrical burn, or the person is a child, elderly or pregnant."]
+  },
+  "Cut": {
+   "self_care": ["Press firmly with a clean cloth for 10 minutes to stop the bleeding.", "Rinse with clean running water, pat dry and cover with a plaster or dressing.", "Change the dressing daily or when wet."],
+   "pharmacy": ["Wound-closure strips for a small cut whose edges come together easily."],
+   "doctor": ["Stitches, glue or strips, best within 6-8 hours.", "A tetanus booster if your last one was more than 10 years ago or the cut is dirty."],
+   "see_doctor_if": ["Bleeding does not stop after 10 minutes of firm pressure.", "The cut is deep, gaping, on the face or a joint, or something is stuck in it.", "Numbness or weakness beyond the cut."]
+  },
+  "Abrasion (graze)": {
+   "self_care": ["Rinse out all dirt and grit with clean running water.", "Keep it moist with petroleum jelly under a non-stick dressing; it heals faster and scars less than a dry scab.", "Change the dressing daily."],
+   "pharmacy": ["Hydrocolloid dressings for a clean graze."],
+   "doctor": ["Cleaning out grit that is stuck in the skin (it can leave a 'tattoo').", "A tetanus booster if needed."],
+   "see_doctor_if": ["Grit or dirt cannot be washed out.", "The graze is very large or deep.", "Signs of infection: spreading redness, warmth, pus, fever."]
+  },
+  "Laceration (torn wound)": {
+   "self_care": ["Press firmly to stop the bleeding and raise the part if you can.", "Rinse gently with clean water and cover."],
+   "pharmacy": ["Sterile dressings to cover it until it is seen."],
+   "doctor": ["Cleaning and closing with stitches, glue or strips, best within 6-8 hours.", "A tetanus booster if needed."],
+   "see_doctor_if": ["Most torn wounds should be checked the same day.", "Urgently if bleeding does not stop, the wound is deep or from a bite, or fingers are numb."]
+  },
+  "Bruise": {
+   "self_care": ["A cold pack wrapped in a cloth for 15-20 minutes, a few times on the first day.", "Rest and raise the part; after 2 days, warmth can help.", "It changes colour as it heals (purple, green, yellow) over about 2 weeks."],
+   "pharmacy": ["Paracetamol for pain."],
+   "doctor": ["Checks for a broken bone or a clotting problem if needed."],
+   "see_doctor_if": ["Bruises appear without a reason, or very easily.", "You take blood thinners, or the bruise follows a head injury.", "Severe pain and swelling, or you cannot move the part."]
+  },
+  "Pressure ulcer (bed sore)": {
+   "self_care": ["Change position at least every 2 hours in bed, and shift weight every 15-30 minutes in a chair.", "Use a pressure-relieving mattress or cushion.", "Keep the skin clean and dry; eat enough protein and drink enough."],
+   "pharmacy": ["Barrier cream for skin exposed to moisture."],
+   "doctor": ["A nurse grades the sore, cleans it and chooses dressings (foam, hydrocolloid).", "Removing dead tissue and treating infection."],
+   "see_doctor_if": ["Any open sore or skin that stays red after pressure is taken off.", "Black tissue, a bad smell, pus or fever."]
+  },
+  "Diabetic foot ulcer": {
+   "self_care": ["Keep weight off the foot as much as possible.", "Check both feet every day, including between the toes.", "Keep blood sugar in your target range."],
+   "pharmacy": ["Do not treat it yourself with corn plasters or strong antiseptics."],
+   "doctor": ["Your diabetes foot team: off-loading boot, removing dead skin, dressings.", "Antibiotics if infected; checks of blood flow to the foot."],
+   "see_doctor_if": ["Soon for any diabetic foot wound.", "Urgently if the foot is red, hot or swollen, smells, has black skin, or you have a fever."]
+  },
+  "Venous leg ulcer": {
+   "self_care": ["Raise your legs above the level of your heart for 30 minutes, 3-4 times a day.", "Walk regularly; avoid standing still for long.", "Moisturise the skin around it."],
+   "pharmacy": ["Simple non-stick dressings until it is seen."],
+   "doctor": ["Compression bandages or stockings, after a nurse checks the blood flow (ABPI test).", "Treatment of varicose veins."],
+   "see_doctor_if": ["Any leg wound not healing within 2 weeks.", "Spreading redness, more pain, a bad smell or fever."]
+  },
+  "Surgical wound": {
+   "self_care": ["Keep it clean and dry for the first 48 hours; after that, a shower is usually fine. Pat it dry.", "Do not soak it (bath, swimming) until it has healed.", "Follow your surgeon's advice on dressings and stitch removal."],
+   "pharmacy": ["Paracetamol for pain if allowed by your surgeon."],
+   "doctor": ["Your surgical team or practice nurse checks the wound and removes stitches or clips."],
+   "see_doctor_if": ["Spreading redness, warmth, swelling or pus.", "The wound opens, bleeds or smells.", "Fever or feeling unwell."]
+  },
+  "Normal skin (no wound)": {
+   "self_care": ["No wound was recognised. Photograph the wound straight on, filling most of the frame, in good light."],
+   "pharmacy": [],
+   "doctor": [],
+   "see_doctor_if": []
+  }
+ },
+ "severity": {
+  "Mild": "Usually heals with home care. Check it every few days.",
+  "Moderate": "Have a nurse, pharmacist or doctor look at it in the next few days.",
+  "Severe": "See a doctor or nurse today."
+ },
+ "tissue": {
+  "black": "Black (dead) tissue is seen: this needs a nurse or doctor; do not try to remove it yourself.",
+  "yellow": "A lot of yellow tissue (slough) is seen: it may need cleaning by a nurse to heal.",
+  "red": "Mostly red, moist tissue: this is usually healthy healing tissue."
+ }
+}

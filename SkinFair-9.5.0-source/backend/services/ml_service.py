@@ -120,6 +120,11 @@ class MLService:
             self._loaded.set()
         if settings.ENV != "test":
             threading.Thread(target=self._warm_first_request, name="model-warmup", daemon=True).start()
+            # 9.10: a failed first load (memory or disk busy right after start-up) is retried by itself, twice
+            if not self.is_ready() and getattr(self, "_auto_retries", 0) < 2:
+                self._auto_retries = getattr(self, "_auto_retries", 0) + 1
+                log.warning("models did not load (%s): trying again in 15 s (%d/2)", self.error, self._auto_retries)
+                threading.Timer(15, self.reload_in_background).start()
 
     def load_in_background(self) -> threading.Thread:
         """Start loading the models without blocking start-up: the app answers at once and the first analysis
@@ -331,9 +336,21 @@ class MLService:
             member = self.onnx["member"].probs(x, tta) if self.onnx.get("member") and self.ensemble and _switch("dino") else None
             w_m = self.ensemble[0][1] if member is not None else 0.0
             p = (main * self.main_weight + (member * w_m if member is not None else 0)) / (self.main_weight + w_m)
-            for model, size, w_x in self.onnx.get("extra") or []:   # e.g. the ISIC 2019 model at 384 px
-                xs = x if size == self.explainer.size else preprocess(img, size).numpy()
-                p = p * (1 - w_x) + model.probs(xs, tta) * w_x
+            outs, replaced = [], False
+            for model, size, w_x, crop in self.onnx.get("extra") or []:   # e.g. the 9.10 ConvNeXt + DINOv2 models
+                replaced = replaced or w_x >= 0.99
+                if crop:
+                    w, h = img.size
+                    k = min(w, h)
+                    xs = preprocess(img.crop(((w - k) // 2, (h - k) // 2, (w - k) // 2 + k, (h - k) // 2 + k)), size).numpy()
+                else:
+                    xs = x if size == self.explainer.size else preprocess(img, size).numpy()
+                q = model.probs(xs, tta)
+                outs.append(q)
+                p = p * (1 - w_x) + q * w_x
+            if replaced and len(outs) >= 2:
+                # 9.11: the extras replaced the old pair, so "do the models agree" and the range use the new pair
+                main, member = outs[0], outs[1]
             if self.temperature != 1.0:
                 z = np.log(np.clip(p, 1e-8, 1)) / self.temperature
                 p = np.exp(z - z.max()) / np.exp(z - z.max()).sum()
@@ -384,6 +401,23 @@ class MLService:
                 log.exception("spot finder failed")
         out["processing_time_ms"] = int((time.perf_counter() - t) * 1000)
         log.info("screen -> %s (%d ms)", out["image_type"], out["processing_time_ms"])
+        return out
+
+    def extra_available(self, name: str) -> bool:
+        return self.screener is not None and self.screener.extra_available(name)
+
+    def extra_check(self, img: Image.Image, name: str) -> dict:
+        """9.8 hair & scalp (name="scalp") or wound type and severity (name="wound") on the screener's features."""
+        if not self.wait_ready() or self.screener is None:
+            raise ModelNotReadyError(self.error or "model not loaded")
+        if not self.screener.extra_available(name):
+            raise ModelNotReadyError(f"{name} model not installed")
+        t = time.perf_counter()
+        with self._infer_lock:
+            out = self.screener.extra(img, name)
+            gate = self.screener.route(img, locate=False)
+        out["image_type"] = gate.get("image_type")
+        out["processing_time_ms"] = int((time.perf_counter() - t) * 1000)
         return out
 
     def is_ready(self) -> bool:
@@ -482,7 +516,7 @@ class MLService:
             p, main, member = self._probs_detail(img, tta=True)
             # each model's own opinion, for the probability range shown to the user ("60-75 % likely")
             opinions = [np.asarray(main, dtype=np.float64)] + ([np.asarray(member, dtype=np.float64)] if member is not None else [])
-            if self.clip_head and self.screener is not None and _switch("clip"):
+            if self.clip_head and self.clip_head[2] > 0 and self.screener is not None and _switch("clip"):
                 W, b, w = self.clip_head
                 e = embedding if embedding is not None else self.screener.embed(img).numpy()[0]
                 z = np.asarray(e, dtype=np.float32) @ W.T + b
@@ -538,6 +572,31 @@ class MLService:
                 _, regions = self.explainer.shap_map(img, out / f"{stem}_shap.png")
                 res.update(shap_url=f"/static/explanations/{stem}_shap.png", top_regions=regions)
         log.info("explain %s (shap=%s) in %d ms", stem, shap, (time.perf_counter() - t) * 1000)
+        return res
+
+    def outline(self, img: Image.Image, kind: str = "lesion", mm_per_px: float | None = None,
+                predicted_class: str | None = None) -> dict:
+        """Lesion / wound outline with the automatic ABCD numbers (ml/lesion_outline.py). For a lesion with a known
+        class it also says how much of the heat map falls inside the outline ("heat_trust")."""
+        import lesion_outline as lo
+
+        if not lo.available(settings.MODELS_DIR, kind):
+            raise ModelNotReadyError(f"{kind} outline model not installed")
+        t = time.perf_counter()
+        res = lo.analyse(img, settings.MODELS_DIR, kind, mm_per_px, threads=max(1, settings.TORCH_THREADS // 2))
+        mask = res.pop("_mask", None)
+        if kind == "lesion" and mask is not None and predicted_class and self.wait_ready(5) and self.explainer:
+            import ml_config
+            try:
+                with self._infer_lock:
+                    cam = self.explainer.cam_array(img, ml_config.CLASS_TO_IDX[predicted_class])
+                if cam is not None:
+                    import numpy as np
+                    small = np.asarray(Image.fromarray(mask * 255).resize(cam.shape[::-1], Image.NEAREST)) > 127
+                    res["heat_trust"] = lo.heat_trust(cam, small)
+            except Exception:   # the outline is still useful without the trust number
+                log.exception("heat trust failed")
+        res["processing_time_ms"] = int((time.perf_counter() - t) * 1000)
         return res
 
     def live(self, img: Image.Image) -> dict:

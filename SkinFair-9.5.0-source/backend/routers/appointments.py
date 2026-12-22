@@ -90,6 +90,109 @@ def list_(scope: Literal["all", "upcoming", "requests", "past"] = "all", db: Ses
     return [_out(db, a, me) for a in rows]
 
 
+def _zone():
+    from zoneinfo import ZoneInfo
+    from config import settings
+    try:
+        return ZoneInfo(settings.CLINIC_TZ)
+    except Exception:  # noqa: BLE001
+        return timezone.utc
+
+
+def _slots(db: Session, doctor: User, days: int = 7) -> list[datetime]:
+    """Free slots for a doctor in the next `days` days, inside clinic hours, not overlapping a booked check-up."""
+    from config import settings
+    tz, step = _zone(), max(10, settings.BOOKING_SLOT_MIN)
+    start_s, end_s = (settings.BOOKING_HOURS.split("-") + ["17:00"])[:2]
+    h0, m0 = (int(x) for x in start_s.split(":"))
+    h1, m1 = (int(x) for x in end_s.split(":"))
+    open_days = {int(d) for d in settings.BOOKING_DAYS.split(",") if d.strip().isdigit()}
+    t0 = now()
+    booked = [(a.scheduled_at if a.scheduled_at.tzinfo else a.scheduled_at.replace(tzinfo=timezone.utc), a.duration_min or step)
+              for a in db.query(Appointment).filter(Appointment.doctor_id == doctor.id, Appointment.status == "scheduled",
+                                                    Appointment.scheduled_at.isnot(None),
+                                                    Appointment.scheduled_at > t0 - timedelta(hours=2)).all()]
+    out = []
+    local_today = t0.astimezone(tz).date()
+    for d in range(days + 1):
+        day = local_today + timedelta(days=d)
+        if day.weekday() not in open_days:
+            continue
+        cur = datetime(day.year, day.month, day.day, h0, m0, tzinfo=tz)
+        end = datetime(day.year, day.month, day.day, h1, m1, tzinfo=tz)
+        while cur + timedelta(minutes=step) <= end:
+            u = cur.astimezone(timezone.utc)
+            if u > t0 + timedelta(minutes=30) and not any(b <= u < b + timedelta(minutes=dur) or u <= b < u + timedelta(minutes=step)
+                                                           for b, dur in booked):
+                out.append(u)
+            cur += timedelta(minutes=step)
+    return out
+
+
+@router.get("/slots")
+def slots(doctor_id: uuid.UUID, days: int = 7, db: Session = Depends(get_db), me: User = Depends(get_current_user)) -> dict:
+    """9.11: free time slots of one doctor, for booking a check-up directly."""
+    doctor = db.get(User, doctor_id)
+    if doctor is None or not doctor.is_active or doctor.role not in DOCTOR_ROLES:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Doctor not found")
+    from config import settings
+    return {"doctor": {"id": str(doctor.id), "name": doctor.full_name}, "timezone": settings.CLINIC_TZ,
+            "slot_min": settings.BOOKING_SLOT_MIN, "slots": [s.isoformat() for s in _slots(db, doctor, max(1, min(days, 30)))]}
+
+
+class SlotIn(BaseModel):
+    doctor_id: uuid.UUID
+    at: datetime
+    mode: Literal["in_person", "video", "phone"] = "in_person"
+    prediction_id: uuid.UUID | None = None
+    reason: str | None = Field(None, max_length=1000)
+
+
+@router.post("/book-slot", status_code=201)
+def book_slot(body: SlotIn, request: Request, db: Session = Depends(get_db), me: User = Depends(get_current_user)) -> dict:
+    """9.11: a patient books a free slot of a doctor; it is booked at once (no request step). The doctor is told."""
+    from config import settings
+    doctor = db.get(User, body.doctor_id)
+    if doctor is None or not doctor.is_active or doctor.role not in DOCTOR_ROLES:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Choose a doctor from the list")
+    p = _get(db, me, body.prediction_id) if body.prediction_id else None
+    if p is not None and p.user_id != me.id and not is_admin(me):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only the patient can book a check-up on this result")
+    at = body.at if body.at.tzinfo else body.at.replace(tzinfo=timezone.utc)
+    if not any(abs((s - at).total_seconds()) < 60 for s in _slots(db, doctor, 30)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "That time is no longer free. Choose another slot.")
+    if db.query(Appointment).filter(Appointment.patient_id == me.id, Appointment.status == "scheduled",
+                                    Appointment.scheduled_at > now()).count() >= 5:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "You already have 5 upcoming check-ups")
+    a = Appointment(prediction_id=p.id if p else None, patient_id=me.id, doctor_id=doctor.id, status="scheduled",
+                    reason=clean_text(body.reason, 1000, multiline=True) or None, mode=body.mode, scheduled_at=at,
+                    duration_min=settings.BOOKING_SLOT_MIN, reminded=False,
+                    location=f"https://meet.jit.si/SkinFair-{secrets.token_urlsafe(12)}" if body.mode == "video" else None)
+    db.add(a)
+    db.commit()
+    audit(db, request, "appointment.book_slot", me, target_type="appointment", target_id=a.id,
+          details={"doctor": doctor.email, "at": at.isoformat()})
+    local = at.astimezone(_zone()).strftime("%a %d %b %Y, %H:%M")
+    tell(db, [doctor.id], {"type": "appointment.scheduled", "id": str(a.id), "by_id": str(me.id)},
+         "New check-up booked", f"{me.full_name} booked {local} ({MODES[body.mode]}).", "/appointments",
+         "See the appointment", email_always=True, sender=me.id)
+    return _out(db, a, me)
+
+
+@router.get("/{aid}")
+def one(aid: uuid.UUID, db: Session = Depends(get_db), me: User = Depends(get_current_user)) -> dict:
+    """One check-up, for the in-app video consult (9.10): its room link, the case and the people in it."""
+    a = _visible(db, me).filter(Appointment.id == aid).first()
+    if a is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Appointment not found")
+    out = _out(db, a, me)
+    p = db.get(Prediction, a.prediction_id) if a.prediction_id else None
+    if p is not None and out["case"]:
+        out["case"].update({"confidence": p.confidence, "lesion_site": p.lesion_site, "created_at": p.created_at,
+                            "risk": CLASS_INFO[p.predicted_class][1], "notes": p.notes})
+    return out
+
+
 class RequestIn(BaseModel):
     prediction_id: uuid.UUID | None = None
     doctor_id: uuid.UUID | None = None
@@ -191,7 +294,7 @@ def book(body: BookIn, request: Request, db: Session = Depends(get_db), me: User
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Only admins and doctors can book check-ups")
     from services.clinic_service import clinic_user_ids, is_global
     patient = db.get(User, body.patient_id)
-    if patient is None or not patient.is_active or (not is_global(me) and patient.id not in set(clinic_user_ids(me))):
+    if patient is None or not patient.is_active or (not is_global(me) and patient.clinic_id != me.clinic_id):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Choose a patient from your clinic")
     doctor = db.get(User, body.doctor_id) if body.doctor_id else (me if _is_doctor(me) else None)
     if doctor is None or not doctor.is_active or not _is_doctor(doctor):
@@ -219,6 +322,47 @@ def book(body: BookIn, request: Request, db: Session = Depends(get_db), me: User
         tell(db, [doctor.id], {"type": "appointment.scheduled", "id": str(a.id), "by_id": str(me.id)},
              "Check-up booked for you", f"{patient.full_name}, {when.strftime('%a %d %b %Y, %H:%M')} UTC ({MODES[mode]}).",
              "/appointments", "See the appointment")
+    return _out(db, a, me)
+
+
+class CallIn(BaseModel):
+    user_id: uuid.UUID | None = None          # staff: the patient to call. Patients: leave empty (their care team)
+    prediction_id: uuid.UUID | None = None
+
+
+@router.post("/call", status_code=201)
+def call(body: CallIn, request: Request, db: Session = Depends(get_db), me: User = Depends(get_current_user)) -> dict:
+    """9.11 instant video call: a private video room right now, between a patient and a doctor/admin of their clinic.
+    It is saved as a video appointment (so it opens in the in-app consult screen next to the case); the other person
+    is told on the bell, live, on the phone and by e-mail with a "Join" link."""
+    from routers.messages import _staff_ids, assigned_doctor
+    from services.clinic_service import is_global
+    if _is_doctor(me) or is_admin(me):
+        patient = db.get(User, body.user_id) if body.user_id else None
+        if patient is None or not patient.is_active or patient.id == me.id or \
+                (not is_global(me) and patient.clinic_id != me.clinic_id):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Choose a patient from your clinic")
+        doctor, other = me, patient
+    else:
+        patient = me
+        doctor = assigned_doctor(db, me.id)
+        if doctor is None or not doctor.is_active:
+            staff = [db.get(User, i) for i in _staff_ids(db, me)]
+            staff = sorted([u for u in staff if u and u.is_active and _is_doctor(u)], key=lambda u: (u.role != "clinician", u.full_name or ""))
+            doctor = staff[0] if staff else None
+        if doctor is None:
+            raise HTTPException(status.HTTP_409_CONFLICT, "No doctor is available for a video call yet")
+        other = doctor
+    p = _get(db, me, body.prediction_id) if body.prediction_id else None
+    a = Appointment(prediction_id=p.id if p else None, patient_id=patient.id, doctor_id=doctor.id, status="scheduled",
+                    reason="Video call", mode="video", scheduled_at=now(), duration_min=20,
+                    location=f"https://meet.jit.si/SkinFair-{secrets.token_urlsafe(12)}", reminded=True)
+    db.add(a)
+    db.commit()
+    audit(db, request, "appointment.call", me, target_type="appointment", target_id=a.id, details={"with": other.email})
+    tell(db, [other.id], {"type": "appointment.call", "id": str(a.id), "by_id": str(me.id)},
+         f"Video call from {me.full_name}", f"{me.full_name} is waiting for you in a video call now.",
+         f"/consult/{a.id}", "Join the video call", email_always=True, sender=me.id)
     return _out(db, a, me)
 
 

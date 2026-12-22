@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Activity, BarChart3, Clock, Download, HeartPulse, ShieldCheck } from 'lucide-react'
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Button, Card, CardHeader, ErrorAlert, PageHeader, Segmented, Skeleton } from '../components/ui'
 import useAsync from '../hooks/useAsync'
 import useChartTheme from '../hooks/useChartTheme'
@@ -50,6 +50,23 @@ export default function Analytics() {
               </ResponsiveContainer>
             </div>
           </Card>
+          {d.accuracy_weeks?.length > 0 && (
+            <Card data-testid="accuracy-over-time">
+              <CardHeader icon={BarChart3} title="AI accuracy over time" subtitle="Per week: how often doctors agreed with the AI (reviewed cases), and the share of photos the AI was not sure about" />
+              <div className="h-64 p-4">
+                <ResponsiveContainer>
+                  <LineChart data={d.accuracy_weeks.map((w) => ({ ...w, agreement: w.agreement == null ? null : Math.round(w.agreement * 100), not_sure: w.not_sure_share == null ? null : Math.round(w.not_sure_share * 100) }))}>
+                    <CartesianGrid stroke={t.grid} vertical={false} />
+                    <XAxis dataKey="week" {...axis} tickFormatter={(v) => v.slice(5)} />
+                    <YAxis {...axis} domain={[0, 100]} unit="%" width={40} />
+                    <Tooltip contentStyle={t.tooltip} formatter={(v, n) => [`${v}%`, n]} />
+                    <Line type="monotone" dataKey="agreement" name="Doctors agreed" stroke="#10b981" strokeWidth={2.5} connectNulls dot />
+                    <Line type="monotone" dataKey="not_sure" name="Not sure" stroke="#f59e0b" strokeWidth={2} strokeDasharray="4 3" connectNulls dot />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          )}
           <div className="grid gap-6 lg:grid-cols-3">
             <Card>
               <CardHeader title="Risk mix" />

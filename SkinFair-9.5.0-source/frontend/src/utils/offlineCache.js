@@ -34,6 +34,17 @@ export function recall(cfg) {
 export function forgetAll() {
   try { JSON.parse(localStorage.getItem(INDEX) || '[]').forEach((k) => localStorage.removeItem(PREFIX + k)); localStorage.removeItem(INDEX) } catch { /* ignore */ }
 }
+/** 9.11: the offline copy belongs to one account. When someone else signs in on this phone it is wiped first, so
+ * they never see the last person's saved results (also when the old session expired without signing out). */
+export function ownedBy(userId) {
+  try {
+    const OWNER = 'skinfair_off_owner'
+    if (!userId) return
+    const was = localStorage.getItem(OWNER)
+    if (was && was !== String(userId)) forgetAll()
+    localStorage.setItem(OWNER, String(userId))
+  } catch { /* ignore */ }
+}
 export function setOffline(v) { if (v !== offlineNow) { offlineNow = v; listeners.forEach((f) => f(v)) } }
 export const isOfflineNow = () => offlineNow
 export function onOffline(f) { listeners.add(f); return () => listeners.delete(f) }

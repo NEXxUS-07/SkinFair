@@ -1,0 +1,122 @@
+{
+ "version": "9.9",
+ "split": "by groups of near-identical photos (DINOv2 cosine > 0.92), so no copy is in two parts",
+ "distinct_groups": 888,
+ "classes": [
+  "Burn",
+  "Cut",
+  "Abrasion (graze)",
+  "Laceration (torn wound)",
+  "Bruise",
+  "Pressure ulcer (bed sore)",
+  "Diabetic foot ulcer",
+  "Venous leg ulcer",
+  "Surgical wound",
+  "Normal skin (no wound)"
+ ],
+ "n_photos": {
+  "train": 1102,
+  "validation": 236,
+  "test": 226
+ },
+ "epochs": 80,
+ "validation_balanced_accuracy": 0.785204378954379,
+ "heads": 5,
+ "test": {
+  "accuracy": 0.8938053097345132,
+  "balanced_accuracy": 0.8962432300768464,
+  "top3_accuracy": 0.9690265486725663,
+  "per_class": {
+   "Burn": {
+    "precision": 0.8571,
+    "recall": 0.9231,
+    "f1-score": 0.8889,
+    "support": 13.0
+   },
+   "Cut": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 4.0
+   },
+   "Abrasion (graze)": {
+    "precision": 0.8333,
+    "recall": 0.8333,
+    "f1-score": 0.8333,
+    "support": 12.0
+   },
+   "Laceration (torn wound)": {
+    "precision": 0.7778,
+    "recall": 0.7,
+    "f1-score": 0.7368,
+    "support": 10.0
+   },
+   "Bruise": {
+    "precision": 1.0,
+    "recall": 0.8947,
+    "f1-score": 0.9444,
+    "support": 19.0
+   },
+   "Pressure ulcer (bed sore)": {
+    "precision": 0.898,
+    "recall": 0.88,
+    "f1-score": 0.8889,
+    "support": 50.0
+   },
+   "Diabetic foot ulcer": {
+    "precision": 0.8696,
+    "recall": 0.8889,
+    "f1-score": 0.8791,
+    "support": 45.0
+   },
+   "Venous leg ulcer": {
+    "precision": 0.9189,
+    "recall": 0.9714,
+    "f1-score": 0.9444,
+    "support": 35.0
+   },
+   "Surgical wound": {
+    "precision": 0.871,
+    "recall": 0.871,
+    "f1-score": 0.871,
+    "support": 31.0
+   },
+   "Normal skin (no wound)": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 7.0
+   }
+  }
+ },
+ "severity_validation": {
+  "photo_only": 0.8299,
+  "with_tissue": 0.8205,
+  "tissue_weight": 0.0
+ },
+ "severity_test": {
+  "accuracy": 0.7920353982300885,
+  "balanced_accuracy": 0.7616849968873209,
+  "top3_accuracy": 1.0,
+  "per_class": {
+   "Mild": {
+    "precision": 0.6923,
+    "recall": 0.72,
+    "f1-score": 0.7059,
+    "support": 25.0
+   },
+   "Moderate": {
+    "precision": 0.7051,
+    "recall": 0.6962,
+    "f1-score": 0.7006,
+    "support": 79.0
+   },
+   "Severe": {
+    "precision": 0.8689,
+    "recall": 0.8689,
+    "f1-score": 0.8689,
+    "support": 122.0
+   }
+  }
+ }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Camera, ChevronRight, Lock, ScanSearch, Sun } from 'lucide-react'
-import Logo from './Logo'
+import Logo, { LogoMark } from './Logo'
 import { DotArt } from './EmberKit'
 import { useTheme } from '../context/ThemeContext'
 import { APP_VERSION } from '../utils/version'
@@ -65,7 +65,7 @@ function EmberWelcome({ onDone }) {
     <div className={`fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[rgb(var(--canvas))] px-6 pb-[calc(1.5rem+var(--sab,0px))] pt-[calc(1.25rem+var(--sat,0px))] text-ink ${leaving ? 'intro-out' : ''}`} role="dialog" aria-modal="true" aria-label="Welcome to SkinFair" data-testid="ember-welcome">
       <div className="intro-glow pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full bg-[#FF4F1A]/20 blur-3xl" aria-hidden="true" />
       <div {...rise(0)}><div className="relative flex items-center justify-between">
-        <span className="text-[22px] font-extrabold tracking-tight">SkinFair<sup className="text-[13px]">°</sup></span>
+        <span className="flex items-center gap-2.5"><LogoMark className="h-9 w-9 lg:h-10 lg:w-10" /><span className="text-[22px] font-extrabold tracking-tight">SkinFair<sup className="text-[13px]">°</sup></span></span>
         <span className="text-[12px] text-muted">Version {APP_VERSION.split('.').slice(0, 2).join('.')}</span>
       </div></div>
       <div {...rise(120)}><div className="relative mt-5 rounded-[30px] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04),0_20px_40px_-28px_rgba(0,0,0,.35)] [background-image:radial-gradient(rgb(0_0_0/.06)_1px,transparent_1px)] [background-size:12px_12px] dark:bg-[rgb(var(--surface))]">

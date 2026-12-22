@@ -15,3 +15,7 @@ release-9.7.0/
 release-9.7.1/
 release-9.7.2/
 *.prev
+
+# release downloads (sent to the owner, too big for git) and design previews
+release-*/
+design-*/

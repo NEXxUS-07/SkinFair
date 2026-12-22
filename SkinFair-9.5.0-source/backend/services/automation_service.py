@@ -320,6 +320,11 @@ def email_retry(db: Session) -> tuple[str, dict]:
     return (f"re-sent {r['sent']} of {r['due']} queued e-mail(s)" if r["due"] else "no e-mails waiting for a retry"), r
 
 
+def _store_updates(db: Session) -> tuple[str, dict]:
+    from routers.plugins import store_updates
+    return store_updates(db)
+
+
 JOBS: dict[str, JobDef] = {j.key: j for j in (
     JobDef("email_retry", "E-mail retries",
            "Re-sends e-mails that failed (server down, network error) after 5, 15, 60 and 180 minutes, then marks "
@@ -362,6 +367,9 @@ JOBS: dict[str, JobDef] = {j.key: j for j in (
     JobDef("data_retention", "Data retention",
            "Once a day deletes patient photos and chat messages older than the limits set in Admin panel -> Data, "
            "after a safety backup. Does nothing until an admin sets a limit.", 24 * 60, True, _data_retention, True),
+    JobDef("model_store_updates", "Model store updates",
+           "Once a day looks in the online model store for newer versions of the installed AI models and tells the "
+           "super admins (they decide whether to install).", 24 * 60, True, _store_updates, True),
     JobDef("model_health", "Model health check", "Checks that the classifiers are loaded and reloads them if not.",
            60, True, model_health, True),
     JobDef("upload_retention", "Upload retention",

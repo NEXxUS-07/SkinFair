@@ -1,7 +1,7 @@
 import QrCard from '../components/QrCard'
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
-import { Activity, Bell, Camera, Clock, Fingerprint, Globe2, Info, Languages, Mail, CheckCircle2, Copy, Download, Inbox, KeyRound, Laptop, Loader2, LogOut, MailWarning, Monitor, Moon, Palette, ShieldCheck, Smartphone, Sun, UserRound , Volume2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
+import { Activity, Bell, Camera, Cpu, Clock, Fingerprint, Globe2, Info, Languages, Mail, CheckCircle2, Copy, Download, Inbox, KeyRound, Laptop, Loader2, LogOut, MailWarning, Monitor, Moon, Palette, ShieldCheck, Smartphone, Sun, UserRound , Volume2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 import { PasswordMeter, passwordScore } from '../components/AuthShell'
 import Avatar from '../components/Avatar'
 import { Badge, Button, Card, CardHeader, EmptyState, ErrorAlert, PageHeader, Skeleton, Tabs } from '../components/ui'
@@ -16,6 +16,7 @@ import { createPasskey, passkeyError, passkeysSupported } from '../utils/webauth
 import { desktop, isDesktop } from '../utils/desktop'
 import { ONLINE_SERVER, biometricAvailable, biometricEnabled, getServer, homeServer, instantAlertsOn, isNative, setBiometric, setHomeServer, setInstantAlerts, setServer, startBackgroundCheck, unlockWithBiometric } from '../utils/native'
 import { fmtDate, timeAgo } from '../utils/classes'
+import { getEngine, setEngine } from '../utils/deviceChecks'
 import { WEIGHTS, ZOOM_MAX, ZOOM_MIN, getWeight, getZoom, onDisplayChange, setWeight, setZoom, zoomBy } from '../utils/display'
 import { deviceTimeZone, setTimeSettings, timeZones, tzOptions, useNow, useTimeSettings } from '../utils/clock'
 
@@ -457,6 +458,11 @@ function Notifications() {
   const [sounds, setSounds] = useState(soundsOn)
   return (
     <div className="space-y-6">
+    <Card className="flex flex-wrap items-center justify-between gap-3 p-5" data-testid="tour-again">
+      <div><p className="font-bold text-ink">Quick tour</p><p className="text-sm text-muted">The short animated tour for your account type.</p></div>
+      <Button variant="secondary" onClick={() => window.dispatchEvent(new Event('sf-show-tour'))}><RotateCcw className="h-4 w-4" /> Show the tour again</Button>
+    </Card>
+    <EngineCard />
     <Card>
       <CardHeader icon={Volume2} title="Sounds and alerts on this device" subtitle="Live notifications pop up on this device and your phone. Alerts from the care team always show full screen." />
       <div className="divide-y divide-line/70 px-5">
@@ -940,6 +946,31 @@ function Phone() {
         <div className="p-5"><Button variant="secondary" onClick={() => window.location.assign('/quick-check')}>Open the offline quick check</Button></div>
       </Card>
     </div>
+  )
+}
+
+const ENGINES = [
+  ['auto', 'Automatic', 'The server AI (all models, heat map, saved results); this device when the server cannot be reached.'],
+  ['device', 'On this device', 'Always check on this phone or computer: works with no connection, fewer models.'],
+  ['server', 'Server only', 'Always use the server; nothing runs on this device.'],
+]
+
+/** 9.9: where the hair & scalp and wound checks run (the offline models are inside the Android and desktop apps). */
+function EngineCard() {
+  const [v, setV] = useState(getEngine())
+  return (
+    <Card data-testid="engine-card">
+      <CardHeader icon={Cpu} title="Where the AI runs" subtitle="For the hair & scalp and wound checks. The offline models are built into the app." />
+      <div className="grid gap-2 p-5 sm:grid-cols-3" role="radiogroup">
+        {ENGINES.map(([k, t, d]) => (
+          <button key={k} type="button" role="radio" aria-checked={v === k} onClick={() => { setEngine(k); setV(k) }} data-testid={`engine-${k}`}
+            className={`rounded-2xl p-4 text-left ring-1 transition ${v === k ? 'bg-accent-soft ring-brand-500' : 'bg-subtle ring-line hover:ring-brand-300'}`}>
+            <p className="text-sm font-bold text-ink">{t}</p>
+            <p className="mt-1 text-xs text-muted">{d}</p>
+          </button>
+        ))}
+      </div>
+    </Card>
   )
 }
 

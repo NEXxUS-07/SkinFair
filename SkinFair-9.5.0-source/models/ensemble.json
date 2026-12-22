@@ -11,7 +11,7 @@
   ],
   "clip_head": {
     "file": "clip_head.npz",
-    "weight": 0.25,
+    "weight": 0.0,
     "val_bal_acc": 0.7708
   },
   "panderm": {
@@ -23,19 +23,22 @@
   },
   "combined": {
     "members": [
-      "EfficientNet-B0",
-      "DINOv2",
-      "CLIP head",
-      "PanDerm head"
+      "ConvNeXt-Tiny",
+      "DINOv2 ViT-S/14"
     ],
-    "val_bal_acc": 0.8099,
-    "test_bal_acc": 0.7738,
-    "test_melanoma_recall": 0.7349,
-    "test_acc": 0.853,
-    "before_test_bal_acc": 0.7631,
-    "tuned_by": "ml/tune_ensemble.py"
+    "test_acc": 0.8576,
+    "test_bal_acc": 0.7876,
+    "test_melanoma_recall": 0.8193,
+    "test_acc_argmax": 0.8802,
+    "test_bal_acc_argmax": 0.786,
+    "test_macro_auc": 0.9842,
+    "answered_share": 0.863,
+    "test_acc_when_sure": 0.9283,
+    "test_bal_acc_when_sure": 0.8567,
+    "note": "test_acc and test_bal_acc are the app as deployed (melanoma threshold 0.23). When sure: the 86% of photos the AI answers; the rest get 'Not sure: see a doctor'.",
+    "tuned_by": "validation only; HAM10000 test (1,503) scored once"
   },
-  "melanoma_threshold": 0.21,
+  "melanoma_threshold": 0.23,
   "dino_isic2019": {
     "extra_head_weight": 0.15,
     "test_effnet_dino_bal_acc": {
@@ -48,5 +51,54 @@
     },
     "source": "results/isic2019_dino.json",
     "version": "9.7.0"
+  },
+  "v910": {
+    "members": [
+      "ConvNeXt-Tiny (fine-tuned, centre crop)",
+      "DINOv2 ViT-S/14 (fine-tuned, centre crop)"
+    ],
+    "blend": "50/50 (models/onnx/onnx_config.json extra)",
+    "chosen_on": "validation (1,503 HAM10000 photos); test scored once",
+    "source": "user-supplied checkpoints, sha256 checked against their ensemble-report.json",
+    "test_app_path": {
+      "argmax": {
+        "acc": 0.8802,
+        "bal_acc": 0.786,
+        "mel_recall": 0.6747
+      },
+      "with_melanoma_threshold_0.23": {
+        "acc": 0.8576,
+        "bal_acc": 0.7876,
+        "mel_recall": 0.8193
+      }
+    },
+    "test_9.9_app": {
+      "argmax": {
+        "acc": 0.8583,
+        "bal_acc": 0.7165,
+        "mel_recall": 0.5783
+      },
+      "with_melanoma_threshold_0.21": {
+        "acc": 0.8397,
+        "bal_acc": 0.7315,
+        "mel_recall": 0.8253
+      }
+    },
+    "clip_head": "weight 0: it lowered the validation score with the new models",
+    "rollback": "copy ensemble_v99.json and onnx/onnx_config_v99.json back"
+  },
+  "combined_9_9": {
+    "members": [
+      "EfficientNet-B0",
+      "DINOv2",
+      "CLIP head",
+      "PanDerm head"
+    ],
+    "val_bal_acc": 0.8099,
+    "test_bal_acc": 0.7738,
+    "test_melanoma_recall": 0.7349,
+    "test_acc": 0.853,
+    "before_test_bal_acc": 0.7631,
+    "tuned_by": "ml/tune_ensemble.py"
   }
 }

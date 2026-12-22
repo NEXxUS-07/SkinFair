@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
@@ -35,10 +35,14 @@ const Report = lazy(() => import('./pages/Report'))
 const Referral = lazy(() => import('./pages/Referral'))
 const FindCare = lazy(() => import('./pages/FindCare'))
 const Timeline = lazy(() => import('./pages/Timeline'))
+const Moles = lazy(() => import('./pages/Moles'))
+const Diary = lazy(() => import('./pages/Diary'))
+const Checks = lazy(() => import('./pages/Checks'))
 const LiveCamera = lazy(() => import('./pages/LiveCamera'))
 const AdminConsole = lazy(() => import('./pages/admin/AdminConsole'))
 const Reviews = lazy(() => import('./pages/Reviews'))
 const Appointments = lazy(() => import('./pages/Appointments'))
+const Consult = lazy(() => import('./pages/Consult'))
 const Messages = lazy(() => import('./pages/Messages'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const Analytics = lazy(() => import('./pages/Analytics'))
@@ -101,6 +105,8 @@ function PublicOnly({ children }) {
 
 export default function App() {
   const loc = useLocation()
+  // 9.11: this web layer has drawn its first screen (login, connect or app): tell the updater it works
+  useEffect(() => { const t = setTimeout(() => import('./utils/ota').then((m) => m.otaReady()).catch(() => {}), 1500); return () => clearTimeout(t) }, [])
   // Android app: choose the server first (the offline quick check works without one)
   if (isNative && !getServer() && !['/connect', '/quick-check'].includes(loc.pathname)) return <Navigate to="/connect" replace />
   return (
@@ -136,10 +142,14 @@ export default function App() {
         <Route path="care" element={<Protected feature="care_finder"><FindCare /></Protected>} />
         <Route path="reviews" element={<Reviews />} />
         <Route path="appointments" element={<Appointments />} />
+        <Route path="consult/:id" element={<Consult />} />
         <Route path="messages" element={<Messages />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="timeline" element={<Timeline />} />
+        <Route path="moles" element={<Moles />} />
+        <Route path="diary" element={<Diary />} />
+        <Route path="checks" element={<Checks />} />
         <Route path="phone-camera" element={<Lazy><PhoneCamera /></Lazy>} />
         <Route path="live" element={<Navigate to="/predict?mode=live" replace />} />
         <Route path="library" element={<Library />} />

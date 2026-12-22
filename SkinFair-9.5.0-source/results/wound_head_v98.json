@@ -1,0 +1,115 @@
+{
+ "split": "by groups of near-identical photos (DINOv2 cosine > 0.92), so no copy is in two parts",
+ "distinct_groups": 888,
+ "classes": [
+  "Burn",
+  "Cut",
+  "Abrasion (graze)",
+  "Laceration (torn wound)",
+  "Bruise",
+  "Pressure ulcer (bed sore)",
+  "Diabetic foot ulcer",
+  "Venous leg ulcer",
+  "Surgical wound",
+  "Normal skin (no wound)"
+ ],
+ "n_photos": {
+  "train": 1102,
+  "validation": 236,
+  "test": 226
+ },
+ "epochs": 80,
+ "validation_balanced_accuracy": 0.785204378954379,
+ "test": {
+  "accuracy": 0.8938053097345132,
+  "balanced_accuracy": 0.8962432300768464,
+  "top3_accuracy": 0.9734513274336283,
+  "per_class": {
+   "Burn": {
+    "precision": 0.8571,
+    "recall": 0.9231,
+    "f1-score": 0.8889,
+    "support": 13.0
+   },
+   "Cut": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 4.0
+   },
+   "Abrasion (graze)": {
+    "precision": 0.8333,
+    "recall": 0.8333,
+    "f1-score": 0.8333,
+    "support": 12.0
+   },
+   "Laceration (torn wound)": {
+    "precision": 0.7778,
+    "recall": 0.7,
+    "f1-score": 0.7368,
+    "support": 10.0
+   },
+   "Bruise": {
+    "precision": 1.0,
+    "recall": 0.8947,
+    "f1-score": 0.9444,
+    "support": 19.0
+   },
+   "Pressure ulcer (bed sore)": {
+    "precision": 0.898,
+    "recall": 0.88,
+    "f1-score": 0.8889,
+    "support": 50.0
+   },
+   "Diabetic foot ulcer": {
+    "precision": 0.8696,
+    "recall": 0.8889,
+    "f1-score": 0.8791,
+    "support": 45.0
+   },
+   "Venous leg ulcer": {
+    "precision": 0.9189,
+    "recall": 0.9714,
+    "f1-score": 0.9444,
+    "support": 35.0
+   },
+   "Surgical wound": {
+    "precision": 0.871,
+    "recall": 0.871,
+    "f1-score": 0.871,
+    "support": 31.0
+   },
+   "Normal skin (no wound)": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 7.0
+   }
+  }
+ },
+ "severity_test": {
+  "accuracy": 0.7964601769911505,
+  "balanced_accuracy": 0.7508418067372208,
+  "top3_accuracy": 1.0,
+  "per_class": {
+   "Mild": {
+    "precision": 0.6296,
+    "recall": 0.68,
+    "f1-score": 0.6538,
+    "support": 25.0
+   },
+   "Moderate": {
+    "precision": 0.726,
+    "recall": 0.6709,
+    "f1-score": 0.6974,
+    "support": 79.0
+   },
+   "Severe": {
+    "precision": 0.873,
+    "recall": 0.9016,
+    "f1-score": 0.8871,
+    "support": 122.0
+   }
+  }
+ }
+}

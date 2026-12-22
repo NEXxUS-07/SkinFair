@@ -14,6 +14,7 @@ os.environ["ENV"] = "test"                    # e-mails are delivered synchronou
 os.environ["DATA_DIR"] = str(_TMP)
 os.environ["STATIC_DIR"] = str(BACKEND / "static")
 os.environ["SMTP_HOST"] = ""
+os.environ["MODEL_STORE_URL"] = ""          # no network in tests (the store test sets its own)
 os.environ["APPROVE_NEW_PHONES_DEFAULT"] = "0"   # tests of the phone app sign in freely; test_device_approval switches it on
 os.environ["AUTOMATION_ENABLED"] = "0"
 # the app has no built-in account; tests create a known admin (super admin) on start

@@ -2,17 +2,26 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-import { existsSync } from 'fs'
+import { existsSync, readFileSync, writeFileSync } from 'fs'
+import { resolve } from 'path'
 
 const API = process.env.VITE_PROXY_TARGET || 'http://localhost:8000'
 // Push notifications are switched on in the phone app only when it is built with a Firebase google-services.json
 // (registering without it would crash the app on Android).
 const PUSH = existsSync('android/app/google-services.json')
+// 9.11 over-the-air updates: every build gets an id; the server offers dist/ as an update bundle with this id, and
+// the phone app takes it when its own id is different (and its native app is new enough)
+const WEB_BUILD = `${JSON.parse(readFileSync('package.json', 'utf8')).version}-${Date.now().toString(36)}`
+const MIN_NATIVE = 91100    // versionCode of the oldest Android app this web bundle runs on (native plugins it needs)
+const buildInfo = () => ({ name: 'sf-build-info', closeBundle() {
+  writeFileSync(resolve('dist', 'build.json'), JSON.stringify({ build: WEB_BUILD, min_native: MIN_NATIVE }))
+} })
 
 export default defineConfig({
-  define: { __PUSH_ENABLED__: JSON.stringify(PUSH) },
+  define: { __PUSH_ENABLED__: JSON.stringify(PUSH), __WEB_BUILD__: JSON.stringify(WEB_BUILD) },
   plugins: [
     react(),
+    buildInfo(),
     VitePWA({
       registerType: 'prompt', // the UI shows "new version available - Reload"
       injectRegister: false,

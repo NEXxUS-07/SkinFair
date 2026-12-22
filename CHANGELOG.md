@@ -1,5 +1,86 @@
 # Changelog
 
+## 9.11.0
+
+### Added
+- **Online / offline icon** in the top bar: green "Online" when the clinic server answers, red "Offline" when not, plus an amber "Offline analysis" button when the on-device models are installed.
+- **Video call button**: "Video call now" for patients (calls their care team) and a green call button for staff on a patient's chat and on analyses. It opens the consult room straight away and e-mails the other person a link. New menu item "Video call".
+- **Book a check-up**: the patient chooses a doctor, video or in person, and a free 30-minute slot (clinic hours 09:00-17:00, Monday-Saturday, Asia/Kolkata; change with `BOOKING_HOURS`, `BOOKING_DAYS`, `BOOKING_SLOT_MIN`, `CLINIC_TZ`). A slot that is taken is no longer offered.
+- **Skin diary** (`/diary`, migration 0026): every day, itch and pain from 0 to 10, symptoms, treatments, a note and an optional mole from the mole map; a chart of the last 30 entries. Doctors of the same clinic can read it.
+- **"Not sure: see a doctor" answer**: when the AI is unsure (and the result is not high risk), the headline says so and gives its best guess underneath.
+- **"Why the AI says this"**: a short plain explanation under each result: the top two answers, the ABCD signs, what the heat map shows, why it is unsure, and notes for darker skin.
+- **New app icon and look**: an ember-orange icon with the white loop and the SkinFair mark at the top left. It is used for the phone app (adaptive, round and themed icons, and the notification icon), the desktop app, the browser favicon, the start screens (black, with the icon and an ember glow), the welcome and sign-in screens and the logo inside the app (`scripts/make_icons_911.py` makes them all from one drawing).
+- **Live photo helper**: "Take photo" opens a full-screen camera with three lights, for light, focus and distance. The button turns green when all three are good. Photos are taken at the camera's full resolution (a real still photo where the phone allows it). "Phone camera" opens the normal camera instead, and is offered if the live camera cannot start.
+- **Over-the-air updates for the phone app**: from 9.11 on, the phone app gets new screens and fixes from your clinic server (the desktop app) without a new APK.
+  - It only ever moves to a newer build, never to an older server's.
+  - It downloads in the background and switches only when the app is next opened, never in the middle of a task.
+  - If the new version does not start, the phone goes back to the previous one by itself and does not try that build again.
+  - The SHA-256 check catches a broken download. It does not protect against a tampered server, because the check comes from the same server.
+  - Each update is about 100 MB, because it includes the on-device AI models, so the first one takes a while on mobile data.
+  - New native features (plugins, permissions) still need a new APK.
+- **Review queue sorted by urgency**: cases with the highest chance of melanoma or BCC come first, then cases where the AI was not sure, with "Urgent" and "AI not sure" labels.
+- **Admin chart "AI accuracy over time"**: by week, how often doctors agreed with the AI and how often it was not sure.
+- **E-mails show the sender's profile photo**: small and round, with a short pop-in animation (none if the phone asks for reduced motion). It falls back to initials when there is no photo.
+
+### Changed
+- **AI uncertainty re-calibrated for the 9.10 model** (thresholds chosen on validation, then tested once on 1,503 HAM10000 photos). The AI answers 86.3% of photos and is **92.8% accurate on those** (balanced 85.7%). For the 13.7% it marks "not sure", accuracy is 57.8%, so these are the photos a doctor should check. It catches 48% of all errors. Overall accuracy is unchanged: 85.8% with the melanoma safety threshold, 88.0% without it.
+- **Dashboard values** show the real model name (ConvNeXt-Tiny + DINOv2), "Accuracy when sure" and "Melanomas found". Metrics and fairness numbers were recomputed for the 9.10 model.
+- **Skin tone fairness** (HAM10000 test): the accuracy gap between skin tone groups dropped from 0.159 to 0.142. There are only 11 photos of brown or dark skin, which is too few to judge.
+- **Psoriasis, eczema, acne and fungal infection** were already part of the skin-photo check (24 conditions) and are unchanged.
+- Tested a third model (EfficientNetV2) in the blend: it did not improve the test score (balanced 77.1% vs 76.7%, melanoma found 82.5% vs 83.7%), so it was not added.
+
+### Fixed
+- **Skin-photo analyses of other users** no longer appear on a phone after someone else signs in on it (the saved offline copy now belongs to one account). The Results page shows only your own analyses. Update the desktop app too, because a 9.9 server ignores this.
+- **Booking an appointment for a patient** failed with a server error for clinicians. Fixed.
+
+## 9.10.0
+
+### Added
+- **Mole map** (`/moles`, `routers/moles.py`, migration 0025): pin each mole on the 3D body (tap the body, or choose an area), link its analyses and see its photos and whether its risk went up or down. Clinicians and admins choose a patient to see that patient's body. Phones with 3 GB of memory or less show the flat body map, which has no pins; the list of pins still works.
+- **Video consult inside the app** (`/consult/:id`): the private Jitsi room next to the case (photo, AI result, notes), with a timer and "Finish consult" for the doctor. The phone app asks for camera and microphone.
+- **Message admin after an analysis**: staff can send their own result to the admins with one tap (quick messages included).
+- **Offline sync for scalp and wound checks**: when the server cannot be reached they are queued on the phone and sent when it is back, like lesion analyses.
+- **Online model store**: admins can add a web catalogue (`MODEL_STORE_URL`, off until published); the daily "Model store updates" job tells the super admins about newer model versions. Plugins can ask for a centre crop (`"resize": "crop"`). `ml/tools/build_store.py` packs a store for a GitHub release.
+- **New main skin AI model**: ConvNeXt-Tiny + DINOv2 ViT-S/14 (fine-tuned on the SkinFair ISIC 2019 split, from the owner's Google Drive; SHA-256 checked), 50/50, centre crop, full precision ONNX. On the held-out HAM10000 test set (1,503 photos, scored once, settings chosen on validation): accuracy 88.0% (9.9: 85.8%), balanced accuracy 78.6% (71.7%). With the melanoma safety threshold 0.23: accuracy 85.8% (9.9: 84.0%), balanced 78.8% (73.2%), melanoma recall 81.9% (82.5%). The 92% target was not reached. The CLIP head is switched off (it lowered the validation score). Undo: copy `models/ensemble_v99.json` and `models/onnx/onnx_config_v99.json` back.
+- **Kaggle GPU training** (`ml/kaggle/train_kaggle.py`): full fine-tuning with mixup, EMA and 8-view TTA, ONNX export, and teacher-student distillation for a faster phone model. Not run yet: the Kaggle account gave no GPU.
+
+### Fixed
+- **AI engine crash on first start**: the desktop app now restarts the analysis engine by itself (up to 3 times in 3 minutes) and reloads the window, instead of asking you to restart the app; a failed model load is also retried by itself after 15 s.
+
+### Changed
+- **System alert e-mail**: a clear alert with a status table, what to do and server details; no alert while the AI model is still loading after a restart.
+- **Message e-mails show the message**: when a doctor or admin writes (chat or case chat), the e-mail quotes the text (or the diagnosis), so it can be read without opening the app.
+- **Compact e-mails**: every e-mail has a slim header, a bold title, one "Sent by" line, a one-line patient strip and one button; no large ID cards or images, so it is quick to recognise on a phone.
+- **Results page shows only your own analyses**; admins see everyone's in Admin panel -> Analyses, with delete buttons (lesion and skin-photo analyses, photos removed too).
+
+## 9.9.0
+
+### Added
+- **Hair & scalp check, retrained.** More scalp photos (acne keloidalis added to "Folliculitis and scarring", new photos from an open scalp set after removing copies) and photos of the same conditions on other body sites as extra training material (kept only because they raised the validation score, 0.692 → 0.711). Test (86 photos, near-identical photos kept on one side): balanced accuracy **0.791** (9.8: 0.699), accuracy 0.791, top-3 0.884.
+- **Scalp area outlines**: thinning/bare areas (shown when hair covers at least a fifth of the photo), flaky areas and redness are outlined on the photo, with their share of the scalp, each layer switchable (`ml/scalp_areas.py`). This is an image-analysis estimate, not a trained model, and the screen says so.
+- **Treatment options for scalp and wound results** (`services/care_guide.json`): at home, pharmacy, what a doctor may offer, and when to see a doctor, for every scalp and wound class, plus notes on severity and on black/yellow/red wound-bed colour.
+- **Wound severity** retrained (mild / moderate / severe), test balanced accuracy **0.762** (9.8: 0.751); wound type 0.896. Wound-bed colour numbers were tested as an extra input (weights 0, 0.5, 1, 2): on validation they did not help (0.821 without vs at most 0.792 with), so the model does not use them; the colours are still measured and shown, and drive the care notes.
+- **Automatic size scale** (`ml/auto_scale.py`, `POST /api/checks/scale`): finds a printed SkinFair scale sticker (ArUco marker, 20 mm; print from `GET /api/checks/scale-sticker.svg`), a ruler (tick spacing) or a coin (when its diameter is given). Used by the wound check and Outline & ABCD when no two points are tapped. Checked on 63 real wound photos without a scale: 0 false finds; sticker within 1 %, coin within 3 % on test pictures.
+- **"E" evolving check** (`ml/lesion_evolve.py`, `POST /api/history/compare`): the later photo is aligned to the earlier one on the surrounding skin (SIFT/ORB + RANSAC), both spots are outlined by the AI, and the change in area, diameter (mm with a scale), asymmetry, border and colour (ΔE 2000) is shown, with an overlay slider in Timeline. On 80 HAM10000 pairs with known changes: aligned 84 %, growth found in 97 % of aligned pairs, median growth +55 % (true +56 %), stable pairs flagged 14 %.
+- **New Checks screen** in the New analysis layout (upload / take photo / scale sticker tiles, tips, drag and drop), with animated hair-and-scalp and wound art, a scanning animation, area overlays and a treatment card. Same screen in the phone and desktop apps.
+- **Offline mode in the phone app**: Settings → "Where the AI runs" (Automatic / On this device / Server only). The main spot model, the scalp and wound checks and the spot/wound outlines run on the phone (ONNX, `ml/train_phone_extra.py`) when the server cannot be reached or when chosen. On-phone test scores: scalp balanced accuracy 0.733 (server 0.791), wound type 0.783 (server 0.896), severity 0.821 (server 0.762). The scalp area outlines and the automatic scale need the server.
+- **Model marketplace for super admins**: a catalogue (built-in, plus https catalogue addresses) with each model's measured scores, one-click install with a SHA-256 check, every install kept as a version, "Use this version" to roll back, and side-by-side comparison on the built-in held-out test photos or an uploaded zip (balanced accuracy decides).
+
+## 9.8.0
+
+### Added
+- **Lesion outline (segmentation) and automatic ABCD.** A U-Net (EfficientNet-B0 encoder, ONNX, `ml/train_lesion_seg.py`) trained on the 10,015 dermatologist-drawn HAM10000 lesion outlines draws the border of the spot. HAM10000 test (1,503 photos): Jaccard 0.902, Dice 0.944, thresholded Jaccard 0.887. From the outline the app measures asymmetry (folded along both axes), border irregularity and notches, dermoscopy colours and the diameter (mm when the photo's width is entered). Warning thresholds were tuned on 168 melanomas vs 300 moles (`results/abcd_calibration.json`). Shown in Deep analysis → "Outline & ABCD" (`GET /api/history/{id}/abcde?field_mm=`, `POST /api/history/{id}/outline`).
+- **Trustworthy heat map.** Seven heat-map methods and the DINOv2 model's own attention were checked against 300 dermatologist outlines (`ml/eval_heatmaps.py`, `ml/eval_dino_attention.py`, `results/heatmap_eval.json`). HiResCAM is now used: hottest point on the spot 71 % of the time (Grad-CAM until 9.7: 20 %), 34 % of the heat on the spot (was 18 %, less than the spot's 26 % share of the photo), IoU 0.40 (was 0.14). DINOv2 attention: 38 % / 32 % / 0.35. Each result says how much of the heat lies on the outlined spot, and the outline can be drawn over the heat map. The photo and heat map are now stretched to the same square, so the layers line up exactly.
+- **Hair & scalp check** (`POST /api/checks/scalp`): alopecia areata, pattern/traction hair loss, scalp psoriasis, seborrhoeic dermatitis (dandruff), tinea capitis, folliculitis and scarring conditions, on the CLIP + DINOv2 features with 3 heads (`ml/train_extra_conditions.py`, DermNet scalp photos). Test (77 photos, near-identical photos kept on one side of the split): accuracy 0.714, balanced accuracy 0.699, top-3 0.883.
+- **Wound & burn check** (`POST /api/checks/wound`): wound type (burn, cut, graze, laceration, bruise, pressure, diabetic and venous ulcer, surgical wound) and severity; the wound's outline (U-Net trained on the Foot Ulcer Segmentation Challenge and Medetec photos, `ml/train_wound_seg.py`), its area in cm² when two points of a ruler or coin are tapped, rough wound-bed colours, and a healing chart per named wound (`GET /api/checks/wounds`). Test, near-identical photos kept together: wound type accuracy 0.894 (balanced 0.896, top-3 0.974, 226 photos), severity balanced accuracy 0.751; wound outline Dice 0.802 / Jaccard 0.709 on the 200 FUSeg 2021 validation photos.
+- **Model plugins**: a super admin adds an ONNX image model with a manifest (labels, input size, normalisation, kinds of photo) in Admin → Model plugins. It is tested on upload, starts switched off, and once on shows as "Extra models" on matching results (`/api/plugins`). Only the model graph is uploaded; no code runs.
+- **Animated tour for each role** (patient, doctor, admin, researcher), shown once per role; Settings → "Show the tour again".
+- **Light and dark app icon** (Android adaptive icon follows the theme, with a monochrome layer for Android 13+ themed icons), a dark-theme start screen with a white logo tile, and a theme-aware browser icon.
+- New per-role switches: Lesion outline, Hair and scalp check, Wound and burn check, Welcome tour, Extra models.
+
+### Changed
+- Scalp and wound test scores are measured with near-identical photos kept together: the open wound dataset holds many copies of the same wound (888 distinct out of 1,564), and a plain random split had scored 0.976.
+
 ## 9.7.2
 
 ### Fixed

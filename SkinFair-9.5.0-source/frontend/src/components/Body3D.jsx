@@ -29,7 +29,7 @@ const SPOTS = {
   foot: [[0.1, 0.04, 0.15], [-0.1, 0.04, 0.15]],
 }
 // the same sites on the 3D figure avatar (shorter, chubbier proportions with a big head)
-const FIGURE_SPOTS = {
+export const FIGURE_SPOTS = {
   scalp: [[0, 1.8, 0.02]],
   face: [[0, 1.44, 0.2]],
   ear: [[0.205, 1.47, 0.0], [-0.205, 1.47, 0.0]],
@@ -45,7 +45,9 @@ const FIGURE_SPOTS = {
 }
 const ALIASES = { trunk: ['chest', 'abdomen', 'back'], acral: ['hand', 'foot'] }
 
-export default function Body3D({ sites = [], selected, onSelect, latestSite, focusSite, height = 'h-[460px] sm:h-[520px]', startLayer = 'avatar', fill = false }) {
+export default function Body3D({ sites = [], selected, onSelect, latestSite, focusSite, height = 'h-[460px] sm:h-[520px]', startLayer = 'avatar', fill = false, pins = null, placing = false, onPlace, onPin, selectedPin, onClearPin }) {
+  // mole map: pins are placed on the 3D figure, so it stays on that body (other layers have other proportions)
+  const pinMode = Array.isArray(pins)
   const host = useRef(null)
   const api = useRef(null)
   const [view, setView] = useState('front')
@@ -54,7 +56,7 @@ export default function Body3D({ sites = [], selected, onSelect, latestSite, foc
   const [focused, setFocused] = useState(null) // { site, info }
   const [look, setLook] = useState(loadAvatar)
   const [editing, setEditing] = useState(false)
-  const spots = layer === 'avatar' && look.kind !== 'cartoon' ? FIGURE_SPOTS : SPOTS
+  const spots = pinMode || (layer === 'avatar' && look.kind !== 'cartoon') ? FIGURE_SPOTS : SPOTS
   const spotsRef = useRef(spots)
   spotsRef.current = spots
   const changeLook = (patch) => setLook((l) => { const n = { ...l, ...patch }; saveAvatar(n); api.current?.setAvatar?.(n); return n })
@@ -64,7 +66,11 @@ export default function Body3D({ sites = [], selected, onSelect, latestSite, foc
     api.current?.focus(pos || spotsRef.current[site]?.[0])
   }, [onSelect])
   const showAll = () => { setFocused(null); api.current?.focus(null) }
-  useEffect(() => { api.current?.setMode?.(layer) }, [layer, ready])
+  useEffect(() => { api.current?.setMode?.(pinMode ? 'avatar' : layer) }, [layer, ready, pinMode])
+  useEffect(() => { if (pinMode && ready && look.kind === 'cartoon') api.current?.setAvatar?.({ ...look, kind: 'figure' }) }, [pinMode, ready]) // eslint-disable-line react-hooks/exhaustive-deps
+  // 9.10 mole pins: callbacks read through a ref so the 3D scene is not rebuilt when they change
+  const pinCb = useRef({})
+  pinCb.current = { placing, onPlace, onPin }
   // phones with little memory start with the light flat body map (one tap shows the 3D body; the choice is kept)
   const lowPower = typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 3
   const [prefer3d, setPrefer3d] = useState(() => { try { return localStorage.getItem('skinfair_3d') === '1' } catch { return false } })
@@ -102,10 +108,23 @@ export default function Body3D({ sites = [], selected, onSelect, latestSite, foc
     const { renderer, camera, markers } = st
     const ray = new THREE.Raycaster()
     const ptr = new THREE.Vector2()
-    const pick = (ev) => {
+    const pinGroup = new THREE.Group()
+    st.scene.add(pinGroup)
+    const aim = (ev) => {
       const r = renderer.domElement.getBoundingClientRect()
       ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1)
       ray.setFromCamera(ptr, camera)
+    }
+    const pickPin = (ev) => { aim(ev); return ray.intersectObjects(pinGroup.children, false)[0]?.object?.userData.pinId }
+    const pickBody = (ev) => {
+      aim(ev)
+      const h = ray.intersectObject(st.body, true).find((x) => x.object.visible && x.face)
+      if (!h) return null
+      const n = h.face.normal.clone().transformDirection(h.object.matrixWorld)
+      return h.point.clone().addScaledVector(n, 0.006).toArray().map((v) => Math.round(v * 1000) / 1000)
+    }
+    const pick = (ev) => {
+      aim(ev)
       const o = ray.intersectObjects(markers.children.filter((m) => m.userData.info), false)[0]?.object
       return o && { ...o.userData, pos: o.position.toArray() }
     }
@@ -113,14 +132,21 @@ export default function Body3D({ sites = [], selected, onSelect, latestSite, foc
     const onDown = (e) => { down = [e.clientX, e.clientY] }
     const onUp = (e) => {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return
+      const cb = pinCb.current
+      if (cb.placing) { const p = pickBody(e); if (p) cb.onPlace?.(p); return }
+      const pid = pinGroup.children.length ? pickPin(e) : null
+      if (pid) { cb.onPin?.(pid); return }
       const d = pick(e)
       if (d?.info) api.current?.select?.(d.info, d.pos, d.site)
     }
-    const onMove = (e) => { renderer.domElement.style.cursor = pick(e)?.info ? 'pointer' : 'grab' }
+    const onMove = (e) => {
+      const cb = pinCb.current
+      renderer.domElement.style.cursor = cb.placing ? 'crosshair' : (pinGroup.children.length && pickPin(e)) || pick(e)?.info ? 'pointer' : 'grab'
+    }
     renderer.domElement.addEventListener('pointerdown', onDown)
     renderer.domElement.addEventListener('pointerup', onUp)
     renderer.domElement.addEventListener('pointermove', onMove)
-    api.current = { markers, turn: st.turn, focus: st.focus, setMode: st.setMode, setFace: st.setFace, setAvatar: st.setAvatar }
+    api.current = { markers, pinGroup, turn: st.turn, focus: st.focus, setMode: st.setMode, setFace: st.setFace, setAvatar: st.setAvatar }
     setReady((n) => n + 1)
     return () => {
       renderer.domElement.removeEventListener('pointerdown', onDown)
@@ -138,7 +164,7 @@ export default function Body3D({ sites = [], selected, onSelect, latestSite, foc
     a.select = selectSite
     const g = a.markers
     while (g.children.length) { const c = g.children.pop(); c.geometry.dispose(); c.material.dispose() }
-    for (const [site, pts] of Object.entries(spots)) {
+    for (const [site, pts] of Object.entries(pinMode ? {} : spots)) {
       const info = bySite[site]
       pts.forEach(([x, y, z], i) => {
         const col = new THREE.Color(info ? RISK_FILL[info.max_risk] : '#ffffff')
@@ -159,6 +185,28 @@ export default function Body3D({ sites = [], selected, onSelect, latestSite, foc
       })
     }
   }, [bySite, selected, latestSite, selectSite, ready, spots])
+
+  // 9.10: each pinned mole is its own marker, coloured by its latest result
+  useEffect(() => {
+    const g = api.current?.pinGroup
+    if (!g) return
+    while (g.children.length) { const c = g.children.pop(); c.geometry.dispose(); c.material.dispose() }
+    for (const p of pins || []) {
+      const col = new THREE.Color(p.risk ? RISK_FILL[p.risk] : '#38bdf8')
+      const on = p.id === selectedPin
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(on ? 0.026 : 0.018, 20, 10),
+        new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: on ? 1.6 : 1, roughness: 0.3, depthTest: false }))
+      dot.position.set(...p.pos)
+      dot.renderOrder = 6
+      dot.userData = { pinId: p.id }
+      g.add(dot)
+    }
+  }, [pins, selectedPin, ready])
+  useEffect(() => {
+    const p = (pins || []).find((x) => x.id === selectedPin)
+    if (p && api.current) { setView(p.pos[2] < 0 ? 'back' : 'front'); setTimeout(() => api.current?.focus(p.pos), 600) }
+    else if (pinMode) api.current?.focus(null)
+  }, [selectedPin]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { api.current?.turn(view) }, [view])
   // show one spot (e.g. the lesion just analysed): turn to its side and fly the camera to it
@@ -197,13 +245,13 @@ export default function Body3D({ sites = [], selected, onSelect, latestSite, foc
         <MedicalBackdrop />
         <div ref={host} className={`relative z-[1] ${fill ? 'h-full' : height} w-full cursor-grab`} role="img"
           aria-label={`3D body: ${analysed.map(([s, i]) => `${s} ${i.count} analyses, highest risk ${i.max_risk}`).join('; ') || 'no analyses with a body site yet'}. Drag to turn.`} />
-        <div className="absolute right-3 top-14 z-10 flex flex-col gap-1 rounded-2xl bg-white/10 p-1 ring-1 ring-white/15 backdrop-blur" role="group" aria-label="Body layers">
+        {!pinMode && <div className="absolute right-3 top-14 z-10 flex flex-col gap-1 rounded-2xl bg-white/10 p-1 ring-1 ring-white/15 backdrop-blur" role="group" aria-label="Body layers">
           {[['avatar', 'Avatar'], ['anatomy', 'Anatomy'], ['skin', 'Skin'], ['muscle', 'Muscles'], ['xray', 'X-ray']].map(([k, l]) => (
             <button key={k} onClick={() => setLayer(k)} aria-pressed={layer === k}
               className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition ${layer === k ? 'bg-white text-slate-900' : 'text-white/75 hover:text-white'}`}>{l}</button>
           ))}
-        </div>
-        {layer === 'avatar' && !focused && (
+        </div>}
+        {layer === 'avatar' && !focused && !pinMode && (
           <button onClick={() => setEditing((v) => !v)} aria-expanded={editing}
             className="absolute left-3 top-14 z-10 rounded-xl bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-900 shadow hover:bg-white">{editing ? 'Done' : 'Customise'}</button>
         )}
@@ -229,8 +277,9 @@ export default function Body3D({ sites = [], selected, onSelect, latestSite, foc
             </> : <p className="text-[11px] text-white/70">Switch to Cartoon to choose skin tone, hair and clothes.</p>}
           </div>
         )}
-        {focused ? (
-          <button onClick={showAll} className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-pop hover:bg-white/90">Show whole body</button>
+        {placing && <p className="absolute inset-x-3 bottom-12 z-10 rounded-xl bg-sky-500/90 px-3 py-2 text-center text-xs font-bold text-white shadow" data-testid="pin-hint">Tap the body where the mole is</p>}
+        {focused || (pinMode && selectedPin) ? (
+          <button onClick={() => { showAll(); onClearPin?.() }} data-testid="body-reset" className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-pop hover:bg-white/90">Show whole body</button>
         ) : <p className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-[11px] font-medium text-white/55">{TOUCH ? 'Drag to turn · pinch to zoom · tap a marker' : 'Drag to turn · scroll to zoom · tap a marker to zoom in'}</p>}
       </div>
       <div className={`flex flex-none flex-wrap justify-center text-muted ${fill ? 'mt-2 gap-x-3 gap-y-1 text-[11px] font-semibold' : 'mt-3 gap-4 text-xs'}`}>

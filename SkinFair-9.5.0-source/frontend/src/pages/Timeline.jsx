@@ -30,6 +30,37 @@ function Outlined({ src, outline, label, tone }) {
 
 const fmtSigned = (v, unit = '%') => `${v > 0 ? '+' : ''}${v}${unit}`
 
+/** 9.9: both outlines on the earlier photo (the later photo lined up to it), and a slider between the two photos. */
+function Overlay({ a, m }) {
+  const [mix, setMix] = useState(50)
+  const poly = (o) => o.map(([x, y]) => `${x},${y}`).join(' ')
+  return (
+    <div className="mt-4 grid gap-4 sm:grid-cols-2" data-testid="evolve-overlay">
+      <figure>
+        <div className="relative">
+          <img src={mediaUrl(a.image_url)} alt="Earlier photo with both outlines" className="aspect-square w-full rounded-2xl object-cover ring-1 ring-line" />
+          <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+            {m.outline_a && <polygon points={poly(m.outline_a)} fill="none" stroke="#22c55e" strokeWidth="0.008" strokeLinejoin="round" />}
+            <polygon points={poly(m.outline_b_on_a)} fill="none" stroke="#ef4444" strokeWidth="0.008" strokeDasharray="0.02 0.012" strokeLinejoin="round" />
+          </svg>
+        </div>
+        <figcaption className="mt-2 text-xs text-muted"><span className="font-bold text-emerald-600">Green</span>: earlier outline · <span className="font-bold text-red-600">red dashed</span>: latest outline, lined up on the surrounding skin</figcaption>
+      </figure>
+      {m.aligned_url && (
+        <figure>
+          <div className="relative aspect-square overflow-hidden rounded-2xl ring-1 ring-line">
+            <img src={mediaUrl(a.image_url)} alt="Earlier photo" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={mediaUrl(m.aligned_url)} alt="Latest photo lined up" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: mix / 100 }} />
+          </div>
+          <label className="mt-2 flex items-center gap-2 text-xs text-muted">Earlier
+            <input type="range" min="0" max="100" value={mix} onChange={(e) => setMix(Number(e.target.value))} className="flex-1 accent-brand-600" aria-label="Blend between the earlier and latest photo" />
+            Latest</label>
+        </figure>
+      )}
+    </div>
+  )
+}
+
 function Compare({ a, b }) {
   const [m, setM] = useState(null)
   const [err, setErr] = useState('')
@@ -71,9 +102,12 @@ function Compare({ a, b }) {
                 <div key={k} className="rounded-xl bg-white/60 px-3 py-2 dark:bg-black/20"><p className="text-[11px] font-semibold uppercase tracking-wide opacity-70">{k}</p><p className="font-bold tabular-nums">{v}</p></div>
               ))}
             </div>
-            <p className="mt-3 text-xs opacity-75">{m.note}</p>
+            {m.change.diameter_mm && <p className="mt-2 text-sm font-semibold">Widest diameter: {m.change.diameter_mm[0]} → {m.change.diameter_mm[1]} mm</p>}
+            {(m.notes || []).map((n) => <p key={n} className="mt-2 text-xs font-semibold">{n}</p>)}
+            <p className="mt-3 text-xs opacity-75">{m.method ? `${m.method}. ` : ''}{m.note}</p>
           </div>
         )}
+        {m?.outline_b_on_a && <Overlay a={a} m={m} />}
       </div>
     </Card>
   )
@@ -175,6 +209,8 @@ export default function Timeline() {
   return (
     <div className="animate-fadein space-y-6">
       <PageHeader eyebrow="Clinical" title="Lesion tracking" subtitle="Follow each patient's lesions over time. Analyses are grouped by body site, with risk trends, side-by-side comparison and alerts when risk increases.">
+        <Link to="/moles"><Button variant="secondary"><MapPin className="h-4 w-4" /> Mole map</Button></Link>
+        <Link to="/diary"><Button variant="secondary">Skin diary</Button></Link>
         <Link to="/predict"><Button>Add a follow-up image</Button></Link>
       </PageHeader>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">

@@ -13,6 +13,13 @@
   "plugins": {
     "LocalNotifications": {
       "iconColor": "#157F46"
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "appReadyTimeout": 15000,
+      "resetWhenUpdate": true,
+      "autoDeleteFailed": true,
+      "autoDeletePrevious": true
     }
   },
   "overrideUserAgent": "SkinFairApp/8.0 (Linux; Android) Mobile"

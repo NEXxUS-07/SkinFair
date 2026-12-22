@@ -25,11 +25,11 @@ def test_failing_check_sends_one_alert(client, monkeypatch):
         return h
     monkeypatch.setattr(monitor_service, "health", broken)
     monitor_service._last_alert.clear()
-    before = len(outbox("security_notice", "admin@skinfair.ai"))
+    before = len(outbox("system_alert", "admin@skinfair.ai"))
     with SessionLocal() as db:
         msg, data = monitor_service.watch(db)
         assert "model" in data["alerted"]
         msg2, data2 = monitor_service.watch(db)          # same problem again within the hour: no second e-mail
         assert data2["alerted"] == []
-    mails = outbox("security_notice", "admin@skinfair.ai")
-    assert len(mails) == before + 1 and "attention" in mails[-1]["subject"]
+    mails = outbox("system_alert", "admin@skinfair.ai")
+    assert len(mails) == before + 1 and "System alert" in mails[-1]["subject"]

@@ -328,14 +328,14 @@ function TrainingPipeline({ modelName, vertical = false }) {
 /** Phones: a greeting card with the day's key numbers and the main action. */
 function PhoneHero({ name, data }) {
   const hour = new Date().getHours()
-  const stats = [[data ? pct(data.model_accuracy, 1) : '—', 'Accuracy'], [data?.patients ?? '—', 'Patients'], [grade(data?.fairness_score), 'Fairness']]
+  const stats = [[data ? pct(data.model_accuracy, 1) : '—', 'Accuracy'], ...(data?.accuracy_when_sure != null ? [[pct(data.accuracy_when_sure, 1), 'When sure']] : []), [data?.patients ?? '—', 'Patients'], [grade(data?.fairness_score), 'Fairness']]
   return (
     <div className="ember-hero relative overflow-hidden rounded-[28px] bg-gradient-to-br from-brand-500 via-brand-700 to-emerald-950 p-5 text-white shadow-glow md:hidden" data-testid="phone-hero">
       <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/10" />
       <div className="pointer-events-none absolute -bottom-16 right-10 h-36 w-36 rounded-full bg-emerald-300/10" />
       <p className="relative text-[13px] font-semibold text-white/80">{hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}</p>
       <p className="relative text-[26px] font-extrabold leading-tight tracking-tight">{name || 'Welcome'}</p>
-      <div className="relative mt-4 grid grid-cols-3 gap-2">
+      <div className="relative mt-4 grid grid-cols-4 gap-2">
         {stats.map(([v, l]) => (
           <div key={l} className="rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
             <p className="text-lg font-extrabold leading-none tabular-nums">{v}</p>
@@ -366,7 +366,8 @@ function StaffDashboard() {
   const ok = health.data?.classifier
 
   const pd = health.data?.ensemble?.panderm
-  const modelName = ['EfficientNet-B0', 'DINOv2', health.data?.ensemble?.clip_head && 'CLIP', health.data?.panderm && `PanDerm ${pd?.variant === 'large' ? 'Large' : 'Base'}`].filter(Boolean).join(' + ')
+  // 9.11: the model that actually answers (9.10 ConvNeXt + DINOv2); the old pair only draws the heat map now
+  const modelName = (health.data?.ensemble?.combined?.members || ['ConvNeXt-Tiny', 'DINOv2']).join(' + ') + (health.data?.panderm ? ` + PanDerm ${pd?.variant === 'large' ? 'Large' : 'Base'}` : '')
   const [tab, setTabState] = useState(() => { try { return localStorage.getItem('skinfair.dashTab') === 'ai' ? 'ai' : 'overview' } catch { return 'overview' } })
   const setTab = (t) => { setTabState(t); try { localStorage.setItem('skinfair.dashTab', t) } catch { /* ignore */ } rememberPref('skinfair.dashTab', t) }
   const TABS = [['overview', 'Overview', LayoutDashboard], ['ai', 'AI & data', ShieldCheck]]
@@ -397,6 +398,7 @@ function StaffDashboard() {
               <dl className="hidden gap-3 text-right md:flex">
                 <div><dd className="text-lg font-bold leading-none text-ink">{grade(data?.fairness_score)}</dd><dt className="text-[11px] text-muted">Fairness</dt></div>
                 <div><dd className="text-lg font-bold leading-none tabular-nums text-ink">{data ? pct(data.model_accuracy, 1) : '—'}</dd><dt className="text-[11px] text-muted">Accuracy</dt></div>
+                {data?.accuracy_when_sure != null && <div title="Accuracy on the photos the AI is sure about; the others get 'Not sure: see a doctor'"><dd className="text-lg font-bold leading-none tabular-nums text-ink">{pct(data.accuracy_when_sure, 1)}</dd><dt className="text-[11px] text-muted">When sure</dt></div>}
                 <div><dd className="text-lg font-bold leading-none tabular-nums text-ink">{data?.patients ?? '—'}</dd><dt className="text-[11px] text-muted">Patients</dt></div>
               </dl>
             </div>
@@ -413,6 +415,8 @@ function StaffDashboard() {
                 <p className="text-lg font-medium capitalize text-ink">{site.sources.join(', ')}</p>
                 <p className="mt-1 text-sm text-ink2">{site.count} analys{site.count === 1 ? 'is' : 'es'} · highest risk <span className="font-semibold capitalize" style={{ color: site.max_risk === 'medium' ? '#9A9314' : RISK_FILL[site.max_risk] }}>{site.max_risk}</span></p>
                 <Link to="/timeline" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">Open lesion tracking <ArrowRight className="h-4 w-4" /></Link>
+                <Link to="/moles" className="ml-3 mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">Mole map</Link>
+                <Link to="/diary" className="ml-3 mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">Skin diary</Link>
               </div>
             )}
             </div>
@@ -488,6 +492,8 @@ function StaffDashboard() {
             <div className="mt-3 space-y-3">
               <Marker label="Fairness score" value={data ? num(data.fairness_score, 2) : '—'} at={data?.fairness_score || 0} />
               <Marker label="Balanced accuracy" value={data ? pct(data.balanced_accuracy, 1) : '—'} at={data?.balanced_accuracy || 0} gradient />
+              {data?.accuracy_when_sure != null && <Marker label={`Accuracy when sure (${pct(data.answered_share, 0)} of photos)`} value={pct(data.accuracy_when_sure, 1)} at={data.accuracy_when_sure} gradient />}
+              {data?.melanoma_recall != null && <Marker label="Melanomas found" value={pct(data.melanoma_recall, 1)} at={data.melanoma_recall} />}
             </div>
           </Card>
         <Card className="md:col-span-2">

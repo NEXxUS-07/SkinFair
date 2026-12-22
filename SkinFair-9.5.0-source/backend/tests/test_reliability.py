@@ -38,7 +38,12 @@ def test_onnx_matches_pytorch():
         pytest.skip("ONNX models not exported")
     from config import ROOT_DIR
     img = Image.open(ROOT_DIR / "sample_images" / "mel_ISIC_0026545.jpg").convert("RGB")
-    p_onnx = svc._probs(img)
+    extra = svc.onnx.pop("extra", None)      # 9.10 ConvNeXt/DINO extras are ONNX only: compare the shared models
+    try:
+        p_onnx = svc._probs(img)
+    finally:
+        if extra is not None:
+            svc.onnx["extra"] = extra
     onnx, svc.onnx = svc.onnx, None
     try:
         p_torch = svc._probs(img)

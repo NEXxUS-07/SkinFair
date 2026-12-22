@@ -1,0 +1,41 @@
+{
+  "classifier": "effnet.onnx",
+  "member": "dino_int8.onnx",
+  "clip": null,
+  "variant": "effnet fp32 + dino int8 (ONNX Runtime)",
+  "tolerance": 0.005,
+  "test": {
+    "pytorch": {
+      "acc": 0.8603,
+      "bal_acc": 0.7256,
+      "macro_f1": 0.7606,
+      "ms_per_image_tta": 193.3
+    },
+    "deployed_onnx": {
+      "acc": 0.8596,
+      "bal_acc": 0.7277,
+      "macro_f1": 0.7581,
+      "ms_per_image_tta": 96.7
+    },
+    "onnx_fp32_both": {
+      "acc": 0.8603,
+      "bal_acc": 0.7256,
+      "macro_f1": 0.7606
+    }
+  },
+  "component_ms_4view_tta": {
+    "effnet_torch": 66.9,
+    "effnet_onnx": 23.5,
+    "dino_torch": 126.4,
+    "dino_onnx_fp32": 160.9,
+    "dino_onnx_int8": 73.2
+  },
+  "clip_check": {
+    "pytorch_ms": 48.9,
+    "onnx_fp32_ms": 67.4,
+    "onnx_int8_ms": 32.0,
+    "onnx_int8_min_cosine": 0.9711,
+    "decision": "CLIP stays on PyTorch: int8 changes embeddings (min cosine 0.971) and fp32 ONNX is slower"
+  },
+  "note": "Accuracy measured on the 1,503-image HAM10000 test split with 4-view TTA, 50/50 ensemble and temperature 0.6"
+}

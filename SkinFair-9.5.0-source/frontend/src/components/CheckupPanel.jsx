@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CalendarCheck, CalendarPlus, Download } from 'lucide-react'
 import { appointmentApi, download, errorMessage } from '../utils/api'
 import { useLiveEvent } from '../utils/live'
+import BookSlot from './BookSlot'
 
 export const MODES = { in_person: 'In person', video: 'Video call', phone: 'Phone call' }
 export const STATUS = {
@@ -24,6 +25,7 @@ export default function CheckupPanel({ r, user }) {
   const [form, setForm] = useState({ doctor_id: '', reason: '', preferred: '', mode: 'in_person' })
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [slot, setSlot] = useState(false)
 
   const load = () => appointmentApi.list().then((all) => setItems(all.filter((a) => a.case?.id === r.id))).catch(() => {})
   useEffect(() => { load() }, [r.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -55,6 +57,8 @@ export default function CheckupPanel({ r, user }) {
             <p className="text-xs text-slate-500">{isOwner ? 'Ask a doctor to look at this spot in person, by video or by phone.' : 'Bookings for this case'}</p>
           </div>
         </div>
+        {isOwner && !open && <button onClick={() => setSlot(true)} data-testid="checkup-book-slot" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"><CalendarCheck className="h-4 w-4" /> Book a time</button>}
+        <BookSlot open={slot} onClose={() => setSlot(false)} predictionId={r.id} onBooked={() => load()} />
         {isOwner && !open && <button onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"><CalendarPlus className="h-4 w-4" /> {active.length ? 'Ask for another check-up' : 'Ask for a check-up'}</button>}
       </div>
 

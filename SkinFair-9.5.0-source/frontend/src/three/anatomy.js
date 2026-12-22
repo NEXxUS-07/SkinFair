@@ -724,7 +724,7 @@ export function mountAnatomy(el, { interactive = true, autoRotateSpeed = 0.7, ca
   }
 
   return {
-    scene, camera, renderer, controls, markers, setMode, focus, setFace, setAvatar,
+    scene, camera, renderer, controls, markers, body, setMode, focus, setFace, setAvatar,
     turn: (v) => { controls.autoRotate = false; fly = null; turnTo = v === 'back' ? Math.PI : 0 },
     dispose: () => {
       stop()

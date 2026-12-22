@@ -39,7 +39,8 @@ def _rows(db: Session, user: User, days: int):
 @router.get("/analytics")
 def analytics(days: int = Query(30, ge=7, le=365), db: Session = Depends(get_db), user: User = Depends(require_reviewer)) -> dict:
     rows, since = _rows(db, user, days)
-    by_day = defaultdict(lambda: {"analyses": 0, "high": 0, "medium": 0, "low": 0, "reviewed": 0})
+    by_day = defaultdict(lambda: {"analyses": 0, "high": 0, "medium": 0, "low": 0, "reviewed": 0, "not_sure": 0})
+    by_week = defaultdict(lambda: {"confirmed": 0, "corrected": 0, "analyses": 0, "not_sure": 0})   # 9.11
     hours, weekdays, classes, risks = Counter(), Counter(), Counter(), Counter()
     turnaround = []
     for p in rows:
@@ -48,6 +49,13 @@ def analytics(days: int = Query(30, ge=7, le=365), db: Session = Depends(get_db)
         risk = CLASS_INFO[p.predicted_class][1]
         d["analyses"] += 1
         d[risk] += 1
+        wk = by_week[(t.date() - timedelta(days=t.weekday())).isoformat()]
+        wk["analyses"] += 1
+        if (p.uncertainty or {}).get("status") == "uncertain":
+            d["not_sure"] += 1
+            wk["not_sure"] += 1
+        if p.review_status in ("confirmed", "corrected"):
+            wk[p.review_status] += 1
         risks[risk] += 1
         classes[p.predicted_class] += 1
         hours[t.hour] += 1
@@ -66,6 +74,12 @@ def analytics(days: int = Query(30, ge=7, le=365), db: Session = Depends(get_db)
     return {
         "days": days, "total": len(rows), "series": series,
         "risk_mix": {r: risks.get(r, 0) for r in ("high", "medium", "low")},
+        # 9.11 AI accuracy over time: share of doctor-reviewed analyses where the doctor agreed, per week (Monday)
+        "accuracy_weeks": [{"week": k, "reviewed": v["confirmed"] + v["corrected"],
+                            "agreement": round(v["confirmed"] / (v["confirmed"] + v["corrected"]), 3) if v["confirmed"] + v["corrected"] else None,
+                            "not_sure_share": round(v["not_sure"] / v["analyses"], 3) if v["analyses"] else None, "analyses": v["analyses"]}
+                           for k, v in sorted(by_week.items())],
+        "not_sure": sum(1 for p in rows if (p.uncertainty or {}).get("status") == "uncertain"),
         "diagnoses": [{"class": c, "name": CLASS_INFO[c][0], "count": n} for c, n in classes.most_common()],
         "busiest_hours": [{"hour": h, "count": hours.get(h, 0)} for h in range(24)],
         "weekdays": [{"day": DAYS[i], "count": weekdays.get(i, 0)} for i in range(7)],
