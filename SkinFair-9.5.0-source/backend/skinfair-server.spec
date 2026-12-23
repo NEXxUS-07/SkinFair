@@ -20,7 +20,9 @@ RUNTIME_MODELS = ["best_model.pth", "ensemble.json", "diffusion_checkpoint.pth",
                   # 9.8: lesion and wound outlines (ONNX only) and the heat-map method chosen against lesion outlines
                   "seg/lesion_seg.onnx", "seg/wound_seg.onnx", "heatmap.json",
                   # 9.9: the built-in plugin catalogue (models, scores and a small labelled test set)
-                  "catalog"]
+                  "catalog",
+                  # 10.0: face detector for the face skin analysis
+                  "face/face_detection_yunet_2023mar.onnx"]
 # PanDerm (if adopted): its classifier head and the authors' original weights, unchanged (CC BY-NC-ND 4.0: shared
 # unmodified, with credit, for non-commercial use), so the app needs no separate download
 import json as _json
@@ -38,6 +40,7 @@ datas += [
     (str(BACKEND / "email_art"), "email_art"),   # the animated e-mail header
     (str(BACKEND / "alembic.ini"), "."),
     (str(BACKEND / "services" / "care_guide.json"), "services"),   # 9.9 treatment options
+    (str(BACKEND / "services" / "ingredients.json"), "services"),  # 10.0 ingredient checker list
     (str(ML), "ml"),                       # ml modules are imported from ML_DIR at runtime
     (str(ROOT / "sample_images"), "sample_images"),   # showcase data (Admin panel)
 ]

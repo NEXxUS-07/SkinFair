@@ -61,6 +61,8 @@ describe('phone app update check', () => {
     expect(cmpVersion('4.10.0', '4.9.9')).toBe(1)
     expect(cmpVersion('4.2.0', '4.2.0')).toBe(0)
     expect(cmpVersion('4.2', '4.2.1')).toBe(-1)
+    expect(cmpVersion('10.0.0', '9.13.1')).toBe(1)   // 10.0: numeric, not text order
+    expect(cmpVersion('9.13.1', '10.0.0')).toBe(-1)
   })
 })
 

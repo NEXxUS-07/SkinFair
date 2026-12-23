@@ -1,0 +1,195 @@
+"""10.0: second opinion, face analysis, ingredient checker, 3D scan, payments, version 10 upgrade order."""
+import sys
+from pathlib import Path
+
+import pytest
+
+from tests.test_auth import PW, browser, csrf
+from tests.test_superadmin import super_browser
+
+A = Path(__file__).parent / "assets"
+
+
+def _patient(email):
+    sa = super_browser()
+    r = sa.post("/api/admin/users", json={"email": email, "full_name": "Pat Ten", "role": "patient", "password": PW}, headers=csrf(sa))
+    assert r.status_code in (200, 201), r.text
+    b = browser()
+    assert b.post("/api/auth/login", json={"email": email, "password": PW}).status_code == 200
+    return b, sa
+
+
+def test_second_opinion_rule():
+    from services.ml_service import second_opinion
+    C = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]
+    agree = second_opinion([0, 0, 0, 0, .1, .9, 0], [0, 0, .1, 0, .1, .8, 0], C, 0.3, ("a", "b"))
+    assert agree["models_agree"] == "yes" and agree["opinions"][0]["model"] == "a"
+    part = second_opinion([0, 0, 0, 0, .1, .9, 0], [0, 0, .7, 0, .1, .2, 0], C, 0.3)
+    assert part["models_agree"] == "partly"                 # two benign types: same risk level
+    no = second_opinion([0, 0, 0, 0, .1, .9, 0], [0, 0, 0, 0, .35, .65, 0], C, 0.3)
+    assert no["models_agree"] == "no" and no["opinions"][1]["predicted_class"] == "mel"   # melanoma threshold rule
+
+
+def test_prediction_carries_two_ai_opinions(client):
+    pat, _ = _patient("pat10a@example.org")
+    with open(A / "mel_sample.jpg", "rb") as f:
+        r = pat.post("/api/predict", files={"file": ("m.jpg", f, "image/jpeg")}, data={"force_dermoscopic": "true"}, headers=csrf(pat))
+    assert r.status_code == 200, r.text
+    u = r.json()["uncertainty"]
+    assert len(u["opinions"]) == 2 and u["models_agree"] in ("yes", "partly", "no")
+    again = pat.get(f"/api/history/{r.json()['id']}").json()
+    assert again["uncertainty"]["opinions"] == u["opinions"]           # saved with the analysis
+
+
+def test_face_analysis_flow(client):
+    pat, sa = _patient("pat10b@example.org")
+    with open(A / "face_sample.jpg", "rb") as f:
+        r = pat.post("/api/face/analyse", files={"file": ("f.jpg", f, "image/jpeg")}, headers=csrf(pat))
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert set(d["scores"]) == {"acne", "pigmentation", "wrinkles", "dark_circles", "redness"} and 0 <= d["overall"] <= 100
+    assert d["routine"]["morning"][-1]["step"].startswith("Sunscreen")
+    with open(A / "face_sample.jpg", "rb") as f:   # the same selfie again: same scores, change 0
+        d2 = pat.post("/api/face/analyse", files={"file": ("f.jpg", f, "image/jpeg")}, headers=csrf(pat)).json()
+    assert d2["scores"] == d["scores"] and all(v == 0 for v in d2["change"].values())
+    with open(A / "mel_sample.jpg", "rb") as f:   # not a face
+        bad = pat.post("/api/face/analyse", files={"file": ("m.jpg", f, "image/jpeg")}, headers=csrf(pat))
+    assert bad.status_code == 422 and "face" in bad.json()["detail"].lower()
+    assert len(pat.get("/api/face/scans").json()) == 2
+    assert any(s["id"] == d["id"] for s in sa.get("/api/face/scans", params={"everyone": True}).json())
+    assert pat.delete(f"/api/face/scans/{d['id']}", headers=csrf(pat)).status_code == 204
+
+
+def test_ingredient_checker(client):
+    pat, _ = _patient("pat10c@example.org")
+    assert pat.put("/api/ingredients/allergies", json={"allergies": "linalool; nickel"}, headers=csrf(pat)).json()["allergies"] == "linalool, nickel"
+    with open(A / "ingredient_label.png", "rb") as f:
+        r = pat.post("/api/ingredients/read", files={"file": ("l.png", f, "image/png")}, headers=csrf(pat))
+    assert r.status_code == 200, r.text
+    assert "Niacinamide" in r.json()["text"]
+    text = r.json()["text"] + ", Zzyzx Extract"
+    c = pat.post("/api/ingredients/check", json={"text": text, "skin_type": "sensitive", "conditions": ["acne", "pregnancy"],
+                                               "product_name": "Test cream"}, headers=csrf(pat)).json()
+    assert c["verdict"] == "avoid"
+    by = {i["name"] or i["text"]: i for i in c["ingredients"]}
+    assert "On your allergy list" in by["Linalool"]["notes"]
+    assert "Avoid in pregnancy" in by["Retinol"]["notes"]
+    assert by["Zzyzx Extract"]["level"] == "unknown"                      # never called safe
+    assert by["Niacinamide"]["level"] == "good"
+    assert pat.get("/api/ingredients/checks").json()[0]["product_name"] == "Test cream"
+
+
+def _render(height_mm, txs=(-12, -6, 0, 6, 12), d=120.0, W=960, f_frac=0.82):
+    import cv2
+    import numpy as np
+    from PIL import Image
+    rng = np.random.default_rng(1)
+    N = 1400
+    tex = cv2.GaussianBlur(rng.normal(150, 40, (N, N)).astype(np.float32), (0, 0), 2.2)
+    yy, xx = np.mgrid[0:N, 0:N]
+    X = (xx / N - .5) * 60.0
+    Y = (yy / N - .5) * 60.0
+    Hh = height_mm * np.exp(-(X ** 2 + Y ** 2) / 18.0)
+    f, Hgt, out = f_frac * W, int(W * .75), []
+    for tx in txs:
+        Z = d - Hh
+        u = np.round(f * (X - tx) / Z + W / 2).astype(int)
+        v = np.round(f * Y / Z + Hgt / 2).astype(int)
+        ok = (u >= 0) & (u < W) & (v >= 0) & (v < Hgt)
+        img = np.zeros((Hgt, W), np.float32)
+        cnt = np.zeros((Hgt, W), np.float32)
+        np.add.at(img, (v[ok], u[ok]), tex[ok])
+        np.add.at(cnt, (v[ok], u[ok]), 1)
+        img = cv2.inpaint(np.clip(img / np.maximum(cnt, 1), 0, 255).astype(np.uint8), (cnt == 0).astype(np.uint8), 3, cv2.INPAINT_TELEA)
+        out.append(Image.fromarray(img).convert("RGB"))
+    return out, d / f
+
+
+@pytest.mark.parametrize("h", [0.0, 1.0, 2.0])
+def test_3d_scan_on_synthetic_bumps(h):
+    from services import scan3d_service as s3
+    imgs, mmpp = _render(h)
+    r = s3.analyse(imgs, mm_per_px=mmpp)
+    if h == 0:
+        assert r["too_flat"] and r["height_mm"] is None
+    else:
+        lo, hi = r["height_range_mm"]
+        assert lo <= h <= hi, r
+        assert abs(r["height_mm"] - h) < 0.5 * h
+    shape = s3.analyse(imgs[:3], mm_per_px=None)          # no scale: shape only, no invented millimetres
+    assert "height_mm" not in shape and len(shape["height_map"]) == s3.GRID
+
+
+def test_3d_scan_endpoint(client):
+    pat, _ = _patient("pat10d@example.org")
+    import io
+    imgs, _ = _render(2.0, (-10, 0, 10))
+    files = []
+    for i, im in enumerate(imgs):
+        b = io.BytesIO()
+        im.save(b, "PNG")
+        files.append(("files", (f"{i}.png", b.getvalue(), "image/png")))
+    r = pat.post("/api/scan3d", files=files, data={"label": "test spot"}, headers=csrf(pat))
+    assert r.status_code == 200, r.text
+    assert r.json()["photos_used"] == 3 and pat.get("/api/scan3d").json()[0]["label"] == "test spot"
+    two = pat.post("/api/scan3d", files=files[:2], headers=csrf(pat))
+    assert two.status_code == 422
+
+
+def test_payments_test_gateway_and_rules(client, monkeypatch):
+    pat, sa = _patient("pat10e@example.org")
+    assert pat.get("/api/payments/config").json()["enabled"] is False
+    assert pat.post("/api/payments/orders", json={"purpose": "plan", "ref": "plus_month"}, headers=csrf(pat)).status_code == 400
+    assert pat.put("/api/payments/admin", json={"enabled": True}, headers=csrf(pat)).status_code == 403
+    cfg = sa.put("/api/payments/admin", json={"enabled": True, "gateway": "test", "currency": "INR"}, headers=csrf(sa)).json()
+    assert cfg["enabled"] and cfg["test_mode"] and cfg["panderm_off"] is False      # test money is not commercial
+    o = pat.post("/api/payments/orders", json={"purpose": "plan", "ref": "plus_month", "amount_minor": 1}, headers=csrf(pat)).json()
+    assert o["amount_minor"] == 19900 and o["status"] == "created"                  # the server sets the price
+    assert pat.get(f"/api/payments/orders/{o['id']}").json()["status"] == "created"
+    other, _ = _patient("pat10f@example.org")
+    assert other.get(f"/api/payments/orders/{o['id']}").status_code == 404
+    paid = pat.post(f"/api/payments/orders/{o['id']}/test-pay", headers=csrf(pat)).json()
+    again = pat.post(f"/api/payments/orders/{o['id']}/test-pay", headers=csrf(pat)).json()
+    assert paid["status"] == again["status"] == "paid" and paid["payment_id"] == again["payment_id"]   # idempotent
+    plan = pat.get("/api/payments/config").json()["active_plan"]
+    assert plan["plan"] == "plus_month"
+    from models.db_models import Subscription
+    from database import SessionLocal
+    with SessionLocal() as db:
+        assert db.query(Subscription).filter(Subscription.order_id == __import__("uuid").UUID(o["id"])).count() == 1
+
+    # Razorpay: the server asks the gateway; a client redirect alone never marks it paid
+    from services import payment_service as ps
+    calls = []
+
+    def fake(method, url, **kw):
+        calls.append((method, url))
+        if method == "POST":
+            return {"id": "plink_X", "short_url": "https://rzp.io/i/X"}
+        return {"status": "created", "amount_paid": 0, "payments": []}
+    monkeypatch.setattr(ps, "_call", fake)
+    bad = sa.put("/api/payments/admin", json={"gateway": "razorpay", "razorpay_key_id": "nope"}, headers=csrf(sa))
+    assert bad.status_code == 422
+    cfg = sa.put("/api/payments/admin", json={"gateway": "razorpay", "razorpay_key_id": "rzp_test_abc", "razorpay_key_secret": "s3cret"}, headers=csrf(sa)).json()
+    assert cfg["razorpay_secret_set"] and "s3cret" not in str(cfg) and cfg["panderm_off"] is True
+    from services.ml_service import _switch
+    assert _switch("panderm") is False                                          # non-commercial model off with real money
+    o2 = pat.post("/api/payments/orders", json={"purpose": "consult"}, headers=csrf(pat)).json()
+    assert o2["checkout_url"] == "https://rzp.io/i/X" and o2["amount_minor"] == 49900
+    assert pat.post(f"/api/payments/orders/{o2['id']}/test-pay", headers=csrf(pat)).status_code == 400
+    assert pat.get(f"/api/payments/orders/{o2['id']}").json()["status"] == "created"
+    monkeypatch.setattr(ps, "_call", lambda m, u, **kw: {"status": "paid", "amount_paid": 49900,
+                                                         "payments": [{"payment_id": "pay_1", "status": "captured"}]})
+    assert pat.get(f"/api/payments/orders/{o2['id']}").json()["status"] == "paid"
+    monkeypatch.setattr(ps, "_call", lambda m, u, **kw: {"status": "paid", "amount_paid": 100, "payments": []})
+    o3 = ps.PaymentOrder  # noqa: F841
+    sa.put("/api/payments/admin", json={"enabled": False, "gateway": "test", "clear_keys": True}, headers=csrf(sa))
+    assert _switch("panderm") is True
+
+
+def test_underpaid_razorpay_is_not_paid(monkeypatch):
+    from services import payment_service as ps
+    o = ps.PaymentOrder(gateway="razorpay", gateway_order_id="plink_Y", amount_minor=49900, status="created")
+    monkeypatch.setattr(ps, "_call", lambda m, u, **kw: {"status": "paid", "amount_paid": 100, "payments": []})
+    monkeypatch.setattr(ps, "_rzp_auth", lambda c: ("k", "s"))
+    assert ps._status_at_gateway({}, o)[0] == "created"

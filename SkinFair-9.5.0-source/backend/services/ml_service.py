@@ -698,6 +698,15 @@ def url_for(path: str | None) -> str | None:
 
 def _switch(name: str) -> bool:
     """AI models page: an optional ensemble member can be switched off (on by default)."""
+    if name == "panderm":
+        # 10.0: PanDerm's licence (CC BY-NC-ND) allows non-commercial use only, so it leaves the ensemble while
+        # real (non-test) payments are switched on
+        try:
+            from services import payment_service
+            if payment_service.commercial():
+                return False
+        except Exception:  # noqa: BLE001
+            pass
     try:
         from services import model_registry
         return model_registry.switch_on(name)

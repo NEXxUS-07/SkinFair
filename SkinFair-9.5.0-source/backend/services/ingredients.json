@@ -1,0 +1,1319 @@
+{
+ "source": "SkinFair 10.0 curated list: EU Cosmetics Regulation Annex III fragrance allergens, common contact allergens (patch-test series), comedogenicity ratings (Fulton), pregnancy guidance (general dermatology advice). Not exhaustive.",
+ "ingredients": [
+  {
+   "name": "Water",
+   "aliases": [
+    "aqua",
+    "eau",
+    "purified water"
+   ],
+   "what": "Base of the product.",
+   "flags": [],
+   "comedogenic": null
+  },
+  {
+   "name": "Glycerin",
+   "aliases": [
+    "glycerine",
+    "glycerol"
+   ],
+   "what": "Draws water into the skin.",
+   "flags": [
+    "Hy"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Hyaluronic acid",
+   "aliases": [
+    "sodium hyaluronate",
+    "hyaluronan",
+    "hydrolyzed hyaluronic acid"
+   ],
+   "what": "Holds water in the skin.",
+   "flags": [
+    "Hy"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Niacinamide",
+   "aliases": [
+    "nicotinamide",
+    "vitamin b3"
+   ],
+   "what": "Evens tone, calms redness, strengthens the barrier.",
+   "flags": [
+    "Pg",
+    "Rd",
+    "B",
+    "Ac"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Ceramide NP",
+   "aliases": [
+    "ceramide 3",
+    "ceramide ap",
+    "ceramide eop",
+    "ceramides"
+   ],
+   "what": "Repairs the skin barrier.",
+   "flags": [
+    "B",
+    "Hy"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Panthenol",
+   "aliases": [
+    "d-panthenol",
+    "provitamin b5",
+    "dexpanthenol"
+   ],
+   "what": "Soothes and hydrates.",
+   "flags": [
+    "Hy",
+    "Rd",
+    "B"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Allantoin",
+   "aliases": [],
+   "what": "Soothing.",
+   "flags": [
+    "Rd"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Centella asiatica extract",
+   "aliases": [
+    "cica",
+    "madecassoside",
+    "asiaticoside",
+    "centella asiatica leaf extract"
+   ],
+   "what": "Calms irritated skin.",
+   "flags": [
+    "Rd",
+    "B"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Squalane",
+   "aliases": [],
+   "what": "Light moisturising oil.",
+   "flags": [
+    "Hy"
+   ],
+   "comedogenic": 1
+  },
+  {
+   "name": "Shea butter",
+   "aliases": [
+    "butyrospermum parkii butter",
+    "butyrospermum parkii (shea) butter"
+   ],
+   "what": "Rich moisturiser.",
+   "flags": [
+    "Hy"
+   ],
+   "comedogenic": 0
+  },
+  {
+   "name": "Dimethicone",
+   "aliases": [],
+   "what": "Silicone that smooths and protects.",
+   "flags": [],
+   "comedogenic": 1
+  },
+  {
+   "name": "Petrolatum",
+   "aliases": [
+    "petroleum jelly",
+    "vaseline",
+    "white petrolatum"
+   ],
+   "what": "Seals in moisture; good for eczema.",
+   "flags": [
+    "B"
+   ],
+   "comedogenic": 0
+  },
+  {
+   "name": "Urea",
+   "aliases": [],
+   "what": "Hydrates; strong amounts soften rough skin. Can sting broken skin.",
+   "flags": [
+    "Hy"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Colloidal oatmeal",
+   "aliases": [
+    "avena sativa kernel flour",
+    "avena sativa (oat) kernel flour",
+    "oat extract"
+   ],
+   "what": "Soothes itch and eczema.",
+   "flags": [
+    "Rd",
+    "B"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Zinc oxide",
+   "aliases": [
+    "ci 77947"
+   ],
+   "what": "Mineral sunscreen filter; gentle.",
+   "flags": [
+    "Sun",
+    "Rd"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Titanium dioxide",
+   "aliases": [
+    "ci 77891"
+   ],
+   "what": "Mineral sunscreen filter / white pigment.",
+   "flags": [
+    "Sun"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Avobenzone",
+   "aliases": [
+    "butyl methoxydibenzoylmethane"
+   ],
+   "what": "UVA sunscreen filter.",
+   "flags": [
+    "Sun"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Octocrylene",
+   "aliases": [],
+   "what": "UVB sunscreen filter; occasional allergy.",
+   "flags": [
+    "Sun"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Homosalate",
+   "aliases": [],
+   "what": "UVB sunscreen filter.",
+   "flags": [
+    "Sun"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Ethylhexyl methoxycinnamate",
+   "aliases": [
+    "octinoxate",
+    "octyl methoxycinnamate"
+   ],
+   "what": "UVB sunscreen filter.",
+   "flags": [
+    "Sun"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Oxybenzone",
+   "aliases": [
+    "benzophenone-3"
+   ],
+   "what": "UV filter; a known contact allergen.",
+   "flags": [
+    "Sun",
+    "S"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Bemotrizinol",
+   "aliases": [
+    "bis-ethylhexyloxyphenol methoxyphenyl triazine",
+    "tinosorb s"
+   ],
+   "what": "Broad-spectrum UV filter.",
+   "flags": [
+    "Sun"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Retinol",
+   "aliases": [
+    "vitamin a"
+   ],
+   "what": "Anti-ageing, unclogs pores. Can irritate; avoid in pregnancy.",
+   "flags": [
+    "Ag",
+    "Ac",
+    "P",
+    "I",
+    "Rz",
+    "Ez"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Retinyl palmitate",
+   "aliases": [
+    "retinyl acetate"
+   ],
+   "what": "Mild vitamin A. Avoid high-dose vitamin A in pregnancy.",
+   "flags": [
+    "Ag",
+    "P"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Retinal",
+   "aliases": [
+    "retinaldehyde"
+   ],
+   "what": "Strong vitamin A. Avoid in pregnancy.",
+   "flags": [
+    "Ag",
+    "Ac",
+    "P",
+    "I",
+    "Rz"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Tretinoin",
+   "aliases": [
+    "retinoic acid"
+   ],
+   "what": "Prescription retinoid. Not in pregnancy.",
+   "flags": [
+    "Ag",
+    "Ac",
+    "P",
+    "I",
+    "Rz",
+    "Ez"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Adapalene",
+   "aliases": [],
+   "what": "Retinoid for acne. Not in pregnancy.",
+   "flags": [
+    "Ac",
+    "P",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Hydroquinone",
+   "aliases": [],
+   "what": "Strong skin lightener; use only with a doctor. Avoid in pregnancy.",
+   "flags": [
+    "Pg",
+    "P",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Salicylic acid",
+   "aliases": [
+    "bha",
+    "beta hydroxy acid",
+    "betaine salicylate"
+   ],
+   "what": "Clears pores. High amounts: ask a doctor in pregnancy.",
+   "flags": [
+    "Ac",
+    "Pc",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Benzoyl peroxide",
+   "aliases": [],
+   "what": "Kills acne bacteria; can bleach fabric and dry the skin.",
+   "flags": [
+    "Ac",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Azelaic acid",
+   "aliases": [],
+   "what": "Fades marks, calms rosacea and acne; safe in pregnancy.",
+   "flags": [
+    "Ac",
+    "Pg",
+    "Rd"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Glycolic acid",
+   "aliases": [
+    "aha"
+   ],
+   "what": "Exfoliates and brightens. Can sting sensitive skin; use sunscreen.",
+   "flags": [
+    "Pg",
+    "Ag",
+    "I",
+    "Rz",
+    "Ez"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Lactic acid",
+   "aliases": [],
+   "what": "Gentle exfoliant that hydrates.",
+   "flags": [
+    "Pg",
+    "Hy",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Mandelic acid",
+   "aliases": [],
+   "what": "Gentle exfoliant for acne and marks.",
+   "flags": [
+    "Ac",
+    "Pg"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Ascorbic acid",
+   "aliases": [
+    "vitamin c",
+    "l-ascorbic acid",
+    "sodium ascorbyl phosphate",
+    "magnesium ascorbyl phosphate",
+    "ascorbyl glucoside",
+    "3-o-ethyl ascorbic acid",
+    "ascorbyl tetraisopalmitate"
+   ],
+   "what": "Brightens and protects from sun damage.",
+   "flags": [
+    "Pg",
+    "Ag"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Tranexamic acid",
+   "aliases": [],
+   "what": "Fades melasma and dark patches.",
+   "flags": [
+    "Pg"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Kojic acid",
+   "aliases": [],
+   "what": "Lightens dark spots; can irritate.",
+   "flags": [
+    "Pg",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Alpha arbutin",
+   "aliases": [
+    "arbutin"
+   ],
+   "what": "Fades dark spots.",
+   "flags": [
+    "Pg"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Licorice root extract",
+   "aliases": [
+    "glycyrrhiza glabra root extract",
+    "dipotassium glycyrrhizate"
+   ],
+   "what": "Brightens and calms.",
+   "flags": [
+    "Pg",
+    "Rd"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Bakuchiol",
+   "aliases": [],
+   "what": "Plant alternative to retinol; gentler.",
+   "flags": [
+    "Ag"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Peptides",
+   "aliases": [
+    "palmitoyl tripeptide-1",
+    "palmitoyl tetrapeptide-7",
+    "acetyl hexapeptide-8",
+    "matrixyl",
+    "copper tripeptide-1"
+   ],
+   "what": "Supports firmness.",
+   "flags": [
+    "Ag"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Zinc PCA",
+   "aliases": [],
+   "what": "Controls oil.",
+   "flags": [
+    "Ac"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Sulfur",
+   "aliases": [
+    "sulphur"
+   ],
+   "what": "Dries spots; helps acne and seborrhoea.",
+   "flags": [
+    "Ac"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Tea tree oil",
+   "aliases": [
+    "melaleuca alternifolia leaf oil",
+    "melaleuca alternifolia (tea tree) leaf oil"
+   ],
+   "what": "Antibacterial for spots; can cause allergy.",
+   "flags": [
+    "Ac",
+    "S",
+    "Ez"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Alcohol denat.",
+   "aliases": [
+    "alcohol denat",
+    "sd alcohol",
+    "denatured alcohol",
+    "ethanol",
+    "alcohol",
+    "isopropyl alcohol"
+   ],
+   "what": "Drying alcohol: can irritate dry, sensitive or eczema skin.",
+   "flags": [
+    "D",
+    "I",
+    "Rz",
+    "Ez"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Cetyl alcohol",
+   "aliases": [
+    "cetearyl alcohol",
+    "stearyl alcohol",
+    "behenyl alcohol"
+   ],
+   "what": "Fatty alcohol: moisturising, not drying.",
+   "flags": [],
+   "comedogenic": 2
+  },
+  {
+   "name": "Fragrance",
+   "aliases": [
+    "parfum",
+    "perfume",
+    "aroma",
+    "fragrance (parfum)"
+   ],
+   "what": "Perfume: the commonest cause of cosmetic allergy.",
+   "flags": [
+    "F",
+    "S",
+    "Rz",
+    "Ez"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Linalool",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Limonene",
+   "aliases": [
+    "d-limonene"
+   ],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Citronellol",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Geraniol",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Citral",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Eugenol",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Isoeugenol",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Coumarin",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Cinnamal",
+   "aliases": [
+    "cinnamaldehyde"
+   ],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Cinnamyl alcohol",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Benzyl alcohol",
+   "aliases": [],
+   "what": "Preservative / fragrance allergen (EU list).",
+   "flags": [
+    "A"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Benzyl benzoate",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Benzyl salicylate",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Benzyl cinnamate",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Hexyl cinnamal",
+   "aliases": [
+    "hexyl cinnamaldehyde"
+   ],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Amyl cinnamal",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Hydroxycitronellal",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Farnesol",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Anise alcohol",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Alpha-isomethyl ionone",
+   "aliases": [],
+   "what": "Fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Butylphenyl methylpropional",
+   "aliases": [
+    "lilial"
+   ],
+   "what": "Fragrance allergen; banned in the EU since 2022.",
+   "flags": [
+    "A",
+    "F",
+    "P"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Hydroxyisohexyl 3-cyclohexene carboxaldehyde",
+   "aliases": [
+    "lyral"
+   ],
+   "what": "Strong fragrance allergen; banned in the EU.",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Oakmoss extract",
+   "aliases": [
+    "evernia prunastri extract"
+   ],
+   "what": "Strong fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Treemoss extract",
+   "aliases": [
+    "evernia furfuracea extract"
+   ],
+   "what": "Strong fragrance allergen (EU list).",
+   "flags": [
+    "A",
+    "F"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Methylisothiazolinone",
+   "aliases": [
+    "mit",
+    "mi"
+   ],
+   "what": "Preservative: a very common cause of contact allergy.",
+   "flags": [
+    "S",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Methylchloroisothiazolinone",
+   "aliases": [
+    "mci",
+    "kathon cg"
+   ],
+   "what": "Preservative: a very common cause of contact allergy.",
+   "flags": [
+    "S",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Formaldehyde",
+   "aliases": [
+    "formalin"
+   ],
+   "what": "Allergen and irritant.",
+   "flags": [
+    "S",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "DMDM hydantoin",
+   "aliases": [],
+   "what": "Releases formaldehyde (allergy risk).",
+   "flags": [
+    "S"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Imidazolidinyl urea",
+   "aliases": [],
+   "what": "Releases formaldehyde (allergy risk).",
+   "flags": [
+    "S"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Diazolidinyl urea",
+   "aliases": [],
+   "what": "Releases formaldehyde (allergy risk).",
+   "flags": [
+    "S"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Quaternium-15",
+   "aliases": [],
+   "what": "Releases formaldehyde (allergy risk).",
+   "flags": [
+    "S"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Bronopol",
+   "aliases": [
+    "2-bromo-2-nitropropane-1,3-diol"
+   ],
+   "what": "Releases formaldehyde (allergy risk).",
+   "flags": [
+    "S"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Phenoxyethanol",
+   "aliases": [],
+   "what": "Common, gentle preservative.",
+   "flags": [],
+   "comedogenic": null
+  },
+  {
+   "name": "Methylparaben",
+   "aliases": [
+    "ethylparaben",
+    "propylparaben",
+    "butylparaben",
+    "parabens"
+   ],
+   "what": "Preservative; rarely causes allergy.",
+   "flags": [],
+   "comedogenic": null
+  },
+  {
+   "name": "Sodium benzoate",
+   "aliases": [
+    "potassium sorbate"
+   ],
+   "what": "Mild preservative.",
+   "flags": [],
+   "comedogenic": null
+  },
+  {
+   "name": "Lanolin",
+   "aliases": [
+    "wool alcohol",
+    "lanolin alcohol",
+    "wool wax"
+   ],
+   "what": "Moisturiser; a known allergen for some people.",
+   "flags": [
+    "S"
+   ],
+   "comedogenic": 2
+  },
+  {
+   "name": "Propylene glycol",
+   "aliases": [],
+   "what": "Humectant; can irritate very sensitive or eczema skin.",
+   "flags": [
+    "Hy",
+    "Ez"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Sodium lauryl sulfate",
+   "aliases": [
+    "sls",
+    "sodium dodecyl sulfate"
+   ],
+   "what": "Strong foaming cleanser: can dry and irritate.",
+   "flags": [
+    "I",
+    "Rz",
+    "Ez"
+   ],
+   "comedogenic": 5
+  },
+  {
+   "name": "Sodium laureth sulfate",
+   "aliases": [
+    "sles"
+   ],
+   "what": "Foaming cleanser; milder than SLS.",
+   "flags": [
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Cocamidopropyl betaine",
+   "aliases": [],
+   "what": "Mild foaming cleanser; occasional allergy.",
+   "flags": [
+    "S"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Coconut oil",
+   "aliases": [
+    "cocos nucifera oil",
+    "cocos nucifera (coconut) oil"
+   ],
+   "what": "Rich oil; can clog pores on acne-prone skin.",
+   "flags": [],
+   "comedogenic": 4
+  },
+  {
+   "name": "Isopropyl myristate",
+   "aliases": [],
+   "what": "Can clog pores.",
+   "flags": [],
+   "comedogenic": 5
+  },
+  {
+   "name": "Isopropyl palmitate",
+   "aliases": [],
+   "what": "Can clog pores.",
+   "flags": [],
+   "comedogenic": 4
+  },
+  {
+   "name": "Isopropyl isostearate",
+   "aliases": [],
+   "what": "Can clog pores.",
+   "flags": [],
+   "comedogenic": 5
+  },
+  {
+   "name": "Myristyl myristate",
+   "aliases": [],
+   "what": "Can clog pores.",
+   "flags": [],
+   "comedogenic": 5
+  },
+  {
+   "name": "Laureth-4",
+   "aliases": [],
+   "what": "Can clog pores.",
+   "flags": [],
+   "comedogenic": 5
+  },
+  {
+   "name": "Cocoa butter",
+   "aliases": [
+    "theobroma cacao seed butter",
+    "theobroma cacao (cocoa) seed butter"
+   ],
+   "what": "Rich butter; can clog pores.",
+   "flags": [],
+   "comedogenic": 4
+  },
+  {
+   "name": "Wheat germ oil",
+   "aliases": [
+    "triticum vulgare germ oil"
+   ],
+   "what": "Can clog pores.",
+   "flags": [],
+   "comedogenic": 5
+  },
+  {
+   "name": "Algae extract",
+   "aliases": [
+    "carrageenan",
+    "red algae extract"
+   ],
+   "what": "Can clog pores in some people.",
+   "flags": [],
+   "comedogenic": 5
+  },
+  {
+   "name": "Acetylated lanolin",
+   "aliases": [],
+   "what": "Can clog pores.",
+   "flags": [],
+   "comedogenic": 4
+  },
+  {
+   "name": "Ethylhexyl palmitate",
+   "aliases": [
+    "octyl palmitate"
+   ],
+   "what": "Can clog pores.",
+   "flags": [],
+   "comedogenic": 4
+  },
+  {
+   "name": "Oleic acid",
+   "aliases": [],
+   "what": "Can clog pores.",
+   "flags": [],
+   "comedogenic": 4
+  },
+  {
+   "name": "Jojoba oil",
+   "aliases": [
+    "simmondsia chinensis seed oil",
+    "simmondsia chinensis (jojoba) seed oil"
+   ],
+   "what": "Light oil; low pore-clogging.",
+   "flags": [],
+   "comedogenic": 2
+  },
+  {
+   "name": "Argan oil",
+   "aliases": [
+    "argania spinosa kernel oil"
+   ],
+   "what": "Moisturising oil.",
+   "flags": [],
+   "comedogenic": 0
+  },
+  {
+   "name": "Rosehip oil",
+   "aliases": [
+    "rosa canina fruit oil"
+   ],
+   "what": "Light oil for marks.",
+   "flags": [],
+   "comedogenic": 1
+  },
+  {
+   "name": "Sunflower seed oil",
+   "aliases": [
+    "helianthus annuus seed oil"
+   ],
+   "what": "Barrier-friendly oil.",
+   "flags": [
+    "B"
+   ],
+   "comedogenic": 0
+  },
+  {
+   "name": "Essential oils",
+   "aliases": [
+    "lavandula angustifolia oil",
+    "lavender oil",
+    "peppermint oil",
+    "mentha piperita oil",
+    "eucalyptus oil",
+    "citrus limon peel oil",
+    "lemon oil",
+    "bergamot oil",
+    "citrus aurantium bergamia peel oil",
+    "rosemary oil",
+    "rosmarinus officinalis leaf oil",
+    "ylang ylang oil",
+    "cananga odorata flower oil",
+    "clove oil",
+    "cinnamon oil"
+   ],
+   "what": "Natural fragrance: can irritate and cause allergy; citrus oils can stain in sun.",
+   "flags": [
+    "F",
+    "S",
+    "Rz",
+    "Ez"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Menthol",
+   "aliases": [
+    "peppermint",
+    "camphor"
+   ],
+   "what": "Cooling feel; can irritate sensitive skin.",
+   "flags": [
+    "I",
+    "Rz",
+    "Ez"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Witch hazel",
+   "aliases": [
+    "hamamelis virginiana water",
+    "hamamelis virginiana extract"
+   ],
+   "what": "Astringent; often contains alcohol.",
+   "flags": [
+    "Rz"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Aloe vera",
+   "aliases": [
+    "aloe barbadensis leaf juice",
+    "aloe barbadensis leaf extract"
+   ],
+   "what": "Soothing.",
+   "flags": [
+    "Rd",
+    "Hy"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Green tea extract",
+   "aliases": [
+    "camellia sinensis leaf extract"
+   ],
+   "what": "Antioxidant, calming.",
+   "flags": [
+    "Rd",
+    "Ag"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Caffeine",
+   "aliases": [],
+   "what": "Reduces puffiness.",
+   "flags": [],
+   "comedogenic": null
+  },
+  {
+   "name": "Vitamin E",
+   "aliases": [
+    "tocopherol",
+    "tocopheryl acetate"
+   ],
+   "what": "Antioxidant; occasional allergy.",
+   "flags": [
+    "Ag"
+   ],
+   "comedogenic": 2
+  },
+  {
+   "name": "Snail mucin",
+   "aliases": [
+    "snail secretion filtrate"
+   ],
+   "what": "Hydrating.",
+   "flags": [
+    "Hy"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Propolis",
+   "aliases": [
+    "propolis extract"
+   ],
+   "what": "Soothing; allergy risk for people allergic to bee products.",
+   "flags": [
+    "S"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Dyes",
+   "aliases": [
+    "ci 19140",
+    "ci 42090",
+    "ci 15985",
+    "ci 17200",
+    "ci 14700",
+    "ci 16035"
+   ],
+   "what": "Colouring; can irritate sensitive skin.",
+   "flags": [
+    "Rz"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "p-Phenylenediamine",
+   "aliases": [
+    "ppd",
+    "paraphenylenediamine"
+   ],
+   "what": "Hair dye: a strong allergen.",
+   "flags": [
+    "S",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Mercury",
+   "aliases": [
+    "mercurous chloride",
+    "calomel",
+    "hydrargyri"
+   ],
+   "what": "Toxic. Illegal in cosmetics: do not use.",
+   "flags": [
+    "P",
+    "I"
+   ],
+   "comedogenic": null
+  },
+  {
+   "name": "Steroids",
+   "aliases": [
+    "clobetasol propionate",
+    "betamethasone",
+    "mometasone",
+    "hydrocortisone"
+   ],
+   "what": "Steroid medicine: use only as prescribed. Long use thins the skin and causes rosacea-like rash.",
+   "flags": [
+    "I",
+    "Rz"
+   ],
+   "comedogenic": null
+  }
+ ]
+}

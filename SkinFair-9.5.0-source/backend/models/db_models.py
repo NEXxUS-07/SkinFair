@@ -268,6 +268,75 @@ class MolePin(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, index=True)
 
 
+class FaceScan(Base):
+    """10.0 face skin analysis (selfie): cosmetic scores over time."""
+    __tablename__ = "face_scans"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    image_path: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    overall: Mapped[int] = mapped_column(Integer, default=0)
+    result: Mapped[dict] = mapped_column(JSONType)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, index=True)
+
+
+class ProductCheck(Base):
+    """10.0 product ingredient check (a cream's label)."""
+    __tablename__ = "product_checks"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    product_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    verdict: Mapped[str] = mapped_column(String(10))
+    result: Mapped[dict] = mapped_column(JSONType)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, index=True)
+
+
+class Scan3D(Base):
+    """10.0 3D skin scan of a spot (several photos from different angles)."""
+    __tablename__ = "scans_3d"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    image_path: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    label: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    result: Mapped[dict] = mapped_column(JSONType)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, index=True)
+
+
+class PaymentOrder(Base):
+    """10.0 payments: one checkout (a paid consultation or a plan). Amounts are set by the server, never the app;
+    "paid" is only set after the server itself asked the payment gateway."""
+    __tablename__ = "payment_orders"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    purpose: Mapped[str] = mapped_column(String(12))                 # consult | plan
+    ref: Mapped[str | None] = mapped_column(String(64), nullable=True)   # appointment id or plan key
+    description: Mapped[str] = mapped_column(String(160))
+    amount_minor: Mapped[int] = mapped_column(Integer)                # paise / cents
+    currency: Mapped[str] = mapped_column(String(3))
+    gateway: Mapped[str] = mapped_column(String(10))                  # razorpay | stripe | test
+    gateway_order_id: Mapped[str | None] = mapped_column(String(120), nullable=True, index=True)
+    gateway_payment_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    checkout_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    status: Mapped[str] = mapped_column(String(10), default="created", index=True)   # created | paid | failed | expired | refunded
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, index=True)
+    paid_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+
+
+class Subscription(Base):
+    """10.0 a plan a person (or their clinic) has paid for."""
+    __tablename__ = "subscriptions"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    plan: Mapped[str] = mapped_column(String(32))
+    order_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    ends_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
+
+
 class Recheck(Base):
     """9.13: "Re-check this spot in N weeks" on a result: the owner is told on the day (app, phone, e-mail when away)."""
     __tablename__ = "rechecks"

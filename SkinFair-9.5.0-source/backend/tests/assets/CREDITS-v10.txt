@@ -1,0 +1,1 @@
+face_sample.jpg: FairFace validation set (Karkkainen & Joo, 2021), CC BY 4.0. ingredient_label.png: made for the tests.
