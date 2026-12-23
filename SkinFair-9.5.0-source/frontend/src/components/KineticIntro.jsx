@@ -69,11 +69,13 @@ export default function KineticIntro({ onDone }) {
   )
 }
 
-/** Plays once per app start (session), and always with ?intro in the address (preview). */
+/** Plays once per app start (session), signed in or not, and always with ?intro in the address (preview). */
 export function shouldPlayIntro() {
   try {
     if (/[?&]intro\b/.test(window.location.search)) return true
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false
+    // the Linux/Windows/Mac app plays it in its own start window while the AI engine starts
+    if (/SkinFairDesktop\//.test(navigator.userAgent)) return false
     if (sessionStorage.getItem('sf_kinetic')) return false
     sessionStorage.setItem('sf_kinetic', '1')
     return true

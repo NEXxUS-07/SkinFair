@@ -6,7 +6,6 @@ import { STAGE_BG } from '../three/stage'
 import BrandHeroArt from './BrandHero'
 import DotField from './DotField'
 import Onboarding, { onboarded } from './Onboarding'
-import KineticIntro, { shouldPlayIntro } from './KineticIntro'
 import { isNative } from '../utils/native'
 import { APP_VERSION } from '../utils/version'
 
@@ -114,11 +113,9 @@ export default function AuthShell({ children }) {
  *  a white rounded card. On the phone the swipe-to-start welcome comes first, once. */
 function EmberAuthShell({ children }) {
   const [intro, setIntro] = useState(() => (isNative && !onboarded()) || /[?&]welcome\b/.test(window.location.search))
-  const [kinetic, setKinetic] = useState(shouldPlayIntro)   // 9.13 opening animation, once per app start
   return (
     <div className="auth-ember flex min-h-[100dvh] flex-col bg-[rgb(var(--canvas))] px-4 pb-[calc(1rem+var(--sab,0px))] pt-[calc(.75rem+var(--sat,0px))] text-ink lg:h-[100dvh] lg:overflow-hidden lg:px-8 lg:py-6" data-testid="ember-auth">
       <DotField tint="79,123,255" />
-      {kinetic && <KineticIntro onDone={() => setKinetic(false)} />}
       {intro && <Onboarding onDone={() => setIntro(false)} />}
       <div className="relative z-[1] mx-auto flex w-full max-w-[460px] flex-1 flex-col lg:min-h-0 lg:max-w-[1180px]">
         <div className="flex items-center justify-between">

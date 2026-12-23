@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.13.1
+
+### Changed
+- The opening animation now plays every time the app opens, signed in or not. Before, it only showed on the sign-in screen.
+- Linux desktop app: the start window plays the same animation (shapes, "Snap. Check. Care.", icon and name), then shows "Starting the AI engine" until the app is ready. The app window waits for the animation to finish.
+
 ## 9.13.0
 
 ### Fixed
