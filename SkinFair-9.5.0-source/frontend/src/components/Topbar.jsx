@@ -79,7 +79,7 @@ function Notifications() {
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} className="icon-btn relative" aria-label={`Notifications${unread ? ` (${unread} new)` : ''}`} aria-expanded={open}>
         <Bell className="h-5 w-5" />
-        {unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface">{unread > 9 ? '9+' : unread}</span>}
+        {unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-surface">{unread > 9 ? '9+' : unread}</span>}
       </button>
       {open && (
         <div className="fixed inset-x-3 top-[calc(4.25rem+var(--sat,0px))] z-50 animate-pop rounded-3xl bg-surface p-2 shadow-pop ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[24rem]" role="dialog" aria-label="Notifications">
@@ -300,7 +300,7 @@ function AdminShortcuts() {
         <Link key={to} to={to} title={label} aria-label={n ? `${label} (${n})` : label}
           className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink2 transition hover:bg-subtle hover:text-ink">
           <Icon className="h-[19px] w-[19px]" />
-          {n > 0 ? <span className="absolute -right-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface">{n > 9 ? '9+' : n}</span>
+          {n > 0 ? <span className="absolute -right-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-surface">{n > 9 ? '9+' : n}</span>
             : dots.includes(to) && <span aria-label="New" className={`absolute right-1 top-1 ${dotClass}`} />}
         </Link>
       ))}

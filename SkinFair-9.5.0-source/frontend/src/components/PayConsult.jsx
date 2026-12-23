@@ -21,7 +21,7 @@ export default function PayConsult({ appointmentId }) {
   if (paid) return <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300"><BadgeCheck className="h-3.5 w-3.5" /> Paid</span>
   const pay = async () => { setBusy(true); try { await startPayment(nav, 'consult', appointmentId) } catch (e) { toast.error('Payment could not start', errorMessage(e)) } finally { setBusy(false) } }
   return (
-    <button type="button" onClick={pay} disabled={busy} data-testid="pay-consult" className="press inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-bold text-white">
+    <button type="button" onClick={pay} disabled={busy} data-testid="pay-consult" className="press inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-white">
       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CreditCard className="h-3.5 w-3.5" />} Pay {money(cfg.consult_fee_minor, cfg.currency)}
     </button>
   )

@@ -364,3 +364,5 @@ html.fixed-size .admin-main { min-width: 0; }
 .pr-pop { animation: pr-pop .6s cubic-bezier(.34,1.56,.64,1) both; }
 @keyframes pr-pop { from { transform: scale(.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fc-scan { display: none; } .fc-ring { animation: none; stroke-dashoffset: var(--off); } .fc-row, .pl-card, .pr-pop { animation: none; } }
+.hq-tile { min-height: 104px; animation: rs-in .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@media (prefers-reduced-motion: reduce) { .hq-tile { animation: none; } }

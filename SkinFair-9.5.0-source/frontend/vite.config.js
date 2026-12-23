@@ -12,7 +12,7 @@ const PUSH = existsSync('android/app/google-services.json')
 // 9.11 over-the-air updates: every build gets an id; the server offers dist/ as an update bundle with this id, and
 // the phone app takes it when its own id is different (and its native app is new enough)
 const WEB_BUILD = `${JSON.parse(readFileSync('package.json', 'utf8')).version}-${Date.now().toString(36)}`
-const MIN_NATIVE = 91100    // versionCode of the oldest Android app this web bundle runs on (native plugins it needs)
+const MIN_NATIVE = 100000   // versionCode of the oldest Android app this web bundle runs on (native plugins it needs)
 const buildInfo = () => ({ name: 'sf-build-info', closeBundle() {
   writeFileSync(resolve('dist', 'build.json'), JSON.stringify({ build: WEB_BUILD, min_native: MIN_NATIVE }))
 } })

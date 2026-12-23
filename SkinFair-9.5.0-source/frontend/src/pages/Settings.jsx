@@ -1,7 +1,8 @@
+import { feel, feelPrefs, setFeelPref } from '../utils/feel'
 import QrCard from '../components/QrCard'
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
-import { Activity, Bell, Camera, Cpu, Clock, Fingerprint, Globe2, Info, Languages, Mail, CheckCircle2, Copy, Download, Inbox, KeyRound, Laptop, Loader2, LogOut, MailWarning, Monitor, Moon, Palette, ShieldCheck, Smartphone, Sun, UserRound , Volume2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
+import { Activity, Bell, Camera, Cpu, Clock, Fingerprint, Globe2, Info, Languages, Mail, CheckCircle2, Copy, Download, Inbox, KeyRound, Laptop, Loader2, LogOut, MailWarning, Monitor, Moon, Palette, ShieldCheck, Smartphone, Sun, UserRound , Volume2, RotateCcw, ZoomIn, ZoomOut, Vibrate } from 'lucide-react'
 import { PasswordMeter, passwordScore } from '../components/AuthShell'
 import Avatar from '../components/Avatar'
 import { Badge, Button, Card, CardHeader, EmptyState, ErrorAlert, PageHeader, Skeleton, Tabs } from '../components/ui'
@@ -490,8 +491,17 @@ function Notifications() {
 function Appearance() {
   const { mode, setMode, color, setColor, uiStyle, setUiStyle } = useTheme()
   const { lang, setLang, t } = useI18n()
+  const [fp, setFp] = useState(feelPrefs)
+  const setFeel = (k, v) => { setFeelPref(k, v); setFp(feelPrefs()); if (v) feel.success() }
   return (
     <>
+    <Card data-testid="feel-settings">
+      <CardHeader icon={Vibrate} title="Touch and sound" subtitle="Small vibrations and sounds on taps, success and errors (on this device)" />
+      <div className="space-y-4 p-5">
+        <Toggle checked={fp.haptics} label="Vibrate on taps" text="A light buzz on buttons, a double buzz when a result is ready, a strong one on errors (phone app)." onChange={(v) => setFeel('haptics', v)} />
+        <Toggle checked={fp.sound} label="Sounds" text="A soft tone when a result is ready or something goes wrong." onChange={(v) => setFeel('sound', v)} />
+      </div>
+    </Card>
     <Card>
       <CardHeader icon={Languages} title="Language" subtitle="English or Hindi. Medical terms and some detailed pages stay in English." />
       <div className="grid gap-3 p-5 sm:grid-cols-2" role="radiogroup" aria-label="Language">

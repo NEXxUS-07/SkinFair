@@ -14,7 +14,7 @@ export default function BottomNav({ onMore }) {
   const dots = useDots()
   const Dot = ({ on }) => (on ? <span aria-label="New" className={`absolute -right-1 -top-0.5 ${dotClass}`} /> : null)
   const elsewhere = dots.some((d) => !['/', '/predict', '/messages'].includes(d))
-  const Badge = () => (unread > 0 ? <span className="absolute -right-2 -top-1.5 min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-white/80 dark:ring-black/40">{unread > 9 ? '9+' : unread}</span> : null)
+  const Badge = () => (unread > 0 ? <span className="absolute -right-2 -top-1.5 min-w-[18px] rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-white/80 dark:ring-black/40">{unread > 9 ? '9+' : unread}</span> : null)
   const tab = ({ isActive }) => `ios-tab relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10.5px] font-semibold tracking-tight ${isActive ? 'text-accent' : 'text-ink2/75 dark:text-white/65'}`
   const Pill = () => <span className="ios-pill absolute inset-x-1.5 inset-y-1 -z-10 rounded-[20px] bg-white/80 shadow-[0_1px_4px_rgba(15,23,42,.12)] dark:bg-white/[.12] dark:shadow-none" aria-hidden="true" />
   const vibrate = () => { try { navigator.vibrate?.(8) } catch { /* not supported */ } }

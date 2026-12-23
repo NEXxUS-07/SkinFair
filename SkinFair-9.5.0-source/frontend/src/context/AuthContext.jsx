@@ -1,3 +1,4 @@
+import { clearAllRecents } from '../utils/recents'
 import { forgetAll, ownedBy } from '../utils/offlineCache'
 import { clearAsyncCache } from '../hooks/useAsync'
 import { forgetLocation } from '../utils/location'
@@ -81,6 +82,7 @@ export function AuthProvider({ children }) {
     forgetLocation()
     forgetNotifications(); clearAllDots(); forgetLast()
     forgetAll()   // the offline copy of results belongs to this account only
+    clearAllRecents()   // 10.0: recent items belong to this account
     clearAsyncCache()   // the saved home screen too
     stopBackgroundCheck()   // no more alerts on this phone for this account
     try { await authApi.logout() } catch { /* already signed out */ }

@@ -1,3 +1,4 @@
+import VirtualList from '../components/VirtualList'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, Pencil, BellRing, CheckCheck, Info, Volume2, ImagePlus, Lock, MessageSquarePlus, MessagesSquare, Microscope, Search, Send, Stethoscope, Trash2, UserCheck, X } from 'lucide-react'
@@ -518,7 +519,7 @@ export default function Messages() {
                 className="w-full rounded-2xl border border-line bg-subtle/60 py-2.5 pl-10 pr-3 text-sm text-ink outline-none focus:border-accent" />
             </div><button type="button" onClick={() => setNewChat(true)} aria-label="New conversation" className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-accent text-white lg:hidden"><MessageSquarePlus className="h-5 w-5" /></button></div>
           </div>
-          <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2 pb-3">
+          <div className="min-h-0 flex-1 flex flex-col px-2 pb-3">
             {threads === null && [0, 1, 2, 3].map((i) => <div key={i} className="m-1 h-16 animate-pulse rounded-2xl bg-subtle" />)}
             {threads?.length === 0 && (
               <div className="p-6 text-center">
@@ -527,8 +528,10 @@ export default function Messages() {
                 <p className="mt-1 text-xs text-muted">Patients' questions appear here. Or start one.</p>
               </div>
             )}
-            {shown.map((t) => (
-              <button key={t.user.id} type="button" onClick={() => open(t.user.id)}
+            {/* 10.0: only the conversations on screen are drawn (smooth with thousands) */}
+            <VirtualList items={shown} estimate={76} getKey={(t) => t.user.id} className="min-h-0 flex-1" testid="thread-list" render={(t) => (
+              <div className="pb-0.5">
+              <button type="button" onClick={() => open(t.user.id)}
                 className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left transition ${sel === t.user.id ? 'bg-accent-soft' : 'hover:bg-subtle'}`}>
                 <span className="relative flex-none"><Avatar name={t.user.name} src={t.user.avatar} size="h-12 w-12" />{t.user.online && <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-surface" />}</span>
                 <span className="min-w-0 flex-1">
@@ -543,7 +546,8 @@ export default function Messages() {
                   {t.user.role === 'patient' && <span className={`mt-1 inline-flex max-w-full items-center gap-1 truncate rounded-full px-2 py-0.5 text-[10px] font-bold ${t.assigned ? 'bg-accent/10 text-accent' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`}>{t.assigned ? `→ ${t.assigned.name}` : 'Needs a doctor'}</span>}
                 </span>
               </button>
-            ))}
+              </div>
+            )} />
           </div>
         </aside>
         <div className={`min-h-0 ${sel ? 'block' : 'hidden lg:block'}`}>

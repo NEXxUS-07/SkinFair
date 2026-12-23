@@ -5,6 +5,7 @@ import { unlockAudio } from '../utils/sound'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
 import { Outlet, useLocation } from 'react-router-dom'
+import { addRecent } from '../utils/recents'
 import { ChevronLeft, Eye, LogOut } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -103,6 +104,15 @@ export default function Layout() {
   const scroller = useRef(null)
   // only the content area scrolls; go back to its top on every page change
   useEffect(() => { scroller.current?.scrollTo(0, 0); setOpen(false); clearDot(pathname) }, [pathname])
+  // 10.0 recent items (search box and home): the pages and records opened lately
+  useEffect(() => {
+    if (!user?.id) return
+    const navItem = ALL_NAV.find((n) => n.to !== '/' && pathname === n.to)
+    const rec = navItem ? { to: pathname, label: navItem.label }
+      : pathname.startsWith('/report/') ? { to: pathname, label: 'Analysis report', kind: 'record' }
+        : pathname.startsWith('/skin-analysis/') ? { to: pathname, label: 'Skin photo analysis', kind: 'record' } : null
+    if (rec) addRecent(user.id, rec)
+  }, [pathname, user?.id])
 
   const ember = useTheme()?.uiStyle === 'ember'
   const collapse = () => setCollapsed((c) => { try { localStorage.setItem('skinfair_sidebar', c ? '0' : '1') } catch { /* ignore */ } return !c })

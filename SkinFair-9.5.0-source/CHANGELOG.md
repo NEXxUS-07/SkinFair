@@ -1,5 +1,28 @@
 # Changelog
 
+## 10.0.0
+
+### Added
+- **Face skin analysis.** A selfie gives scores for acne, pigmentation, fine lines, dark circles and redness, plus an overall skin score. It also gives a morning and evening routine and tips. The selfie is checked first (one face, facing the camera, enough light, no glare, sharp). Later selfies show what changed. Scores are measured against the person's own skin, so they work the same on every skin tone (checked on 838 FairFace photos).
+- **Product ingredient checker.** Take a photo of a cream's ingredient list (read on the device's server, no cloud) or paste it. The app says whether it suits your skin type and conditions (acne, rosacea, eczema, dark marks, pregnancy), and warns about your saved allergies and common allergens. Ingredients it does not know are marked "not in our list", never "safe".
+- **3D skin scan.** Take 3 to 8 photos while moving the phone around a spot to see a 3D height map you can turn. With a coin or the SkinFair sticker for scale, it measures height, width, length and volume, with a likely range.
+- **Instant second opinion.** Two different AIs (ConvNeXt and DINOv2) each give their answer, and the result shows whether they agree, partly agree or disagree. Saved with every analysis.
+- **Payments and plans.** Paid consultations (a "Pay" button on booked appointments) and SkinFair plans (Plus monthly or yearly, Clinic). Payments go through Razorpay (UPI, cards, net banking) or Stripe, or a built-in test mode. The payment is confirmed with the gateway by the server, never trusted from the browser. Keys are stored encrypted. The super admin sets prices and keys in Plans & payments.
+- **New results screen.** The answer comes first, then swipe cards: an animated heat map, the two AIs, what it means and next steps.
+- **Search everything.** The search box (Ctrl/⌘ K, or the search button) finds analyses, skin photos, products, 3D scans and, for admins, people, as well as pages. It also shows recent items.
+- **Home 2.0.** One tap to Check a spot, Face check, Product checker and 3D scan, plus your recent items.
+- **Haptics and sound.** Light vibrations on taps, a double buzz when a result is ready and a strong one on errors (phone app), plus optional soft sounds. Switch them in Settings → Appearance → Touch and sound.
+- **Admin panel: New features (10.0).** Shows what each new feature does, which roles can use it, counts for this week, and the latest face scans, product checks, 3D scans and payments with who made them. Features per role marks the new switches.
+
+### Changed
+- **Simpler menu:** Check (Home, New analysis, Results, Face, Products, 3D scan, Scalp & wounds) and Care (Patients, Tracking, Diary, Appointments, Messages, Find care, Plans).
+- **Fits every phone.** The app reads the phone's real status bar, notch and gesture bar sizes, so nothing sits under them anymore (camera Flash/close buttons, menu, dashboard, dialogs).
+- **120 Hz.** The Android app asks for the screen's highest refresh rate. Animations are time-based, so they run at the same speed on 60, 90 and 120 Hz screens.
+- **Smooth long lists.** The conversation list draws only what is on screen, so it stays smooth with thousands of conversations.
+- **Dark mode checked.** Every page was checked in light and dark mode, on phone and computer, with an automatic contrast test. Text that was too dim was fixed (Online badge, notification counts, step numbers, admin labels).
+- The old start card and welcome slides are gone in both apps. Only the new opening animation remains.
+- The PanDerm model (licensed for non-commercial use only) is switched off automatically while real payments are on.
+
 ## 9.13.1
 
 ### Changed

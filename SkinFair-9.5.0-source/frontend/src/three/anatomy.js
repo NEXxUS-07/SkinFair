@@ -589,12 +589,14 @@ export function mountAnatomy(el, { interactive = true, autoRotateSpeed = 0.7, ca
   let avg = 16
   const adapt = (dtMs) => {
     avg = avg * 0.92 + Math.min(dtMs, 100) * 0.08
-    if (avg > 24) { slow += 1; fast = 0 } else if (avg < 14) { fast += 1; slow = 0 } else { slow = 0; fast = 0 }
-    if (slow > 90 && dpr > 1) {            // about 1.5 s below 40 fps: step the resolution down
+    // counted in milliseconds (10.0), so 120 Hz screens wait as long as 60 Hz ones before changing quality
+    const ms = Math.min(dtMs, 100)
+    if (avg > 24) { slow += ms; fast = 0 } else if (avg < 14) { fast += ms; slow = 0 } else { slow = 0; fast = 0 }
+    if (slow > 1500 && dpr > 1) {            // about 1.5 s below 40 fps: step the resolution down
       dpr = Math.max(1, +(dpr - 0.25).toFixed(2)); renderer.setPixelRatio(dpr); size(); slow = 0; avg = 16
-    } else if (slow > 90 && renderer.shadowMap.enabled) {
+    } else if (slow > 1500 && renderer.shadowMap.enabled) {
       renderer.shadowMap.enabled = false; key.castShadow = false; slow = 0; avg = 16
-    } else if (fast > 600 && dpr < maxDpr) { // 10 s of easy 60 fps: try a step up again
+    } else if (fast > 10000 && dpr < maxDpr) { // 10 s of easy 60 fps: try a step up again
       dpr = Math.min(maxDpr, +(dpr + 0.25).toFixed(2)); renderer.setPixelRatio(dpr); size(); fast = 0
     }
   }

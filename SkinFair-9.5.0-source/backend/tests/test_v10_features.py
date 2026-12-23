@@ -43,13 +43,13 @@ def test_prediction_carries_two_ai_opinions(client):
 
 def test_face_analysis_flow(client):
     pat, sa = _patient("pat10b@example.org")
-    with open(A / "face_sample.jpg", "rb") as f:
+    with open(A / "selfie_fairface.jpg", "rb") as f:
         r = pat.post("/api/face/analyse", files={"file": ("f.jpg", f, "image/jpeg")}, headers=csrf(pat))
     assert r.status_code == 200, r.text
     d = r.json()
     assert set(d["scores"]) == {"acne", "pigmentation", "wrinkles", "dark_circles", "redness"} and 0 <= d["overall"] <= 100
     assert d["routine"]["morning"][-1]["step"].startswith("Sunscreen")
-    with open(A / "face_sample.jpg", "rb") as f:   # the same selfie again: same scores, change 0
+    with open(A / "selfie_fairface.jpg", "rb") as f:   # the same selfie again: same scores, change 0
         d2 = pat.post("/api/face/analyse", files={"file": ("f.jpg", f, "image/jpeg")}, headers=csrf(pat)).json()
     assert d2["scores"] == d["scores"] and all(v == 0 for v in d2["change"].values())
     with open(A / "mel_sample.jpg", "rb") as f:   # not a face
@@ -193,3 +193,29 @@ def test_underpaid_razorpay_is_not_paid(monkeypatch):
     monkeypatch.setattr(ps, "_call", lambda m, u, **kw: {"status": "paid", "amount_paid": 100, "payments": []})
     monkeypatch.setattr(ps, "_rzp_auth", lambda c: ("k", "s"))
     assert ps._status_at_gateway({}, o)[0] == "created"
+
+
+def test_search_is_scoped(client):
+    pat, sa = _patient("pat10g@example.org")
+    other, _ = _patient("pat10h@example.org")
+    with open(A / "mel_sample.jpg", "rb") as f:
+        r = pat.post("/api/predict", files={"file": ("m.jpg", f, "image/jpeg")},
+                     data={"force_dermoscopic": "true", "patient_ref": "ZEBRA-77"}, headers=csrf(pat))
+    pid = r.json()["id"]
+    assert any(a["id"] == pid for a in pat.get("/api/search", params={"q": "zebra"}).json()["analyses"])
+    assert not other.get("/api/search", params={"q": "zebra"}).json()["analyses"]          # not someone else's
+    found = sa.get("/api/search", params={"q": "zebra"}).json()
+    assert any(a["id"] == pid for a in found["analyses"]) and "people" in found
+    assert any(p["title"] == "Pat Ten" for p in sa.get("/api/search", params={"q": "pat10g"}).json()["people"])
+    assert "people" not in pat.get("/api/search", params={"q": "pat"}).json()
+
+
+def test_admin_new_features_panel(client):
+    pat, sa = _patient("pat10k@example.org")
+    with open(A / "selfie_fairface.jpg", "rb") as f:
+        assert pat.post("/api/face/analyse", files={"file": ("f.jpg", f, "image/jpeg")}, headers=csrf(pat)).status_code == 200
+    assert pat.get("/api/admin/new-features").status_code == 403          # patients can't open it
+    d = sa.get("/api/admin/new-features").json()
+    assert {f["key"] for f in d["features"]} == {"face_check", "ingredient_check", "scan_3d", "payments"}
+    assert d["face"]["total"] >= 1 and any(r["user"]["email"] == "pat10k@example.org" for r in d["face"]["recent"])
+    assert "revenue" in d["payments"] and "active_plans" in d["payments"]

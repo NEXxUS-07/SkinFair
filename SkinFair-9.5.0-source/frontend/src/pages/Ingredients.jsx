@@ -77,7 +77,7 @@ export default function Ingredients() {
             {CONDS.map(([k, l]) => {
               const on = conds.includes(k)
               return <button key={k} type="button" aria-pressed={on} onClick={() => setConds((c) => (on ? c.filter((x) => x !== k) : [...c, k]))}
-                className={`press rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 transition ${on ? 'bg-accent text-white ring-accent' : 'bg-surface text-ink2 ring-line'}`}>{l}</button>
+                className={`press rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 transition ${on ? 'bg-brand-600 text-white ring-accent' : 'bg-surface text-ink2 ring-line'}`}>{l}</button>
             })}
           </div>
           <label className="block"><span className="text-xs font-semibold text-muted">My allergies (saved in your profile)</span>

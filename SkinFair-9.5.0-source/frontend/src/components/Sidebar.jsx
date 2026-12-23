@@ -86,7 +86,7 @@ export default function Sidebar({ open, onClose, collapsed, onCollapse }) {
                               {dots.includes(to) && !isActive && <span data-testid={`dot-${to}`} aria-label="New" className={`absolute -right-1 -top-1 ${dotClass}`} />}
                             </span>
                             <span className={`flex-1 ${hideLg}`}>{t(label)}</span>
-                            {badge === 'messages' && unread.dm > 0 && <span className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white ${hideLg}`}>{unread.dm > 9 ? '9+' : unread.dm}</span>}
+                            {badge === 'messages' && unread.dm > 0 && <span className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-bold text-white ${hideLg}`}>{unread.dm > 9 ? '9+' : unread.dm}</span>}
                           </>
                         )}
                       </NavLink>

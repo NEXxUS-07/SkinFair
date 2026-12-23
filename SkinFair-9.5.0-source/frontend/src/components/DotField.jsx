@@ -79,7 +79,10 @@ export default function DotField({ gap = 26, radius = 140, tint }) {
     const tick = (now) => {
       raf = 0
       if (document.hidden) return
-      ptr.x += (ptr.tx - ptr.x) * 0.25; ptr.y += (ptr.ty - ptr.y) * 0.25; ptr.on += (ptr.ton - ptr.on) * 0.14
+      // time-based easing (10.0): the same feel on 60, 90 and 120 Hz screens
+      const dt = Math.min(0.1, (now - (ptr.at || now - 16.7)) / 1000); ptr.at = now
+      const k1 = 1 - Math.pow(0.75, dt * 60), k2 = 1 - Math.pow(0.86, dt * 60)
+      ptr.x += (ptr.tx - ptr.x) * k1; ptr.y += (ptr.ty - ptr.y) * k1; ptr.on += (ptr.ton - ptr.on) * k2
       const moving = Math.abs(ptr.tx - ptr.x) > 0.3 || Math.abs(ptr.ty - ptr.y) > 0.3 || Math.abs(ptr.ton - ptr.on) > 0.01
       // the shimmer runs at ~30 frames a second to keep the phone cool; the pointer at full speed
       if (moving || now - last > 33) { frame(now); last = now }

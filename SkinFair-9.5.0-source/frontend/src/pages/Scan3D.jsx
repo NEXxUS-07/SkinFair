@@ -50,7 +50,7 @@ export default function Scan3D() {
             {[['1', 'Put a coin or the SkinFair scale sticker next to the spot', 'so the app can measure in millimetres'],
               ['2', 'Hold the phone 10-15 cm away, spot in the middle', 'same light for every photo'],
               ['3', 'Take 3-8 photos, moving 1-3 cm to the side each time', 'keep the spot in the middle']].map(([n, t, s]) => (
-              <li key={n} className="flex gap-3 rounded-2xl bg-subtle p-3.5"><span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-accent text-sm font-bold text-white">{n}</span><div><p className="text-[14px] font-semibold text-ink">{t}</p><p className="text-[12.5px] text-muted">{s}</p></div></li>
+              <li key={n} className="flex gap-3 rounded-2xl bg-subtle p-3.5"><span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">{n}</span><div><p className="text-[14px] font-semibold text-ink">{t}</p><p className="text-[12.5px] text-muted">{s}</p></div></li>
             ))}
           </ol>
           <div className="flex flex-wrap gap-2">
