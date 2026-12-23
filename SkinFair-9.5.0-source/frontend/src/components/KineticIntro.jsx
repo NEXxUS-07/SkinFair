@@ -30,7 +30,7 @@ export default function KineticIntro({ onDone }) {
     if (done.current) return
     done.current = true
     setGone(true)
-    setTimeout(() => onDone?.(), 520)
+    setTimeout(() => { document.documentElement.classList.remove('sf-intro'); onDone?.() }, 520)
   }
   useEffect(() => {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -71,13 +71,6 @@ export default function KineticIntro({ onDone }) {
 
 /** Plays once per app start (session), signed in or not, and always with ?intro in the address (preview). */
 export function shouldPlayIntro() {
-  try {
-    if (/[?&]intro\b/.test(window.location.search)) return true
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false
-    // the Linux/Windows/Mac app plays it in its own start window while the AI engine starts
-    if (/SkinFairDesktop\//.test(navigator.userAgent)) return false
-    if (sessionStorage.getItem('sf_kinetic')) return false
-    sessionStorage.setItem('sf_kinetic', '1')
-    return true
-  } catch { return false }
+  // 10.0: decided in theme-init.js before the first paint (so the boot background is already navy)
+  try { return document.documentElement.classList.contains('sf-intro') } catch { return false }
 }

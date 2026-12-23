@@ -22,3 +22,11 @@ try {
   var st = localStorage.getItem('skinfair_style') || 'ember'
   if (st !== 'classic') document.documentElement.setAttribute('data-style', st === 'ember' ? 'ember' : 'glass')
 } catch (e) { document.documentElement.setAttribute('data-style', 'glass') }
+// 10.0: decide here, before the first paint, whether the opening animation plays (once per app start, phone and web;
+// the desktop app plays it in its own start window). The page background is then already its navy.
+try {
+  var forced = /[?&]intro\b/.test(location.search)
+  var play = forced || (!/SkinFairDesktop\//.test(navigator.userAgent) && !sessionStorage.getItem('sf_kinetic') &&
+    !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))
+  if (play) { document.documentElement.classList.add('sf-intro'); sessionStorage.setItem('sf_kinetic', '1') }
+} catch (e) {}

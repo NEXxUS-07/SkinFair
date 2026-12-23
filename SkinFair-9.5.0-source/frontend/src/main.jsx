@@ -22,14 +22,14 @@ initDisplay()
 if (isNative) installNativeGeolocation()
 
 // the opening "AI engine starting" screen stays a moment and fades out over the app (instead of vanishing at once)
-const BOOT_MIN_MS = isNative ? 280 : 320   // 9.12: shorter (was 550 / 500 ms)
+const BOOT_MIN_MS = 0   // 10.0: no boot card to show any more, just a background
 const bootStart = performance.now()
 const boot = document.getElementById('boot')
 if (boot) document.body.appendChild(boot)   // keep it outside #root, which React replaces
 const hideBoot = () => {
   if (!boot) return
   const wait = Math.max(0, BOOT_MIN_MS - (performance.now() - bootStart))
-  setTimeout(() => { boot.classList.add('ai-boot-out'); setTimeout(() => boot.remove(), 320) }, wait)
+  setTimeout(() => { boot.classList.add('ai-boot-out'); setTimeout(() => boot.remove(), 260) }, wait)
 }
 
 // the Android app first loads its saved server address and sign-in (no-op elsewhere)

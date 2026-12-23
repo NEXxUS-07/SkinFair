@@ -23,7 +23,7 @@ import OfflineQueue from './OfflineQueue'
 import OfflineBar from './OfflineBar'
 import PresentationMode from './PresentationMode'
 import NativeIntents from './NativeIntents'
-import Onboarding, { onboarded } from './Onboarding'
+import Onboarding from './Onboarding'
 import RoleTour, { tourSeen } from './RoleTour'
 import LiveBridge from './LiveBridge'
 import Sidebar from './Sidebar'
@@ -79,7 +79,8 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [palette, setPalette] = useState(false)
-  const [intro, setIntro] = useState(() => !onboarded())
+  // 10.0: the old welcome slides no longer open by themselves (the opening animation replaced them)
+  const [intro, setIntro] = useState(false)
   const { pathname } = useLocation()
   const { can, user } = useAuth()
   const [tour, setTour] = useState(false)
