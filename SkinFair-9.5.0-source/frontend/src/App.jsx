@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react'
+import KineticIntro, { shouldPlayIntro } from './components/KineticIntro'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
@@ -105,12 +106,15 @@ function PublicOnly({ children }) {
 
 export default function App() {
   const loc = useLocation()
+  // 9.13.1: the opening animation every time the app opens (phone and web), whether signed in or not
+  const [kinetic, setKinetic] = useState(shouldPlayIntro)
   // 9.11: this web layer has drawn its first screen (login, connect or app): tell the updater it works
   useEffect(() => { const t = setTimeout(() => import('./utils/ota').then((m) => m.otaReady()).catch(() => {}), 1500); return () => clearTimeout(t) }, [])
   // Android app: choose the server first (the offline quick check works without one)
   if (isNative && !getServer() && !['/connect', '/quick-check'].includes(loc.pathname)) return <Navigate to="/connect" replace />
   return (
     <>
+    {kinetic && <KineticIntro onDone={() => setKinetic(false)} />}
     <AppLock />
     <MaintenanceGate />
     <Routes>

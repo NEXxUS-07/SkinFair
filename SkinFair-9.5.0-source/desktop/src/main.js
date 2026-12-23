@@ -27,6 +27,8 @@ const crashes = []          // times the analysis engine stopped unexpectedly (r
 const MAX_CRASHES = 3
 let mainWin = null
 let splash = null
+let splashAt = 0
+const INTRO_MS = 3300   // 9.13.1: the opening animation in the start window plays to the end
 let quitting = false
 let tray = null
 
@@ -348,8 +350,9 @@ const isDark = () => settings.theme === 'dark' || (settings.theme !== 'light' &&
 const BG = () => (isDark() ? '#0A0A0B' : '#EDEDED')
 
 function createSplash() {
+  splashAt = Date.now()
   splash = new BrowserWindow({ width: 560, height: 620, frame: false, resizable: false, show: false, transparent: false,
-    backgroundColor: BG(), icon: path.join(__dirname, '..', 'build', 'icon.png'), webPreferences: { sandbox: true } })
+    backgroundColor: '#0B1122', icon: path.join(__dirname, '..', 'build', 'icon.png'), webPreferences: { sandbox: true } })
   splash.loadFile(path.join(__dirname, 'splash.html'), { query: { theme: isDark() ? 'dark' : 'light' } })
   splash.once('ready-to-show', () => splash.show())
 }
@@ -384,9 +387,12 @@ function createMain() {
   })
   mainWin.loadURL(serverUrl)
   mainWin.once('ready-to-show', () => {
-    splash?.destroy(); splash = null
-    if (settings.window.maximized && !kiosk) mainWin.maximize()
-    mainWin.show()
+    const wait = splash ? Math.max(0, splashAt + INTRO_MS - Date.now()) : 0
+    setTimeout(() => {
+      splash?.destroy(); splash = null
+      if (settings.window.maximized && !kiosk) mainWin.maximize()
+      mainWin.show()
+    }, wait)
   })
   // remember size, position, maximised and full-screen state
   const remember = () => {
