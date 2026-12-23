@@ -11,7 +11,7 @@ const SHAPES = [
   ['square', '#7FA6FF'], ['circle', '#FFFFFF'], ['quarter', '#4F7BFF'],
 ]
 const WORDS = ['Snap.', 'Check.', 'Care.']
-export const INTRO_MS = 3200
+export const INTRO_MS = 2400
 
 function Shape({ kind, color }) {
   const base = 'block h-full w-full'
@@ -38,8 +38,8 @@ export default function KineticIntro({ onDone }) {
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return createPortal(
-    <div role="presentation" onClick={finish} data-testid="kinetic-intro"
-      className={`ki fixed inset-0 z-[120] flex cursor-pointer items-center justify-center overflow-hidden ${gone ? 'ki-out' : ''}`}>
+    <div role="presentation" data-testid="kinetic-intro"
+      className={`ki fixed inset-0 z-[120] flex items-center justify-center overflow-hidden ${gone ? 'ki-out' : ''}`}>
       <div className="ki-bg absolute inset-0" />
       {/* 1. the shape grid */}
       <div className="ki-grid relative grid grid-cols-3 opacity-90 gap-[3vmin]" style={{ width: 'min(64vmin, 360px)', height: 'min(64vmin, 360px)' }}>
@@ -63,7 +63,6 @@ export default function KineticIntro({ onDone }) {
         </span>
         <span className="ki-tag mt-2 text-[13px] font-semibold uppercase tracking-[.3em] text-[#9DB6FF]">AI skin check</span>
       </div>
-      <button type="button" onClick={(e) => { e.stopPropagation(); finish() }} className="absolute bottom-[calc(24px+var(--sab))] right-5 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-white/80 backdrop-blur">Skip</button>
     </div>,
     document.body,
   )

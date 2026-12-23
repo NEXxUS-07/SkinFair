@@ -1,13 +1,13 @@
 <div align="center">
 
-# SkinFair AI 10.0
+# SkinFair AI 10.1
 
 **Skin checks with explainable AI for clinics and patients: phone app, desktop app and web.**
 
 Spot check, face check, product checker, 3D skin scan, two-AI second opinion, paid consultations and plans.
 Fairness-checked across skin types I–VI.
 
-`v10.0.0` · Android APK · Linux AppImage · installable web app (PWA)
+`v10.1.0` · Android APK · Linux AppImage · installable web app (PWA)
 
 <img src="docs/screenshots/v911_icon.png" width="96" alt="SkinFair app icon">
 
@@ -30,6 +30,9 @@ Fairness-checked across skin types I–VI.
 | Search everything (Ctrl/⌘ K) | Admin panel: new features |
 |---|---|
 | ![Search](docs/screenshots/v10_search.gif) | ![Admin](docs/screenshots/v10_admin.gif) |
+
+## New in 10.1
+Live app icons on the home screen, recent pages in one scrollable row, an animated how-to beside the 3D scan camera, a faster intro, and "phone from anywhere" that switches to Cloudflare by itself when ngrok hits its limit.
 
 ## What SkinFair 10.0 does
 
@@ -63,8 +66,8 @@ Fairness-checked across skin types I–VI.
 
 ## Download
 
-Get the APK and AppImage from `downloads/10.0.0` (APK 97 MB. The AppImage is split in parts; join them with
-`cat SkinFair-10.0.0-linux-x86_64.AppImage.part* > SkinFair.AppImage && chmod +x SkinFair.AppImage`).
+Get the APK and AppImage from `downloads/10.1.0` (APK 97 MB. The AppImage is split in parts; join them with
+`cat SkinFair-10.1.0-linux-x86_64.AppImage.part* > SkinFair.AppImage && chmod +x SkinFair.AppImage`).
 The desktop app runs the server and every model locally, and gives phones on the same network the APK and its QR code.
 
 **Payments:** they are off until the super admin turns them on in **Plans & payments**. Choose *Test mode* to try the whole flow without money,

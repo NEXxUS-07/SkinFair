@@ -35,10 +35,22 @@ function fakeNgrok(dir, script) {
   const bin2 = fakeNgrok(dir, `echo 't=1 lvl=eror msg="session closing" err="authentication failed: Usage of ngrok requires a verified account and authtoken. ERR_NGROK_4018"'; exit 1`)
   const t2 = new Tunnel({ connect: 3000, probeWindow: 1000, probeGap: 100, watch: 60000, retry: 50 })
   t2.start({ port: 9999, ngrok: { domain: 'demo.ngrok-free.dev', bin: bin2 } })
-  for (let i = 0; i < 40 && t2.state !== 'error'; i++) await new Promise((r) => setTimeout(r, 100))
-  assert.strictEqual(t2.state, 'error')
-  assert.match(t2.error, /authtoken/)
+  for (let i = 0; i < 40 && !t2.ngrokOff; i++) await new Promise((r) => setTimeout(r, 100))
+  assert.match(t2.ngrokOff, /authtoken/)            // set aside with a clear reason, then the free address is tried
   t2.stop()
+
+  // 2b. ngrok free-plan limit reached: switches to the free Cloudflare address and goes online there
+  const bin4 = fakeNgrok(dir, `echo 't=1 lvl=eror msg="session closed" err="Your account has exceeded its data transfer limit. ERR_NGROK_725"'; exit 1`)
+  const cf = path.join(dir, 'cloudflared')
+  fs.writeFileSync(cf, `#!/bin/sh\necho 'INF |  https://lucky-test-words.trycloudflare.com  |' >&2\necho 'INF Registered tunnel connection connIndex=0' >&2\nsleep 30\n`); fs.chmodSync(cf, 0o755)
+  const t4 = new Tunnel({ connect: 3000, probeWindow: 3000, probeGap: 100, watch: 60000, retry: 50 })
+  t4.probe = async (u) => u === 'https://lucky-test-words.trycloudflare.com'
+  t4.start({ port: 9999, bin: cf, noSsh: true, ngrok: { domain: 'demo.ngrok-free.dev', bin: bin4 } })
+  for (let i = 0; i < 60 && t4.state !== 'on'; i++) await new Promise((r) => setTimeout(r, 100))
+  assert.match(t4.ngrokOff, /limit/)
+  assert.strictEqual(t4.state, 'on')
+  assert.strictEqual(t4.url, 'https://lucky-test-words.trycloudflare.com')
+  t4.stop()
 
   // 3. ngrok not installed
   const t3 = new Tunnel({})

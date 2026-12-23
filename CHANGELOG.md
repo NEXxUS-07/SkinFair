@@ -1,5 +1,14 @@
 # Changelog
 
+## 10.1.0
+
+- **Home: live app icons.** Check a spot, Face check, Product checker and 3D scan are app-style icons that show what they do: a scan line, a blinking face, a bubbling flask and a turning cube. They fit every phone width.
+- **Recent in one line.** Recent pages scroll sideways in a single row, with a small ✕ to clear them.
+- **3D scan live demo.** A how-to filmed on real skin (a raised mole photographed by phone, from the PAD-UFES-20 dataset, CC BY 4.0) with a coin beside it: the phone glides across, its screen shows what the camera sees, and it flashes at each photo. The steps (coin next to the spot, phone 10-15 cm above, move 1-3 cm and tap) sits beside the photo controls, and a progress bar shows how many photos are taken. Stacked on phones.
+- **Faster intro, no Skip button**, in the phone app and the Linux app.
+- **Phone from anywhere keeps working when ngrok hits its limit.** If ngrok reaches its free-plan limit or keeps failing, the Linux app switches to a free Cloudflare address (or localhost.run) automatically, and phones get the new address by themselves. ngrok is tried again on the next start.
+- Server: product lookup by barcode (Open Beauty Facts / Open Food Facts) and today's UV and weather with skin tips (Open-Meteo), ready for the app screens in the next update.
+
 ## 10.0.0
 
 ### Added

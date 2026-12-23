@@ -12,7 +12,7 @@
       font-family: 'Urbanist Variable', Urbanist, system-ui, -apple-system, 'Segoe UI', sans-serif;
       background: radial-gradient(90% 70% at 80% 0%, rgba(79,123,255,.45), transparent 60%), radial-gradient(70% 60% at 0% 100%, rgba(79,123,255,.22), transparent 60%), linear-gradient(180deg,#1A2541,#0B1122 55%,#000); }
     .ki-grid { position: absolute; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 260px; height: 260px; top: 120px; }
-    .ki-cell { position: relative; display: block; animation: ki-pop .5s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * 55ms) both, ki-spin 1.1s cubic-bezier(.65,0,.35,1) .65s both, ki-gather .55s cubic-bezier(.7,0,.3,1) 1.75s both; }
+    .ki-cell { position: relative; display: block; animation: ki-pop 0.375s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * 41ms) both, ki-spin 0.825s cubic-bezier(.65,0,.35,1) 0.488s both, ki-gather 0.413s cubic-bezier(.7,0,.3,1) 1.31s both; }
     .ki-cell b { display: block; width: 100%; height: 100%; background: var(--c); }
     .ki-cell .circle { border-radius: 50%; } .ki-cell .square { border-radius: 22%; }
     .ki-cell .ring { border-radius: 50%; background: none; box-sizing: border-box; border: 10px solid var(--c); }
@@ -23,11 +23,11 @@
     .ki-word { position: absolute; left: 0; right: 0; font-size: 64px; font-weight: 800; letter-spacing: -.03em; line-height: 1; opacity: 0;
       text-shadow: 0 10px 40px rgba(0,0,0,.45); animation: ki-word .58s cubic-bezier(.2,.9,.2,1) calc(.55s + var(--w) * .38s) both; }
     .ki-logo { position: absolute; top: 150px; display: flex; flex-direction: column; align-items: center; }
-    .ki-svg { width: 168px; height: 168px; opacity: 0; filter: drop-shadow(0 24px 50px rgba(79,123,255,.45)); animation: ki-icon .8s cubic-bezier(.34,1.56,.64,1) 2.05s both, ki-float 4s ease-in-out 3s infinite; }
+    .ki-svg { width: 168px; height: 168px; opacity: 0; filter: drop-shadow(0 24px 50px rgba(79,123,255,.45)); animation: ki-icon 0.6s cubic-bezier(.34,1.56,.64,1) 1.54s both, ki-float 4s ease-in-out 3s infinite; }
     .ki-name { display: flex; overflow: hidden; margin-top: 22px; font-size: 44px; font-weight: 800; letter-spacing: -.02em; }
-    .ki-ch { display: inline-block; transform: translateY(110%); animation: ki-ch .5s cubic-bezier(.2,.9,.2,1) calc(2.35s + var(--c) * 40ms) both; }
-    .ki-tag { margin-top: 8px; font-size: 12px; font-weight: 700; letter-spacing: .3em; color: #9DB6FF; opacity: 0; animation: ki-fade .5s ease 2.75s both; }
-    .ki-load { position: absolute; bottom: 44px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; animation: ki-fade .5s ease 3s both; }
+    .ki-ch { display: inline-block; transform: translateY(110%); animation: ki-ch 0.375s cubic-bezier(.2,.9,.2,1) calc(1.76s + var(--c) * 30ms) both; }
+    .ki-tag { margin-top: 8px; font-size: 12px; font-weight: 700; letter-spacing: .3em; color: #9DB6FF; opacity: 0; animation: ki-fade 0.375s ease 2.06s both; }
+    .ki-load { position: absolute; bottom: 44px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; animation: ki-fade 0.375s ease 2.25s both; }
     .ki-prog { display: flex; gap: 5px; }
     .ki-prog i { width: 6px; height: 6px; border-radius: 50%; background: #7FA6FF; opacity: .18; animation: ki-fill 2.2s ease-in-out infinite; }
     .ki-sub { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); }

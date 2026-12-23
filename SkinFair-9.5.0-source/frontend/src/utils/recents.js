@@ -20,3 +20,7 @@ export function addRecent(uid, item) {
 export function clearAllRecents() {
   try { Object.keys(localStorage).filter((k) => k.startsWith('sf_recent_')).forEach((k) => localStorage.removeItem(k)) } catch { /* ignore */ }
 }
+
+export function clearRecents(uid) {
+  try { localStorage.removeItem(KEY(uid)); window.dispatchEvent(new Event('sf-recents')) } catch { /* ignore */ }
+}

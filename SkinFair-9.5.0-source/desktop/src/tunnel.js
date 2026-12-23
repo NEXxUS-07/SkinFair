@@ -78,6 +78,9 @@ async function httpsProbe(url, timeoutMs = 10000) {
   return ip ? getHealth(url, timeoutMs, ip) : false
 }
 
+// ngrok free-plan limits: data transfer, sessions, connections, requests, endpoints
+const NGROK_LIMIT = /ERR_NGROK_(108|725|726|727|728|734|736|8012|8013)\b|exceeded (its|the|your) .*limit|limit (has been )?reached|rate limit/i
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 class Tunnel extends EventEmitter {
@@ -105,6 +108,19 @@ class Tunnel extends EventEmitter {
     this.wanted = { ...opts }
     this.attempt = 0
     this.viaSsh = false
+    this.ngrokOff = ''      // why ngrok was set aside for this run (limit reached, keeps failing): Cloudflare/ssh instead
+    this.launch()
+  }
+
+  /** ngrok cannot be used now (free-plan limit reached, or it keeps failing): carry on with the free Cloudflare
+   *  address (or ssh) so the phone can still connect, instead of stopping. Tried again on the next start. */
+  dropNgrok(gen, why) {
+    if (gen !== this.gen) return
+    this.kill()
+    this.ngrokOff = why
+    this.attempt = 0
+    this.log(`ngrok set aside: ${why}`)
+    this.set({ state: 'starting', url: '', error: `${why} Switching to a free Cloudflare address…` })
     this.launch()
   }
 
@@ -113,7 +129,7 @@ class Tunnel extends EventEmitter {
 
   launch() {
     const gen = ++this.gen
-    if (this.wanted.ngrok?.domain) return this.launchNgrok(gen)
+    if (this.wanted.ngrok?.domain && !this.ngrokOff) return this.launchNgrok(gen)
     const { port, token = '', hostname = '', bin = null } = this.wanted
     const exe = bin || findCloudflared()
     if (!exe || this.viaSsh) {
@@ -198,10 +214,12 @@ class Tunnel extends EventEmitter {
       if (NGROK_STARTED.test(text) && !this.registered) { this.registered = true; this.verify(gen) }
       const err = text.split('\n').find((l) => /lvl=(eror|crit)|ERR_NGROK_\d+/i.test(l))
       if (err) this.detail = (err.match(/err="?([^"]+)"?/)?.[1] || err).slice(0, 300)
-      if (/ERR_NGROK_4018|authtoken/i.test(text) && /lvl=(eror|crit)|ERR_NGROK/i.test(text)) {
-        this.giveUp(gen, 'ngrok needs your authtoken: run `ngrok config add-authtoken <your token>` once, or paste it in Settings → Phone from anywhere.')
+      if (NGROK_LIMIT.test(text)) {
+        this.dropNgrok(gen, `ngrok limit reached (${(text.match(/ERR_NGROK_\d+/) || ['free plan'])[0]}).`)
+      } else if (/ERR_NGROK_4018|authtoken/i.test(text) && /lvl=(eror|crit)|ERR_NGROK/i.test(text)) {
+        this.dropNgrok(gen, 'ngrok needs your authtoken (Settings → Phone from anywhere).')
       } else if (/ERR_NGROK_(320|319|313|324)|is not reserved|not authorized to use|endpoint .* is already online/i.test(text)) {
-        this.giveUp(gen, `ngrok could not use ${url}: ${this.detail || 'the domain belongs to another ngrok account, or ngrok is already running it on another computer.'}`)
+        this.dropNgrok(gen, `ngrok could not use ${url}: ${this.detail || 'the domain is used by another ngrok account or computer.'}`)
       }
     }
     p.stdout.on('data', onText)
@@ -294,8 +312,8 @@ class Tunnel extends EventEmitter {
     if (gen !== this.gen) return
     this.kill()
     this.attempt++
-    if (this.wanted?.ngrok?.domain) {
-      if (this.attempt >= 8) return this.giveUp(gen, `${reason} ngrok could not connect; check this computer's internet connection.`)
+    if (this.wanted?.ngrok?.domain && !this.ngrokOff) {
+      if (this.attempt >= 3) return this.dropNgrok(gen, `${reason} ngrok could not connect.`)
       this.set({ state: 'starting', error: `${reason} Trying again…` })
       this.retryTimer = setTimeout(() => { if (gen === this.gen && this.wanted) this.launch() }, Math.min(30000, (this.t.retry ?? 1500) * this.attempt * 2))
       return

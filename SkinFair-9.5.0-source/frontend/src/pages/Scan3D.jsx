@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Camera, ImagePlus, Loader2, RotateCcw, Ruler, Trash2, X } from 'lucide-react'
 import * as THREE from 'three'
 import { Button, Card, EmptyState, ErrorAlert, PageHeader } from '../components/ui'
+import Scan3DDemo from '../components/Scan3DDemo'
 import { useToast } from '../context/ToastContext'
 import useAsync from '../hooks/useAsync'
 import { errorMessage, mediaUrl, scan3dApi } from '../utils/api'
@@ -45,14 +46,13 @@ export default function Scan3D() {
       <input ref={gal} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { add(e.target.files); e.target.value = '' }} />
 
       {!res && (
-        <Card className="space-y-4 p-5 sm:p-6">
-          <ol className="grid gap-3 sm:grid-cols-3">
-            {[['1', 'Put a coin or the SkinFair scale sticker next to the spot', 'so the app can measure in millimetres'],
-              ['2', 'Hold the phone 10-15 cm away, spot in the middle', 'same light for every photo'],
-              ['3', 'Take 3-8 photos, moving 1-3 cm to the side each time', 'keep the spot in the middle']].map(([n, t, s]) => (
-              <li key={n} className="flex gap-3 rounded-2xl bg-subtle p-3.5"><span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">{n}</span><div><p className="text-[14px] font-semibold text-ink">{t}</p><p className="text-[12.5px] text-muted">{s}</p></div></li>
-            ))}
-          </ol>
+        <Card className="grid gap-4 p-3 sm:p-4 md:grid-cols-2 md:gap-5">
+          <Scan3DDemo done={files.length} className="md:min-h-full" />
+          <div className="space-y-4 p-1 md:py-2 md:pr-2">
+          <div>
+            <p className="text-[17px] font-extrabold tracking-tight text-ink" data-testid="scan-next">{files.length === 0 ? 'Take the first photo straight above the spot' : files.length < 3 ? `Photo ${files.length + 1}: move 1-3 cm to the side` : files.length < 8 ? 'Good. Add more or build the 3D view' : 'All 8 photos taken'}</p>
+            <div className="mt-2 flex gap-1.5" aria-label={`${files.length} of 8 photos`}>{Array.from({ length: 8 }, (_, k) => <i key={k} className={`h-1.5 flex-1 rounded-full transition-colors ${k < files.length ? 'bg-emerald-500' : k < 3 ? 'bg-brand-600/35' : 'bg-line'}`} />)}</div>
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => cam.current?.click()} disabled={files.length >= 8} data-testid="scan-cam"><Camera className="h-4 w-4" /> Take photo {files.length ? `${files.length + 1}` : '1'}</Button>
             <Button variant="secondary" onClick={() => gal.current?.click()} disabled={files.length >= 8}><ImagePlus className="h-4 w-4" /> From gallery</Button>
@@ -65,7 +65,7 @@ export default function Scan3D() {
               ))}
             </ul>
           )}
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2">
             <label className="block"><span className="text-xs font-semibold text-muted">Name of the spot (optional)</span><input className={`${field} mt-1`} value={label} onChange={(e) => setLabel(e.target.value)} maxLength={80} placeholder="e.g. mole on left arm" /></label>
             <label className="block"><span className="text-xs font-semibold text-muted">Coin width in mm (if you used a coin)</span><input className={`${field} mt-1`} inputMode="decimal" value={coin} onChange={(e) => setCoin(e.target.value.replace(/[^0-9.]/g, ''))} placeholder="e.g. 25 for a ₹5 coin" /></label>
           </div>
@@ -73,6 +73,7 @@ export default function Scan3D() {
           <Button size="lg" className="w-full" disabled={files.length < 3 || busy} onClick={run} data-testid="scan-run">
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Box className="h-5 w-5" />} {busy ? 'Building the 3D view…' : files.length < 3 ? `Add ${3 - files.length} more photo${3 - files.length === 1 ? '' : 's'}` : `Build 3D from ${files.length} photos`}
           </Button>
+          </div>
         </Card>
       )}
 

@@ -341,3 +341,25 @@ def test_search_and_retention_cover_the_new_records(client):
     assert out["photos"] >= 1 and not path.is_file()
     assert db.get(FaceScan, _u.UUID(face["id"])).image_path is None
     db.close()
+
+
+def test_barcode_lookup_and_uv_tips(client):
+    from types import SimpleNamespace
+    from routers import extras
+    def fake(url):
+        if "openbeautyfacts" in url:
+            return SimpleNamespace(status_code=200, json=lambda: {"status": 1, "product": {"product_name": "Calm Cream", "brands": "Acme",
+                                                                                        "ingredients_text": "Aqua, Glycerin, Niacinamide"}})
+        return SimpleNamespace(status_code=404, json=lambda: {})
+    out = extras.lookup_barcode("8901234567890", get=fake)
+    assert out["product_name"] == "Acme Calm Cream" and "Niacinamide" in out["ingredients"]
+    assert extras.lookup_barcode("8901234567890", get=lambda u: SimpleNamespace(status_code=200, json=lambda: {"status": 0})) is None
+    b, _ = _patient("barcode.pat@example.org")
+    assert b.get("/api/ingredients/barcode/12ab").status_code == 400
+    hi = extras.uv_advice(9.2, 30, 35)
+    assert hi["level"] == "Very high" and any("SPF" in t for t in hi["tips"]) and any("Dry air" in t for t in hi["tips"])
+    assert extras.uv_advice(1, 80, 20)["level"] == "Low"
+    w = extras.fetch_weather(13.1, 80.3, get=lambda u: SimpleNamespace(raise_for_status=lambda: None, json=lambda: {
+        "current": {"uv_index": 4, "temperature_2m": 31, "relative_humidity_2m": 70}, "daily": {"uv_index_max": [10.5]}}))
+    assert w["uv_max"] == 10.5 and w["level"] == "Very high"
+    assert b.get("/api/weather", params={"lat": 200, "lon": 0}).status_code == 422

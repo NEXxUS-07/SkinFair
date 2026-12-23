@@ -28,7 +28,7 @@ const MAX_CRASHES = 3
 let mainWin = null
 let splash = null
 let splashAt = 0
-const INTRO_MS = 3300   // 9.13.1: the opening animation in the start window plays to the end
+const INTRO_MS = 2500   // 10.1: the opening animation, a little faster, plays to the end
 let quitting = false
 let tray = null
 
