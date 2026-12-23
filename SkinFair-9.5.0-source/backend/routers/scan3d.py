@@ -23,6 +23,18 @@ def _out(s: Scan3D) -> dict:
             "user_id": str(s.user_id), **(s.result or {})}
 
 
+def _hide_centre(img):
+    """The spot sits in the middle of a 3D scan photo, and a round mole looks like a coin to the scale finder.
+    Cover the middle with the photo's own average colour so only a real coin, ruler or sticker beside it is found."""
+    from PIL import ImageDraw, ImageStat
+    im = img.convert("RGB").copy()
+    w, h = im.size
+    r = int(min(w, h) * 0.2)
+    fill = tuple(int(v) for v in ImageStat.Stat(im).median)
+    ImageDraw.Draw(im).ellipse((w // 2 - r, h // 2 - r, w // 2 + r, h // 2 + r), fill=fill)
+    return im
+
+
 @router.post("")
 @limiter.limit(settings.RATE_LIMIT_PREDICT)
 def scan(request: Request, files: list[UploadFile] = File(...), coin_mm: float | None = Form(None, gt=5, le=60),
@@ -36,7 +48,7 @@ def scan(request: Request, files: list[UploadFile] = File(...), coin_mm: float |
     mmpp, scale = None, None
     try:   # a sticker, ruler or coin in the middle photo gives millimetres
         import auto_scale
-        scale = auto_scale.detect(mid, coin_mm)
+        scale = auto_scale.detect(_hide_centre(mid), coin_mm)
         if scale.get("found"):
             mmpp = float(scale["mm_per_px"])
     except Exception:  # noqa: BLE001 - shape only then

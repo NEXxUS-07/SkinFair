@@ -1,65 +1,75 @@
 <div align="center">
 
-# SkinFair AI
+# SkinFair AI 10.0
 
-**Skin-check app with explainable AI for clinics and patients: phone app, desktop app and web.**
+**Skin checks with explainable AI for clinics and patients: phone app, desktop app and web.**
 
-Take a photo of a spot, get an explained result (heat map, spot boxes, likely skin conditions),
-read about treatment and talk to your clinic. Fairness-checked across skin types I–VI.
+Spot check, face check, product checker, 3D skin scan, two-AI second opinion, paid consultations and plans.
+Fairness-checked across skin types I–VI.
 
-`v9.13.1` · Android APK · Linux AppImage · Windows / macOS installers · installable web app (PWA)
+`v10.0.0` · Android APK · Linux AppImage · installable web app (PWA)
 
 <img src="docs/screenshots/v911_icon.png" width="96" alt="SkinFair app icon">
-
-![SkinFair dashboard](docs/screenshots/v97_dashboard.jpg)
 
 </div>
 
 > ⚠️ Research and education only. This is not a medical device and must not be used for diagnosis.
 
-## At a glance
+## See it working
 
-| Lesion result | Deep analysis: heat map | Deep analysis: spots |
-|---|---|---|
-| ![Result](docs/screenshots/v97_result.jpg) | ![Heat map](docs/screenshots/v97_deep_heat.jpg) | ![Spot finder](docs/screenshots/v97_deep_spots.jpg) |
-| **What else it resembles** | **Treatment (compact, medicine pictures)** | **Features per role** |
-| ![Skin conditions](docs/screenshots/v97_deep_skin.jpg) | ![Treatment](docs/screenshots/v97_treatment.jpg) | ![Features per role](docs/screenshots/v97_features.jpg) |
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/screenshots/v10_home.gif" width="200" alt="Home"><br><b>Home 2.0</b><br><sub>One tap to every check, recent items</sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/v10_face.gif" width="200" alt="Face check"><br><b>Face skin analysis</b><br><sub>Selfie → skin score, 5 concerns, routine</sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/v10_products.gif" width="200" alt="Product checker"><br><b>Product checker</b><br><sub>Ingredients vs your skin and allergies</sub></td>
+<td align="center" width="25%"><img src="docs/screenshots/v10_scan3d.gif" width="200" alt="3D scan"><br><b>3D skin scan</b><br><sub>Height, size and volume of a spot</sub></td>
+</tr>
+</table>
 
-| Welcome | Phone home | Skin photo (ringworm) | Lesion result |
-|---|---|---|---|
-| ![Welcome](docs/screenshots/v97_phone_intro.jpg) | ![Phone home](docs/screenshots/v97_phone_home.jpg) | ![Skin photo](docs/screenshots/v97_phone_skin.jpg) | ![Phone result](docs/screenshots/v97_phone_result.jpg) |
-
-| 9.11 phone home | Book a check-up | Photo helper | Offline (red status) |
-|---|---|---|---|
-| ![Phone home](docs/screenshots/v911_phone_home.jpg) | ![Book a slot](docs/screenshots/v911_book_slot.jpg) | ![Photo helper](docs/screenshots/v911_photo_helper.jpg) | ![Offline](docs/screenshots/v911_offline.jpg) |
-
-| Usage dashboard | Animated e-mails |
+| Search everything (Ctrl/⌘ K) | Admin panel: new features |
 |---|---|
-| ![Usage](docs/screenshots/v97_usage.jpg) | ![E-mail](docs/screenshots/v97_email_header.gif) |
+| ![Search](docs/screenshots/v10_search.gif) | ![Admin](docs/screenshots/v10_admin.gif) |
 
-### What it does
+## What SkinFair 10.0 does
 
-- **Two AIs, one answer.** Close-ups of a mole go to the 7-type lesion model (ConvNeXt-Tiny + DINOv2 ViT-S/14,
-  fine-tuned on ISIC 2019, melanoma-first rule). It says "Not sure: see a doctor" when it is unsure. Ordinary skin photos go to a 24-class skin-condition model (acne, ringworm, eczema,
-  psoriasis, hives, warts…). Anything that isn't skin is refused instead of guessed.
-- **Deep analysis on every result**: HiResCAM heat map checked against lesion outlines, the AI lesion outline with
-  automatic ABCD, RF-DETR spot boxes, SHAP regions and "what else it resembles".
-- **Hair & scalp and wound & burn checks**, with wound size in cm² and a healing chart.
-- **Model plugins**: add an ONNX image model from the admin panel without rebuilding the app.
-- **Treatment & medicines library** for 31 conditions (OTC vs prescription, when to see a doctor, sources).
-- **Clinic tools**: doctor review queue (most urgent first), messages (admin assigns a doctor), video calls, booking
-  of free check-up slots, a skin diary, a mole map on a 3D body, alerts, maintenance switch for the phone apps,
-  usage and accuracy dashboards, roles and audit log.
-- **Phone app updates over the air** from your own clinic server (no app store, no cloud).
-- **Works offline on the phone**: int8 ONNX models in the APK give a quick check without the server.
-- **Fairness**: results evaluated per Fitzpatrick skin type; diffusion-generated images balance the training set.
+### Checks
+- **Spot check (lesions):** two AIs, ConvNeXt-Tiny and DINOv2 ViT-S/14 (fine-tuned on ISIC 2019), each give their answer. The result says whether they **agree, partly agree or disagree**, then gives one answer with a melanoma-first rule. When it is unsure, it says "Not sure: see a doctor".
+- **New results screen:** the answer comes first, then swipe cards: an **animated heat map**, the two AIs, what it means and next steps.
+- **Everyday skin photos:** a 24-class skin-condition model (acne, eczema, psoriasis, ringworm, hives, warts…). Photos that aren't skin are refused instead of guessed. Blurry or dark photos are caught before analysis, with a retake and flash prompt.
+- **Face skin analysis:** a selfie gives an overall skin score and scores for **acne, pigmentation, fine lines, dark circles and redness**, plus a morning and evening routine. The selfie is checked first (one face, straight on, light, glare, sharpness). Repeat selfies show what changed. Scores are measured against the person's own skin, so they behave the same on every skin tone (checked on 838 FairFace photos across 7 groups).
+- **Product ingredient checker:** take a photo of a cream's ingredient list (OCR runs on your own server) or paste it. It checks the list against your **skin type, conditions, pregnancy and your saved allergies**, flags comedogenic and irritating ingredients, and names the helpful ones. Unknown ingredients are marked "not in our list", never "safe".
+- **3D skin scan:** take 3 to 8 photos while moving the phone around a spot to get a 3D height map you can turn. With a coin, ruler or the SkinFair sticker for scale, it measures **height, width, length and volume** with a likely range. On synthetic test bumps: 1 mm reads 1.05 mm, 2 mm reads 1.92 mm, 3 mm reads 2.71 mm, and flat skin reads flat.
+- **Deep analysis:** heat map checked against lesion outlines, lesion outline with automatic ABCD, spot boxes, SHAP regions and "what else it resembles".
+- **Hair & scalp and wound & burn checks**, with wound size in cm² and a healing chart. The automatic scale works with a coin, ruler or sticker.
 
-### Download
+### Care
+- **Paid consultations and plans:** a "Pay" button on booked appointments, and Plus (monthly/yearly) and Clinic plans. Payments go through **Razorpay** (UPI, cards, net banking) or **Stripe**, or a built-in test mode. The server confirms every payment with the gateway itself. Keys are stored encrypted. The super admin sets prices, currency and keys.
+- Doctor review queue (most urgent first), messages with the care team, check-up booking with video consults, skin diary, 3D body mole map, re-check and appointment reminders on the phone, and a PDF doctor report with the spot's history.
+- Conditions & medicines library (31 conditions, OTC vs prescription, when to see a doctor) and an AI assistant that knows the result on screen.
 
-Get the latest APK and AppImage from the release files (APK 46 MB; AppImage split in parts, join with
-`cat SkinFair-*-linux-x86_64.AppImage.part* > SkinFair.AppImage`). The desktop app runs the server and every model
-locally and serves the APK and its QR code to phones on the same network. Google sign-in setup: Admin panel →
-Google sign-in (step-by-step in the app).
+### Feel
+- **Search everything:** pages, analyses, skin photos, products, 3D scans and (for admins) people, plus **recent items**.
+- **Simpler menu:** *Check* and *Care*.
+- **Haptics and sound:** a light buzz on taps, a double buzz on success, a strong one on errors, and optional soft tones (Settings → Appearance → Touch and sound).
+- **Smooth everywhere:** the Android app asks for the screen's **highest refresh rate (up to 120 Hz)**, and every animation is time-based. Long lists draw only what is on screen. Measured at 60 fps with the CPU slowed 4×.
+- **Fits every phone:** real status bar, notch and gesture bar sizes are read from Android, so nothing hides under them.
+- **Dark mode checked** on every page, phone and computer, with an automatic contrast test.
+- Opening animation in both apps; light, dark or system theme; English and Hindi.
+
+### Admin
+- **New features (10.0) page:** what each new feature does, which roles can use it, counts for the week, and the latest face scans, product checks, 3D scans and payments with who made them.
+- Features per role (every feature can be switched per role), users and clinics, phones, maintenance switch, audit log, security overview, backups, AI models and plugins, usage and monitoring.
+
+## Download
+
+Get the APK and AppImage from `downloads/10.0.0` (APK 97 MB. The AppImage is split in parts; join them with
+`cat SkinFair-10.0.0-linux-x86_64.AppImage.part* > SkinFair.AppImage && chmod +x SkinFair.AppImage`).
+The desktop app runs the server and every model locally, and gives phones on the same network the APK and its QR code.
+
+**Payments:** they are off until the super admin turns them on in **Plans & payments**. Choose *Test mode* to try the whole flow without money,
+or add your own Razorpay key id/secret or Stripe secret key. While real payments are on, the PanDerm model
+(licensed for non-commercial use only) is left out of the analysis automatically.
+
 
 ## Architecture
 
@@ -79,11 +89,11 @@ It contains:
 
 ### Smart routing: any skin photo gets a proper answer
 
-The HAM10000 lesion model only understands **dermoscopic** images. Every upload is therefore screened first (`ml/skin_screening.py`):
+The lesion models only understand **dermoscopic** images. Every upload is therefore screened first (`ml/skin_screening.py`):
 
 | Detected image type | What happens |
 |---|---|
-| Dermoscopic lesion image | 7-class EfficientNet lesion model, with Grad-CAM, SHAP, risk level and a report |
+| Dermoscopic lesion image | 7-class lesion models (ConvNeXt-Tiny + DINOv2, two opinions), with heat map, SHAP, risk level and a report |
 | Regular skin or face photo (phone or clinical) | **24-class skin-condition classifier**: 23 DermNet groups (acne/rosacea, eczema, psoriasis, fungal infections, warts, hives, bacterial infections, …) plus **healthy skin**. Shows the top-5 conditions with descriptions and how urgently to seek care |
 | Not skin (objects, scenes, documents) | Rejected with a clear message instead of a fake diagnosis |
 
@@ -119,185 +129,11 @@ Both heads are logistic-regression classifiers on frozen CLIP ViT-B/32 embedding
 - **Phone app settings.** Settings → Phone shows the server the phone uses, lets you change it, and set the clinic's *fixed internet address* the phone falls back to, tested before it is saved. Also app lock with fingerprint or screen lock, instant alerts, and the offline quick check.
 - **Interface.** Light, dark or system theme. A ⌘K / Ctrl+K command palette, a collapsible sidebar, toast notifications, skeleton loading states, and layouts that work on phones.
 
-## What's new in v9.13.1
-
-- The opening animation plays every time the app opens, in the phone app and in the Linux app's start window.
-
-## What's new in v9.13
-
-- **Super admin sees all patients' analyses** (Results → All patients; dashboard shows phone skin photos too).
-- **Correct local date and time** in the phone and desktop apps (times were shifted by the UTC offset).
-- **Retake before result:** blurry, dark or non-skin photos are caught before analysis; flash button in the camera.
-- **Re-check reminders** (2–12 weeks) and **appointment reminders** the day before, as phone notifications that also work offline.
-- **Doctor PDF report** with a history page: earlier photos, heat maps, results and a trend line.
-- **New opening animation** with the app icon.
-
-## What's new in v9.12
-
-- **Midnight navy icon.** Navy fading to black, glossy, with a slightly bigger logo mark. Used on Android, desktop, web and e-mails.
-- **Navy theme by default.** The whole app matches the icon in light and dark mode. Ember orange is still in Settings → Appearance.
-- **New intro and sign-in** in both apps, with an animated floating logo, halo and light sweep.
-- **Animations everywhere they help:** pages and cards rise in, list rows slide, numbers count up, bars grow, and tabs pop. All are off when the system asks for reduced motion.
-- **Lighter updates.** Phones download only the changed web files (per-file SHA-256 manifest) instead of the whole 80–100 MB bundle.
-- **Faster start.** A shorter splash, and update code loads only when needed.
-- **Linux menu icon refreshes itself** on first start of a new version.
-- **Video call** is now only in Appointments.
-- **Better on phone photos and darker skin.** The malignancy check is also trained on PAD-UFES-20 (2,298 biopsy-proven smartphone photos). Out-of-fold results:
-
-  | | 9.11 | 9.12 |
-  |---|---|---|
-  | Fitzpatrick17k AUROC | 0.901 | **0.920** |
-  | Worst skin type | 0.843 | **0.853** |
-  | Gap between skin types | 0.147 | **0.122** |
-  | PAD-UFES-20 phone photos | 0.676 | **0.826** |
-
-  PAD-UFES-20 is mostly light skin, and DDI needs a Stanford agreement, so darker skin is still measured mainly on Fitzpatrick17k.
-
-## What's new in v9.11
-
-**New look**
-- **New app icon** everywhere: an ember-orange tile with a white loop and the SkinFair mark at the top left.
-  - **Phone app:** adaptive, round and Android 13 themed icons, a new notification icon, and a black start screen.
-  - **Elsewhere:** the desktop app, the browser favicon, the welcome and sign-in screens, and the logo inside the app.
-  - **Source:** `scripts/make_icons_911.py` makes every size from one drawing.
-- **Online / offline status in the top bar**: a green "Online" pill, or a red "Offline" pill with an amber
-  "Offline analysis" button when the on-device models are installed.
-
-**For patients**
-- **"Not sure: see a doctor"**: when the AI is unsure (and the result is not high risk), the headline says so and
-  shows its best guess underneath.
-- **"Why the AI says this"**: a short plain explanation under each result. It covers the top two answers, the ABCD
-  signs, what the heat map shows, why the AI is unsure, and notes for darker skin.
-- **Live photo helper**: "Take photo" opens a full-screen camera with three lights (light, focus, distance) that
-  turn green when the photo will be good.
-  - Photos are taken at the camera's full resolution.
-  - "Phone camera" opens the normal camera instead.
-- **Book a check-up**: choose a doctor, video or in person, and a free 30-minute slot.
-  - The default clinic hours are 09:00–17:00, Monday to Saturday.
-  - Change them with `BOOKING_HOURS`, `BOOKING_DAYS`, `BOOKING_SLOT_MIN` and `CLINIC_TZ`.
-- **Video call now**: patients call their care team, and staff call a patient from a chat or an analysis. The
-  consult room opens at once, and the other person gets an e-mail with the link.
-- **Skin diary**: itch and pain (0–10) each day, plus symptoms, treatments, notes and an optional mole from the mole
-  map, with a 30-day chart. Doctors of the same clinic can read it.
-
-**For clinics**
-- **Review queue sorted by urgency**: the highest chance of melanoma or BCC comes first, then cases where the AI
-  was not sure, with "Urgent" and "AI not sure" labels.
-- **Admin chart "AI accuracy over time"**: by week, how often doctors agreed with the AI and how often it was not
-  sure.
-- **Dashboard** shows the real model name, "Accuracy when sure" and "Melanomas found".
-- **E-mails show the sender's profile photo**: small and round, with a short pop-in animation.
-- **Over-the-air updates for the phone app** from your clinic server (the desktop app), with no new APK. The phone
-  switches only to a newer build, and only when the app is next opened. If the new version does not start, the
-  phone goes back to the previous one and never tries that build again. Each update is about 100 MB, because it
-  includes the on-device models. New native features still need a new APK.
-
-**AI accuracy (held-out HAM10000 test set, 1,503 photos, thresholds chosen on validation)**
-
-| | 9.11 |
-|---|---|
-| Photos the AI answers ("sure") | 86.3% |
-| Accuracy when sure | **92.8%** (balanced 85.7%) |
-| Accuracy on the "not sure" photos | 57.8% (these go to a doctor) |
-| Accuracy overall, with the melanoma safety threshold | 85.8% (balanced 78.8%) |
-| Accuracy overall, plain top answer | 88.0% |
-| Melanomas found (recall) | 81.9% |
-| Macro AUC | 0.984 |
-
-- **Skin tone fairness:** the accuracy gap between skin tone groups is 0.142 (it was 0.159). Only 11 test photos
-  show brown or dark skin, which is too few to judge.
-- **Third model tested and not used:** an EfficientNetV2 did not improve the test score, so it was not added.
-
-**Fixed**
-- **Skin-photo analyses of other users** no longer show on a phone after someone else signs in on it. The Results
-  page shows only your own analyses; admins see everyone's in Admin panel → Analyses.
-- **Booking an appointment for a patient** no longer fails with a server error for clinicians.
-
-## What's new in v9.10
-
-- **New main skin AI model**: ConvNeXt-Tiny + DINOv2 ViT-S/14, fine-tuned on the SkinFair ISIC 2019 split, at full
-  precision (ONNX).
-  - **Test accuracy:** 88.0% (9.9: 85.8%), balanced 78.6% (9.9: 71.7%).
-  - **With the melanoma safety threshold (0.23):** 85.8%, with 81.9% of melanomas found.
-- **Mole map**: pin each mole on the 3D body, link its analyses and see whether its risk went up or down.
-- **Video consult inside the app**: a private room next to the case, with a timer and "Finish consult".
-- **Message admin after an analysis** with one tap; **offline sync** for scalp and wound checks; **online model
-  store** with update alerts.
-- **The desktop app restarts the AI engine by itself** if it crashes, and reloads the window.
-- **Compact professional e-mails** that quote the doctor's message. The Results page shows only your own analyses,
-  and admins get delete buttons.
-
-## What's new in v9.9
-
-- **Hair & scalp check retrained**: balanced accuracy 0.791 (was 0.699), outlines of thinning, flaky and red areas, and treatment options.
-- **Wound check**: severity 0.762 (was 0.751), treatment options, wound-bed colour notes.
-- **Automatic size scale**: printed scale sticker, ruler or coin found in the photo, no tapping needed.
-- **"E" evolving check**: two photos of the same spot are aligned and the change in size, shape and colour is measured.
-- **New Checks screen** with animations, in the phone and desktop apps.
-- **Offline mode** in the phone app: choose where the AI runs (Automatic / On this device / Server only).
-- **Model marketplace**: catalogue, versions, roll back, compare models on the same test photos.
-
-See CHANGELOG.md for the measured numbers.
-
-## What's new in v9.8
-
-* **Lesion outline and automatic ABCD**: the AI draws the exact border of the spot (Jaccard 0.90 against
-  dermatologists' outlines on 1,503 test photos) and measures asymmetry, border, colours and size in mm.
-* **A heat map you can trust**: HiResCAM, chosen by checking seven methods and DINOv2 attention against lesion
-  outlines. The hottest point lands on the spot 71 % of the time (Grad-CAM: 20 %); every result shows how much of the
-  heat is on the spot, and the outline can be drawn over the heat map.
-* **Hair & scalp check**: hair-loss patterns, dandruff, scalp psoriasis, ringworm and folliculitis.
-* **Wound & burn check**: type, severity, outlined area in cm² (tap a ruler or coin) and a healing chart per wound.
-* **Model plugins**: super admins add an ONNX model with a manifest, no rebuild needed.
-* **Animated tour for each role**, light/dark app icon with Android themed-icon support, and a themed start screen.
-
-## What's new in v9.7.2
-
-* **Google sign-in on phones fixed**: no more "Error 400: invalid_request". Phones use Android's account picker; the
-  in-browser fallback is only offered when the server has a public https address. Setup errors are explained in the app.
-
-## What's new in v9.7.1
-
-* **Deep analysis** on every lesion result: heat map, spot boxes and which skin conditions (acne, ringworm, eczema,
-  psoriasis and more) the photo also resembles. Skin photos get a **Run deep analysis** button for the lesion AI.
-* **Treatment** panel is compact and shows real photos of each medicine's form (tablets, cream tube, lotion...).
-* **Admins get every feature**, always. Disease pictures from Wikimedia load again (APK and desktop).
-* **Desktop fixes**: skin-condition results, similar cases, image generation and the spot finder work again in the app.
-* **Phone fixes**: sharp screen after animations; Google sign-in falls back to the phone's browser if the account
-  picker fails. For the picker, add an Android OAuth client in Google Cloud: package `ai.skinfair.app`, SHA-1
-  `02:5E:DE:44:68:55:A0:58:55:7B:54:7F:C5:CD:6E:A8:31:18:04:39`.
-
-## What's new in v9.7
-
-- **Reinstall the phone app once.** The 9.7 phone app is signed with a new key, so Android cannot update older versions in place. Uninstall the old SkinFair app, then install 9.7. Later updates install over 9.7 as usual. Your account and analyses stay on the server; only the app's saved sign-in and settings on that phone are reset.
-- **A more accurate model, also in the phone app.** The DINOv2 member now mixes its HAM10000 head (85%) with a new head trained on 21,754 ISIC 2019 images (15%). The HAM10000 validation and test lesions were left out of that training. The mix was chosen on the validation split, and the test split was used once. EfficientNet + DINOv2 on the HAM10000 test split, before → after: balanced accuracy 70.7% → 71.7%, macro-F1 0.739 → 0.754, accuracy 85.4% → 85.8%. With the re-tuned melanoma threshold (0.21): melanoma recall 82.5% and precision 53.5% (9.6: 83.7% and 50.7%), balanced accuracy 73.2% (9.6: 72.1%). The head trained on ISIC 2019 alone was worse (test balanced accuracy 68.5% in the mix), so it was not used on its own. The phone's offline check uses the same mix, still in one pass. Numbers: `results/isic2019_dino.json`, `results/melanoma_threshold.json`. These are honest held-out numbers: the model is not at 90%.
-- **Messages go to the admin first, then to a doctor.** A patient's *Message the clinic* button (under every result, and in Messages) now reaches the clinic's admins, not every clinician. The admin picks *Pass to a doctor…* in the conversation. That doctor is told, sees the conversation from then on and gets every new message. The patient sees who answers. In the inbox, each patient conversation shows its doctor or *Needs a doctor*.
-- **Admins book check-ups and send alerts:**
-  - Appointments → *Book for a patient*: an admin or doctor books a check-up directly (patient, doctor, time, in person, video or phone). The patient and the doctor are told on the bell, live and on the phone. A private video link is made automatically.
-  - Admin panel → *Send an alert*: a short notice to everyone, all patients, all doctors or chosen people, with an optional page it opens.
-- **Skin-photo analyses are private.** Patients, doctors and researchers see only their own skin-photo analyses. Admins see all of them, and only admins are told about new ones.
-- **New results screen.** In the new look, results open with a black summary card: the photo, the answer in large type, how likely it is, a dot bar, the three top possibilities with orange bars, and the Listen, Assistant and PDF buttons. Skin-photo results have the same card.
-- **Photo guide.** *Add a photo* shows five tips (daylight, 10 cm, spot in the middle, tap to focus, no flash). Before the first camera photo, a short guide opens once.
-- **Usage dashboard.** Admin panel → *Usage*: analyses per day (lesion and skin photo), active people, analysis speed, the busiest users and phones in use, over 7, 30 or 90 days or a year.
-- **Biopsy results.** Doctor review → Performance has an *All reviews / Biopsy-confirmed only* switch, so the accuracy shown can be limited to cases a lab confirmed. *Export training data* downloads the reviewed cases as CSV (no patient names or references) to retrain the model later.
-- **Model drift alerts.** The weekly check also warns when many recent photos give a "not sure" result (more than 35%), with the reasons in the e-mail and a bell alert to admins.
-- **Self-check reminders.** Patients who allow reminders get a monthly reminder to check their skin (bell and phone). Settings → Notifications → *Self-check reminders* turns it off.
-- **Fixes:**
-  - Selected options in Settings → Appearance were unreadable in dark mode with the Ember colour; the text is visible now.
-  - *Share the app* opens the *Get SkinFair* page with the QR code.
-  - The *Old look* shortcut was removed from the profile menu. The classic look is still in Settings → Appearance.
-- **Phone app:** not shrunk or compressed. Android backups of the app's data are off, so a sign-in cannot be copied to another phone through a backup. The screen scrolls more smoothly and the page is not reloaded after taking a photo.
-- **Shut down the phone app for maintenance.** Admin panel → *Shut down / maintenance*: one button closes the phone app (or phones and computers) for everyone except admins. People see an animated *Under construction* screen with your title, message, an optional countdown to the time it is back, and *Check again*. Choose the animation (construction, upgrade, new launch), use a ready-made message, or let doctors keep working. Open apps switch at once, the others within a minute. When you open the app again, people see a short *We are back!* animation.
-- **Smoother welcome intro.** The intro builds in steps: the SkinFair dot logo draws itself dot by dot, the headline slides in sharp, the *Swipe to get started* bar shines and its button nudges to show the swipe, and the screen fades out smoothly when you start. Only motion and fading are animated, which phones can draw cheaply, and it is still when the phone is set to reduce motion.
-- **Animated e-mails.** Every e-mail (verification, password reset, alerts, messages, reports) has a new dark header in the app's orange look. The SkinFair dot logo builds itself dot by dot, the name slides in and an orange ring pulses. It is an animated image, so it plays in Gmail, Outlook.com, Apple Mail and phone mail apps. Outlook on Windows shows the finished logo. Apple Mail also fades the e-mail in, moves a shine along the orange bar and makes the button pulse gently.
-
----
-
 ## 1. Results of the trained models
 
 All numbers below come from the **held-out test set** of 1,503 images. The split is grouped by `lesion_id`, so no lesion appears in both train and test. The models were trained on a 4-core CPU with no GPU.
 
-### Current main model (9.10 / 9.11): ConvNeXt-Tiny + DINOv2 ViT-S/14
+### Main model: ConvNeXt-Tiny + DINOv2 ViT-S/14
 
 | Test set (1,503 images) | Accuracy | Balanced acc. | Macro-F1 | Macro AUC | Melanoma recall |
 |---|---|---|---|---|---|

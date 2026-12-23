@@ -1,1 +1,2 @@
 selfie_fairface.jpg: FairFace validation set (Karkkainen & Joo, 2021), CC BY 4.0. ingredient_label.png: made for the tests.
+scan3d_spot_and_coin.jpg: synthetic, made for the tests.

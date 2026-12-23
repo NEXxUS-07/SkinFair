@@ -85,7 +85,7 @@ export default function Scan3D() {
             {scans.map((s) => (
               <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-subtle p-2.5">
                 <img src={mediaUrl(s.image_url)} alt="" className="h-12 w-12 rounded-xl object-cover" />
-                <button type="button" className="min-w-0 flex-1 text-left" onClick={() => { setRes(s); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+                <button type="button" className="min-w-0 flex-1 text-left" onClick={() => { setRes(s); setTimeout(() => document.querySelector('[data-testid=scan-result]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }}>
                   <p className="truncate text-sm font-bold text-ink">{s.label || 'Spot'} {s.height_mm != null ? `· ${s.height_mm} mm high` : s.too_flat ? '· flat' : ''}</p>
                   <p className="text-xs text-muted">{fmtDate(s.created_at)}</p>
                 </button>
@@ -111,7 +111,7 @@ function Stat({ label, value, range, unit }) {
 
 export function ScanResult({ r, onAgain }) {
   return (
-    <Card className="space-y-4 p-5 sm:p-6" data-testid="scan-result">
+    <Card className="scroll-mt-24 space-y-4 p-5 sm:p-6" data-testid="scan-result">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div><p className="text-lg font-extrabold text-ink">{r.label || 'Your spot'} in 3D</p><p className="text-xs text-muted">{r.photos_used} of {r.photos_given} photos used · drag to turn it</p></div>
         {onAgain && <Button variant="secondary" onClick={onAgain}><RotateCcw className="h-4 w-4" /> New scan</Button>}
@@ -152,7 +152,9 @@ function HeightView({ map }) {
     const c = new THREE.Color()
     for (let i = 0; i < pos.count; i++) {
       const x = i % N, y = Math.floor(i / N)
-      const v = map[y][x]
+      // fade the outer edge: the photos' borders never line up perfectly, so the rim of the map is noise
+      const e = Math.min(x, y, N - 1 - x, N - 1 - y) / (N * 0.12)
+      const v = map[y][x] * (e >= 1 ? 1 : e * e * (3 - 2 * e))
       pos.setZ(i, v * 0.45)
       c.setHSL(0.62 - Math.max(0, v) * 0.62, 0.75, 0.45 + Math.max(0, v) * 0.12)
       col.push(c.r, c.g, c.b)

@@ -219,3 +219,18 @@ def test_admin_new_features_panel(client):
     assert {f["key"] for f in d["features"]} == {"face_check", "ingredient_check", "scan_3d", "payments"}
     assert d["face"]["total"] >= 1 and any(r["user"]["email"] == "pat10k@example.org" for r in d["face"]["recent"])
     assert "revenue" in d["payments"] and "active_plans" in d["payments"]
+
+
+def test_3d_scale_ignores_the_spot_in_the_middle():
+    """A round mole in the middle must not be taken for the coin: on this photo (synthetic skin, raised spot in the
+    middle, 25 mm coin at the lower right; true scale 0.1524 mm/px) the finder picked the mole and doubled the mm."""
+    import sys
+    from PIL import Image
+    from config import settings
+    sys.path.insert(0, str(settings.ML_DIR))
+    import auto_scale
+    from routers.scan3d import _hide_centre
+    img = Image.open(A / "scan3d_spot_and_coin.jpg").convert("RGB")
+    assert abs(auto_scale.detect(img, 25.0)["mm_per_px"] - 0.1524) > 0.05          # the old way: wrong
+    found = auto_scale.detect(_hide_centre(img), 25.0)
+    assert found["found"] and abs(found["mm_per_px"] - 0.1524) < 0.01, found

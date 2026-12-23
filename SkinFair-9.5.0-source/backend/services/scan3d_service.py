@@ -36,9 +36,12 @@ def _gray(img: Image.Image) -> np.ndarray:
     return cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2GRAY)
 
 
-def _homography(ref: np.ndarray, img: np.ndarray):
+def _homography(ref: np.ndarray, img: np.ndarray, boost: bool = False):
     import cv2
     orb = cv2.ORB_create(3000, fastThreshold=8)
+    if boost:   # second try on smooth, low-contrast skin: features on a locally contrast-boosted copy (CLAHE)
+        clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8, 8))
+        ref, img = clahe.apply(ref), clahe.apply(img)
     k1, d1 = orb.detectAndCompute(ref, None)
     k2, d2 = orb.detectAndCompute(img, None)
     if d1 is None or d2 is None or len(k1) < 30 or len(k2) < 30:
@@ -90,6 +93,8 @@ def analyse(images: list[Image.Image], mm_per_px: float | None = None, focal_fra
         if g.shape != ref.shape:
             g = cv2.resize(g, (w, h))
         H, inl = _homography(ref, g)
+        if H is None or inl < 25:
+            H, inl = _homography(ref, g, boost=True)
         if H is None or inl < 25:
             continue
         warped = cv2.warpPerspective(g, H, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
@@ -160,5 +165,7 @@ def analyse(images: list[Image.Image], mm_per_px: float | None = None, focal_fra
     else:
         out["message"] = out.get("message") or ("Shape only. Put the SkinFair scale sticker, a ruler or a coin next to "
                                                  "the spot to measure height, size and volume in millimetres.")
-    out["note"] = "3D estimate from photos; good for following change over time, not a replacement for a doctor's examination."
+    out["note"] = ("3D estimate from photos; good for following change over time, not a replacement for a doctor's "
+                   "examination. On very smooth or very dark skin with little visible texture it can read lower than the "
+                   "true height, or flat: use bright, even light.")
     return out
