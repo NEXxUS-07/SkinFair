@@ -1,4 +1,5 @@
 import HomeQuick from './HomeQuick'
+import UVCard from './UVCard'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BellRing, CalendarCheck, Camera, ClipboardCheck, ClipboardList, Eye, Layers, MapPinned, MessageSquare, Plus, ShieldCheck, Sparkles, Stethoscope } from 'lucide-react'
@@ -143,6 +144,7 @@ export function EmberStaffHome() {
           {can?.('full_dashboard') !== false && <Link to="/overview" className="hidden flex-none rounded-full bg-[#111] px-4 py-2 text-[12.5px] font-bold text-white shadow-sm dark:bg-white dark:text-black xl:block" data-testid="ember-full">Full dashboard</Link>}
         </div>
         <HomeQuick className="xl:flex-none" />
+        <UVCard className="xl:flex-none" />
 
         {/* black "balance" card: the model's accuracy */}
         <ECard dark className="relative flex-none overflow-hidden !p-5 xl:!py-4" data-testid="ember-balance">
@@ -261,6 +263,7 @@ export function EmberPatientHome() {
       <div className="space-y-5">
       <Greeting user={user} />
       <HomeQuick />
+      <UVCard />
 
       <ECard dark className="relative overflow-hidden !p-5" data-testid="ember-balance">
         <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-ember/20 blur-3xl" />

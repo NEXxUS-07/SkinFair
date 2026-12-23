@@ -57,6 +57,8 @@ async def lifespan(app: FastAPI):
     else:
         MLService.instance().load()
     ota.warm()   # 9.11: pack the phone app's update bundle in the background
+    import threading
+    threading.Thread(target=lambda: _apk() and _apk_sha256(_apk()), daemon=True, name="apk-sha").start()   # 10.2: ready before the first phone asks
     task = asyncio.create_task(automation_service.scheduler_loop()) if settings.AUTOMATION_ENABLED else None
     yield
     if task:
@@ -69,6 +71,8 @@ app.state.limiter = limiter
 install_error_handlers(app)
 
 # outermost last: TrustedHost -> Security (HTTPS, CSRF, headers, logging) -> CORS -> GZip
+from slowapi.middleware import SlowAPIMiddleware  # noqa: E402
+app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins, allow_credentials=True,
                    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
@@ -288,9 +292,28 @@ def app_version():
         except ValueError:
             meta = {}
     return {"available": True, "version": meta.get("version"), "version_code": meta.get("versionCode"),
-            "size": apk.stat().st_size, "url": "/download/skinfair-ai.apk", "sha256": meta.get("sha256"),
+            "size": apk.stat().st_size, "url": "/download/skinfair-ai.apk", "sha256": meta.get("sha256") or _apk_sha256(apk),
+            "notes": [str(n)[:200] for n in (meta.get("notes") or [])][:8],
             # older apps were signed with another key: Android only installs this one after the old app is removed
             "reinstall_below": meta.get("reinstallBelow")}
+
+
+_SHA_CACHE: dict = {}
+
+
+def _apk_sha256(apk) -> str:
+    """SHA-256 of the offered APK, worked out once per file (the phone app checks its download against it)."""
+    import hashlib
+    st = apk.stat()
+    key = (str(apk), st.st_size, st.st_mtime_ns)
+    if key not in _SHA_CACHE:
+        h = hashlib.sha256()
+        with open(apk, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        _SHA_CACHE.clear()
+        _SHA_CACHE[key] = h.hexdigest()
+    return _SHA_CACHE[key]
 
 
 @app.get(f"{settings.API_PREFIX}/admin/app-update", tags=["app"])

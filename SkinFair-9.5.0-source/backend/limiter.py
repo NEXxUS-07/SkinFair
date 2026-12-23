@@ -22,4 +22,6 @@ def rate_key(request) -> str:
     return real_ip(request)
 
 
-limiter = Limiter(key_func=rate_key)
+# 10.2: every API route also has a generous overall cap per account / address (stops scripted floods);
+# sensitive routes keep their own, much lower limits
+limiter = Limiter(key_func=rate_key, default_limits=["900/minute"])

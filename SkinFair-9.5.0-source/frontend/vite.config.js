@@ -25,7 +25,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt', // the UI shows "new version available - Reload"
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'favicon.ico', 'theme-init.js', 'icons/apple-touch-icon.png', 'splash/*.png'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'theme-init.js', 'icons/apple-touch-icon.png'],   // 10.2: iPhone splash pictures load only on iPhones, not precached for everyone
       manifest: {
         id: '/',
         name: 'SkinFair',

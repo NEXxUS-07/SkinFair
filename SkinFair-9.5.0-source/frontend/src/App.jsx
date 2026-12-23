@@ -41,6 +41,7 @@ const Diary = lazy(() => import('./pages/Diary'))
 const FaceCheck = lazy(() => import('./pages/FaceCheck'))
 const Ingredients = lazy(() => import('./pages/Ingredients'))
 const Scan3D = lazy(() => import('./pages/Scan3D'))
+const AppUpdate = lazy(() => import('./pages/AppUpdate'))
 const Plans = lazy(() => import('./pages/Plans'))
 const PaymentReturn = lazy(() => import('./pages/Plans').then((m) => ({ default: m.PaymentReturn })))
 const TestPay = lazy(() => import('./pages/Plans').then((m) => ({ default: m.TestPay })))
@@ -162,6 +163,7 @@ export default function App() {
         <Route path="face" element={<Protected feature="face_check"><FaceCheck /></Protected>} />
         <Route path="products" element={<Protected feature="ingredient_check"><Ingredients /></Protected>} />
         <Route path="scan-3d" element={<Protected feature="scan_3d"><Scan3D /></Protected>} />
+        <Route path="update" element={<AppUpdate />} />
         <Route path="plans" element={<Plans />} />
         <Route path="payments/return/:id" element={<PaymentReturn />} />
         <Route path="pay/test/:id" element={<TestPay />} />

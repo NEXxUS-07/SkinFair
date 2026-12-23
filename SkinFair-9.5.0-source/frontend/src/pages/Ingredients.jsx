@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, Camera, CheckCircle2, CircleHelp, FlaskConical, Loader2, ShieldAlert, Sparkles, Trash2 } from 'lucide-react'
+import { AlertTriangle, Barcode, Camera, CheckCircle2, CircleHelp, FlaskConical, Loader2, ShieldAlert, Sparkles, Trash2 } from 'lucide-react'
 import { Button, Card, EmptyState, PageHeader, Segmented } from '../components/ui'
 import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
@@ -7,6 +7,7 @@ import useAsync from '../hooks/useAsync'
 import { errorMessage, ingredientApi } from '../utils/api'
 import { fmtDate } from '../utils/classes'
 import { feel } from '../utils/feel'
+import BarcodeScanner from '../components/BarcodeScanner'
 
 const SKIN = [['normal', 'Normal'], ['dry', 'Dry'], ['oily', 'Oily'], ['combination', 'Combination'], ['sensitive', 'Sensitive']]
 const CONDS = [['acne', 'Acne'], ['rosacea', 'Rosacea'], ['eczema', 'Eczema'], ['pigmentation', 'Dark marks'], ['pregnancy', 'Pregnant']]
@@ -33,6 +34,8 @@ export default function Ingredients() {
   const [reading, setReading] = useState(false)
   const [busy, setBusy] = useState(false)
   const [res, setRes] = useState(null)
+  const [scan, setScan] = useState(false)
+  const [found, setFound] = useState(null)
   const hist = useAsync(() => ingredientApi.list(), [])
   useEffect(() => { try { localStorage.setItem('sf_skin_profile', JSON.stringify({ skin, conds })) } catch { /* private mode */ } }, [skin, conds])
 
@@ -41,15 +44,25 @@ export default function Ingredients() {
     setReading(true)
     try { const r = await ingredientApi.read(file); setText(r.text); toast.success('Label read', 'Check the text and correct any mistakes, then press Check.') } catch (e) { toast.error('Could not read the label', errorMessage(e)) } finally { setReading(false) }
   }
-  const check = async () => {
+  const check = async (over) => {
+    const body = { text, product_name: name || undefined, ...over }
     setBusy(true)
     try {
       if ((user?.allergies || '') !== allergies) { await ingredientApi.setAllergies(allergies); refresh?.() }
-      const r = await ingredientApi.check({ text, product_name: name || undefined, skin_type: skin, conditions: conds })
+      const r = await ingredientApi.check({ text: body.text, product_name: body.product_name, skin_type: skin, conditions: conds })
       setRes(r); hist.reload()
       if (r.verdict === 'avoid') feel.error(); else feel.done()
       setTimeout(() => document.getElementById('ing-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
     } catch (e) { toast.error('Check failed', errorMessage(e)) } finally { setBusy(false) }
+  }
+  const fromBarcode = async (code) => {
+    setScan(false); setBusy(true)
+    try {
+      const p = await ingredientApi.barcode(code)
+      setFound(p); setName(p.product_name || ''); setText(p.ingredients)
+      toast.success(p.product_name || 'Product found', `Ingredients from ${p.source}. Checking now…`)
+      await check({ text: p.ingredients, product_name: p.product_name || undefined })
+    } catch (e) { setBusy(false); setFound(null); toast.error('Product not found', errorMessage(e)) }
   }
   const open = async (id) => { try { setRes(await ingredientApi.get(id)) } catch (e) { toast.error('Not found', errorMessage(e)) } }
   const remove = async (id) => { try { await ingredientApi.remove(id); hist.reload() } catch (e) { toast.error('Not deleted', errorMessage(e)) } }
@@ -58,17 +71,25 @@ export default function Ingredients() {
 
   return (
     <div className="animate-fadein space-y-5" data-testid="ingredients-page">
+      {scan && <BarcodeScanner onCode={fromBarcode} onClose={() => setScan(false)} />}
       <PageHeader title="Product checker" subtitle="Scan a cream's ingredient list: does it suit your skin, and does it contain allergens?" />
       <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { read(e.target.files?.[0]); e.target.value = '' }} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Card className="space-y-4 p-5">
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => cam.current?.click()} disabled={reading} data-testid="ing-scan">{reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} {reading ? 'Reading the label…' : 'Photo of the ingredients'}</Button>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button onClick={() => setScan(true)} disabled={busy} data-testid="ing-barcode"><Barcode className="h-4 w-4" /> Scan the barcode</Button>
+            <Button variant="secondary" onClick={() => cam.current?.click()} disabled={reading} data-testid="ing-scan">{reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} {reading ? 'Reading the label…' : 'Photo of the ingredients'}</Button>
           </div>
+          {found && (
+            <div className="flex items-center gap-3 rounded-2xl bg-subtle p-2.5" data-testid="ing-found">
+              {found.image ? <img src={found.image} alt="" className="h-12 w-12 flex-none rounded-xl bg-white object-contain" referrerPolicy="no-referrer" /> : <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-surface"><Barcode className="h-5 w-5 text-muted" /></span>}
+              <div className="min-w-0"><p className="truncate text-[14px] font-bold text-ink">{found.product_name || 'Product'}</p><p className="text-[12px] text-muted">Barcode {found.code} · from {found.source}</p></div>
+            </div>
+          )}
           <label className="block"><span className="text-xs font-semibold text-muted">Product name (optional)</span><input className={`${field} mt-1`} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="e.g. Daily face cream" /></label>
           <label className="block"><span className="text-xs font-semibold text-muted">Ingredients (from the photo, or type / paste them)</span>
             <textarea className={`${field} mt-1 min-h-[130px] font-mono text-[13px]`} value={text} onChange={(e) => setText(e.target.value)} maxLength={6000} placeholder="Aqua, Glycerin, Niacinamide, …" data-testid="ing-text" /></label>
-          <Button size="lg" className="w-full" onClick={check} disabled={busy || text.trim().length < 2} data-testid="ing-check">{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <FlaskConical className="h-5 w-5" />} Check for my skin</Button>
+          <Button size="lg" className="w-full" onClick={() => check()} disabled={busy || text.trim().length < 2} data-testid="ing-check">{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <FlaskConical className="h-5 w-5" />} Check for my skin</Button>
         </Card>
         <Card className="space-y-4 p-5">
           <p className="text-sm font-bold text-ink">Your skin</p>

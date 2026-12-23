@@ -505,6 +505,10 @@ export const ingredientApi = {
   get: (id) => api.get(`/ingredients/checks/${id}`).then((r) => r.data),
   remove: (id) => api.delete(`/ingredients/checks/${id}`),
   setAllergies: (allergies) => api.put('/ingredients/allergies', { allergies }).then((r) => r.data),
+  barcode: (code) => api.get(`/ingredients/barcode/${encodeURIComponent(code)}`).then((r) => r.data),
+}
+export const weatherApi = {
+  get: (lat, lon) => api.get('/weather', { params: { lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10 } }).then((r) => r.data),
 }
 export const scan3dApi = {
   scan: (files, opts = {}) => {

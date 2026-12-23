@@ -1,13 +1,13 @@
 <div align="center">
 
-# SkinFair AI 10.1
+# SkinFair AI 10.2
 
 **Skin checks with explainable AI for clinics and patients: phone app, desktop app and web.**
 
 Spot check, face check, product checker, 3D skin scan, two-AI second opinion, paid consultations and plans.
 Fairness-checked across skin types I–VI.
 
-`v10.1.0` · Android APK · Linux AppImage · installable web app (PWA)
+`v10.2.0` · Android APK · Linux AppImage · installable web app (PWA)
 
 <img src="docs/screenshots/v911_icon.png" width="96" alt="SkinFair app icon">
 
@@ -31,8 +31,12 @@ Fairness-checked across skin types I–VI.
 |---|---|
 | ![Search](docs/screenshots/v10_search.gif) | ![Admin](docs/screenshots/v10_admin.gif) |
 
-## New in 10.1
-Live app icons on the home screen, recent pages in one scrollable row, an animated how-to beside the 3D scan camera, a faster intro, and "phone from anywhere" that switches to Cloudflare by itself when ngrok hits its limit.
+## New in 10.2
+- **One-tap phone updates:** an update page downloads the new app inside SkinFair as one checked file, with progress, and opens the installer.
+- **Barcode product scan:** point the camera at a cream's barcode; its ingredients fill in and the check runs.
+- **UV & skin tips on Home:** today's UV, temperature and humidity with tips, even offline.
+- **Faster, lighter, safer:** smaller offline download, every screen works offline, sign-ins have a maximum age, more rate limits.
+- From 10.1: live app icons, recent pages in one row, a 3D scan how-to filmed on real skin, a faster intro, and phone-from-anywhere that switches to Cloudflare when ngrok hits its limit.
 
 ## What SkinFair 10.0 does
 
@@ -66,8 +70,8 @@ Live app icons on the home screen, recent pages in one scrollable row, an animat
 
 ## Download
 
-Get the APK and AppImage from `downloads/10.1.0` (APK 97 MB. The AppImage is split in parts; join them with
-`cat SkinFair-10.1.0-linux-x86_64.AppImage.part* > SkinFair.AppImage && chmod +x SkinFair.AppImage`).
+Get the APK and AppImage from `downloads/10.2.0` (APK 97 MB. The AppImage is split in parts; join them with
+`cat SkinFair-10.2.0-linux-x86_64.AppImage.part* > SkinFair.AppImage && chmod +x SkinFair.AppImage`).
 The desktop app runs the server and every model locally, and gives phones on the same network the APK and its QR code.
 
 **Payments:** they are off until the super admin turns them on in **Plans & payments**. Choose *Test mode* to try the whole flow without money,

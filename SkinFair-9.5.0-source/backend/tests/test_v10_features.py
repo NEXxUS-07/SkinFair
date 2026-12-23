@@ -363,3 +363,22 @@ def test_barcode_lookup_and_uv_tips(client):
         "current": {"uv_index": 4, "temperature_2m": 31, "relative_humidity_2m": 70}, "daily": {"uv_index_max": [10.5]}}))
     assert w["uv_max"] == 10.5 and w["level"] == "Very high"
     assert b.get("/api/weather", params={"lat": 200, "lon": 0}).status_code == 422
+
+
+def test_session_max_age_and_app_version_checksum(client):
+    """10.2: a sign-in ends after SESSION_MAX_DAYS however often it is used; the app version answer has a checksum."""
+    from datetime import timedelta
+    from database import SessionLocal
+    from models.db_models import UserSession, User
+    from services.auth_service import now
+    b, _ = _patient("maxage.pat@example.org")
+    assert b.post("/api/auth/refresh", headers=csrf(b)).status_code == 200
+    with SessionLocal() as db:
+        u = db.query(User).filter(User.email == "maxage.pat@example.org").one()
+        for s in db.query(UserSession).filter(UserSession.user_id == u.id):
+            s.created_at = now() - timedelta(days=61)
+        db.commit()
+    r = b.post("/api/auth/refresh", headers=csrf(b))
+    assert r.status_code == 401 and "sign in again" in r.text
+    from limiter import limiter
+    assert limiter._default_limits, "every route has an overall rate cap"

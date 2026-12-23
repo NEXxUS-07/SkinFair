@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useLiveEvent } from '../utils/live'
 import { Download, X } from 'lucide-react'
 import { getServer, isNative, onResume } from '../utils/native'
@@ -19,6 +19,7 @@ export function cmpVersion(a = '0', b = '0') {
 export default function UpdateBanner() {
   const [offer, setOffer] = useState(null)
   const { pathname, search } = useLocation()
+  const nav = useNavigate()
   // the admin sent "update to all" (or the desktop app was updated): show the card at once, live
   useLiveEvent(['app.update'], () => setTick((n) => n + 1))
   const [tick, setTick] = useState(0)
@@ -45,10 +46,10 @@ export default function UpdateBanner() {
     onResume(() => check()).then((f) => { off = f })
     return () => off?.()
   }, [])
-  if (!offer) return null
+  if (!offer || pathname === '/update') return null
   const later = () => { try { localStorage.setItem(KEY, offer.version) } catch { /* ignore */ } setOffer(null) }
-  // the phone's browser downloads the APK and opens Android's installer (the app itself cannot install it)
-  const download = () => { window.open(offer.url, '_blank') }
+  // 10.2: the update page downloads one file inside the app and opens the installer (older apps: the browser)
+  const download = () => { setOffer(null); nav('/update') }
   const mb = offer.size ? `${Math.round(offer.size / 1048576)} MB` : ''
   // a release signed with a new key cannot install over an older app: say so before the download
   const reinstall = offer.reinstall_below && cmpVersion(offer.mine, offer.reinstall_below) < 0
@@ -71,7 +72,7 @@ export default function UpdateBanner() {
         </p>
       )}
       <button type="button" onClick={download} className="relative mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-extrabold text-black active:scale-[.98]">
-        <Download className="h-4 w-4" /> Download
+        <Download className="h-4 w-4" /> Update now
       </button>
     </div>
   )

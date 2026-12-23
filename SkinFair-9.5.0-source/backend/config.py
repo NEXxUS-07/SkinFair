@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(ROOT_DIR / ".env", BACKEND_DIR / ".env"), extra="ignore")
 
     APP_NAME: str = "SkinFair"
-    APP_VERSION: str = "10.1.0"
+    APP_VERSION: str = "10.2.0"
     API_PREFIX: str = "/api"
     ENV: str = "development"                       # development | production | test
     # Public URL of the web app, used in e-mail links (verify, reset) and the OAuth redirect
@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     SECRET_KEY: str = ""
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 14
+    SESSION_MAX_DAYS: int = 60           # 10.2: a browser sign-in ends after this long even when used every day
+    APP_SESSION_MAX_DAYS: int = 365      # the phone app: sign in again once a year
     APP_REFRESH_TOKEN_EXPIRE_DAYS: int = 90   # the phone app stays signed in while it is used at least every 90 days
     APPROVE_NEW_PHONES_DEFAULT: bool = True   # new phones wait for an administrator (Admin → Phones & connections)
     VERIFY_TOKEN_EXPIRE_HOURS: int = 24

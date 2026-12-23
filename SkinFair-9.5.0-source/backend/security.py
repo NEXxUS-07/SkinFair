@@ -42,7 +42,7 @@ STATUS_CODES = {400: "bad_request", 401: "not_authenticated", 403: "forbidden", 
 
 # 'wasm-unsafe-eval' lets the offline quick check run its WebAssembly model; it does not allow JavaScript eval
 CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
-       "img-src 'self' data: blob: https://upload.wikimedia.org https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://tiles.openfreemap.org; "
+       "img-src 'self' data: blob: https://images.openbeautyfacts.org https://images.openfoodfacts.org https://upload.wikimedia.org https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://tiles.openfreemap.org; "
        "font-src 'self' data:; connect-src 'self' blob: https://tiles.openfreemap.org; media-src 'self' blob:; worker-src 'self' blob:; "
        "manifest-src 'self'; frame-src 'self' https://meet.jit.si; frame-ancestors 'self'; base-uri 'self'; form-action 'self' "
        "https://accounts.google.com; object-src 'none'")

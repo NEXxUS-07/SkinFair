@@ -1,5 +1,13 @@
 # Changelog
 
+## 10.2.0
+
+- **Proper in-app update for the phone app.** "Update now" opens an update page: version, what's new, size, one download inside the app with a progress ring, speed and time left, then Android's installer. The file is checked against the server's SHA-256 and SkinFair's signing key before installing, kept as a single file in the app's own storage (no more SkinFair-AI (1).apk, (2).apk… in Downloads), resumes if the connection drops, and is replaced by the next update. Android asks once for "Allow from this source"; the page explains it and continues by itself.
+- **Barcode product scan.** Product checker → "Scan the barcode": live camera reader (the phone's own reader, or ZXing on the Linux app), torch, read from a photo, or type the number. The product's ingredients fill in from Open Beauty Facts / Open Food Facts and the check runs straight away. Photographing or typing the ingredients still works.
+- **UV & skin tips on Home.** Today's UV level, temperature and humidity where you are (rough location, about 10 km, never stored), with 2–4 skin tips. Shows the last answer when offline, and explains what to do when location is turned off.
+- **Faster and lighter.** The offline download for the web app dropped from about 13.5 MB to 6.2 MB (iPhone-only splash pictures are no longer downloaded by everyone). Home appears in under 2 s even on a slow phone. Every main screen opens offline.
+- **Security.** A sign-in now has a maximum age (browser 60 days, phone app 1 year) on top of the existing idle timeout and token rotation; every route has an overall rate cap and payments have their own limits; desktop dependency alert fixed (0 known issues in the phone/web and desktop packages); product pictures are allowed only from the two product databases.
+
 ## 10.1.0
 
 - **Home: live app icons.** Check a spot, Face check, Product checker and 3D scan are app-style icons that show what they do: a scan line, a blinking face, a bubbling flask and a turning cube. They fit every phone width.

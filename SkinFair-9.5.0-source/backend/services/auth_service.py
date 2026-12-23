@@ -207,6 +207,12 @@ def rotate_refresh(db: Session, raw: str, request: Request, response: Response, 
             raise AuthError(401, "invalid_refresh", "Session expired, please sign in again")
     if sess.revoked_at is not None or _aware(sess.expires_at) < now():
         raise AuthError(401, "invalid_refresh", "Session expired, please sign in again")
+    # 10.2: a hard limit on how long one sign-in lasts, however often it is used (a stolen device stays useful for less)
+    max_days = settings.SESSION_MAX_DAYS if set_cookies else settings.APP_SESSION_MAX_DAYS
+    if sess.created_at and (now() - _aware(sess.created_at)).days >= max_days:
+        sess.revoked_at = now()
+        db.commit()
+        raise AuthError(401, "session_max_age", "For your security, please sign in again.")
     from services.policy_service import session_timeout_minutes
     idle = session_timeout_minutes()
     if idle and (now() - _aware(sess.last_used_at)).total_seconds() > idle * 60 + settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60:

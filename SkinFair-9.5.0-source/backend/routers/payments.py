@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from config import settings
 from database import get_db
+from limiter import limiter
 from models.db_models import PaymentOrder, User
 from services import payment_service as pay
 from services.audit_service import audit
@@ -28,6 +29,7 @@ class OrderIn(BaseModel):
 
 
 @router.post("/orders", status_code=201)
+@limiter.limit("20/minute")
 def create(body: OrderIn, request: Request, db: Session = Depends(get_db), user: User = Depends(feature_required("payments"))) -> dict:
     origin = request.headers.get("origin") or str(request.base_url).rstrip("/")
     # The phone app's pages are served as https://localhost (capacitor://localhost on iOS); the gateway sends the
@@ -67,6 +69,7 @@ def get_order(oid: uuid.UUID, request: Request, db: Session = Depends(get_db), u
 
 
 @router.post("/orders/{oid}/test-pay")
+@limiter.limit("20/minute")
 def test_pay(oid: uuid.UUID, request: Request, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
     o = _own(db, oid, user)
     try:

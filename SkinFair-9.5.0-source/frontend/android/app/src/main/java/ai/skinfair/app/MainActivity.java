@@ -35,6 +35,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LocalNetworkPlugin.class);
         registerPlugin(DisplayPlugin.class);
         registerPlugin(BackgroundCheckPlugin.class);
+        registerPlugin(AppUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
         tuneWebView();
         watchInsets();
