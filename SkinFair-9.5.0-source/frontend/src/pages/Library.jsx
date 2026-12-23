@@ -41,7 +41,7 @@ export default function Library() {
                   <p className="mt-2 line-clamp-3 text-sm text-ink2">{c.overview}</p>
                   <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-muted">
                     {c.n_medications > 0 && <span className="inline-flex items-center gap-1"><Pill className="h-3 w-3" />{c.n_medications} medicines</span>}
-                    {c.contagious && <span className="inline-flex items-center gap-1 text-amber-600"><ShieldAlert className="h-3 w-3" />Contagious</span>}
+                    {c.contagious && <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400"><ShieldAlert className="h-3 w-3" />Contagious</span>}
                   </div>
                 </Card>
               </Link>

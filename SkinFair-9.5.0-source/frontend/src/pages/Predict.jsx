@@ -914,7 +914,7 @@ export default function Predict() {
                     className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${!meta.skin_type ? 'bg-accent-soft text-accent ring-brand-500' : 'text-ink2 ring-line'}`}>Estimate from photo</button>
                   {SKIN_TONES.map(([v, l, c]) => (
                     <button type="button" key={v} role="radio" aria-checked={String(meta.skin_type) === String(v)} aria-label={`Type ${l}`} title={`Type ${l}`} onClick={() => setMeta((m) => ({ ...m, skin_type: v }))}
-                      className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold ring-2 ${String(meta.skin_type) === String(v) ? 'ring-brand-600' : 'ring-transparent'}`} style={{ background: c, color: v > 3 ? '#fff' : '#3b2a20' }}>{l}</button>
+                      className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold ring-2 ${String(meta.skin_type) === String(v) ? 'ring-brand-600' : 'ring-transparent'}`} style={{ background: c, color: v > 4 ? '#fff' : '#2a1a10' }}>{l}</button>
                   ))}
                 </div>
               </div>

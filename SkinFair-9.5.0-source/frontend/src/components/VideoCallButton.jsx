@@ -21,7 +21,7 @@ export default function VideoCallButton({ userId, predictionId, label = 'Video c
   }
   return (
     <button type="button" onClick={start} disabled={busy} data-testid="video-call" title="Start a video call now"
-      className={`inline-flex flex-none items-center justify-center gap-1.5 rounded-full bg-emerald-600 font-semibold text-white shadow-button transition hover:bg-emerald-700 active:scale-[.97] disabled:opacity-60 ${compact ? 'h-9 w-9' : 'h-9 px-3.5 text-[13px]'} ${className}`}>
+      className={`inline-flex flex-none items-center justify-center gap-1.5 rounded-full bg-emerald-700 font-semibold text-white shadow-button transition hover:bg-emerald-800 active:scale-[.97] disabled:opacity-60 ${compact ? 'h-9 w-9' : 'h-9 px-3.5 text-[13px]'} ${className}`}>
       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Video className="h-4 w-4" />}
       {!compact && <span>{label}</span>}
     </button>

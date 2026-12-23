@@ -280,3 +280,23 @@ def test_3d_scan_says_when_texture_is_too_low():
     dim = [Image.fromarray((25 + np.asarray(i.convert("L")).astype(np.float32) * 0.2).astype(np.uint8)).convert("RGB") for i in imgs]
     with pytest.raises(s3.ScanError, match="Not enough visible skin texture"):
         s3.analyse(dim, mm_per_px=mmpp)
+
+
+def test_payment_return_link_from_the_phone_app_goes_to_the_server(client):
+    from services import payment_service as pay
+    sa = super_browser()
+    sa.put("/api/payments/admin", json={"enabled": True, "gateway": "test"}, headers=csrf(sa))
+    b, _ = _patient("pay.phone@example.org")
+    seen = {}
+    real = pay.create_order
+    def spy(db, user, purpose, ref, return_url):
+        seen["url"] = return_url
+        return real(db, user, purpose, ref, return_url)
+    pay.create_order = spy
+    try:
+        plan = sa.get("/api/payments/config").json()["plans"][0]["key"]
+        r = b.post("/api/payments/orders", json={"purpose": "plan", "ref": plan}, headers={**csrf(b), "Origin": "https://localhost"})
+    finally:
+        pay.create_order = real
+    assert r.status_code == 201, r.text
+    assert seen["url"] == str(b.base_url).rstrip("/") + "/payments/return/{id}"   # this server, not the app's https://localhost

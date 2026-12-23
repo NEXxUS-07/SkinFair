@@ -176,7 +176,7 @@ export default function Metrics() {
                   <XAxis dataKey="class" tick={{ fontSize: 12, fill: ct.label }} axisLine={false} tickLine={false} />
                   <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: ct.axis }} axisLine={false} tickLine={false} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
                   <Tooltip contentStyle={ct.tooltip} cursor={{ fill: ct.cursor }} formatter={(v) => pct(v)} labelFormatter={(l) => `${l} — ${CLASS_META[l].full}`} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span className="text-ink2">{v}</span>} />
                   <Bar dataKey="Before" fill={ct.before} radius={[4, 4, 0, 0]} maxBarSize={28} />
                   <Bar dataKey="After" fill={ct.after} radius={[4, 4, 0, 0]} maxBarSize={28} />
                 </BarChart>
@@ -195,7 +195,7 @@ export default function Metrics() {
                     <PolarRadiusAxis domain={[0, 1]} tick={{ fontSize: 10, fill: ct.axis }} tickCount={5} />
                     <Radar name="Baseline" dataKey="Baseline" stroke={ct.before} fill={ct.before} fillOpacity={0.25} />
                     <Radar name="Balanced" dataKey="Balanced" stroke={ct.after} fill={ct.after} fillOpacity={0.3} />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span className="text-ink2">{v}</span>} />
                     <Tooltip contentStyle={ct.tooltip} formatter={(v) => pct(v)} />
                   </RadarChart>
                 </ResponsiveContainer>
@@ -234,7 +234,7 @@ export default function Metrics() {
                   <XAxis dataKey="class" tick={{ fontSize: 12, fill: ct.label }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: ct.axis }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={ct.tooltip} cursor={{ fill: ct.cursor }} formatter={(v) => num(v)} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span className="text-ink2">{v}</span>} />
                   <Bar dataKey="Before" fill={ct.before} radius={[4, 4, 0, 0]} maxBarSize={28} />
                   <Bar dataKey="After" fill={ct.after} radius={[4, 4, 0, 0]} maxBarSize={28} />
                 </BarChart>

@@ -340,7 +340,7 @@ export default function FindCare() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-red-600 p-4 text-white shadow-sm">
           <Ambulance className="h-8 w-8 flex-none" />
-          <div className="min-w-0 flex-1 text-sm"><p className="font-bold">Emergency{area?.country_code ? ` (${area.country_code.toUpperCase()})` : ''}</p><p className="text-red-100">Severe bleeding, rapidly spreading redness with fever, facial swelling or trouble breathing</p></div>
+          <div className="min-w-0 flex-1 text-sm"><p className="font-bold">Emergency{area?.country_code ? ` (${area.country_code.toUpperCase()})` : ''}</p><p className="text-white/95">Severe bleeding, rapidly spreading redness with fever, facial swelling or trouble breathing</p></div>
           <div className="flex gap-2">
             <a href={tel(em.ambulance)} className="rounded-lg bg-white px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50">Call {em.ambulance}</a>
             {em.general !== em.ambulance && <a href={tel(em.general.split(' ')[0])} className="rounded-lg bg-red-700 px-3 py-2 text-sm font-bold text-white ring-1 ring-white/40 hover:bg-red-800">{em.general}</a>}

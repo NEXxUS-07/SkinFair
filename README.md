@@ -19,10 +19,11 @@ Fairness-checked across skin types I–VI.
 
 <table>
 <tr>
-<td align="center" width="25%"><img src="docs/screenshots/v10_home.gif" width="200" alt="Home"><br><b>Home 2.0</b><br><sub>One tap to every check, recent items</sub></td>
-<td align="center" width="25%"><img src="docs/screenshots/v10_face.gif" width="200" alt="Face check"><br><b>Face skin analysis</b><br><sub>Selfie → skin score, 5 concerns, routine</sub></td>
-<td align="center" width="25%"><img src="docs/screenshots/v10_products.gif" width="200" alt="Product checker"><br><b>Product checker</b><br><sub>Ingredients vs your skin and allergies</sub></td>
-<td align="center" width="25%"><img src="docs/screenshots/v10_scan3d.gif" width="200" alt="3D scan"><br><b>3D skin scan</b><br><sub>Height, size and volume of a spot</sub></td>
+<td align="center" width="20%"><img src="docs/screenshots/v10_result.gif" width="180" alt="Results"><br><b>Results 2.0</b><br><sub>Answer, two-AI check, heat map, swipe cards</sub></td>
+<td align="center" width="20%"><img src="docs/screenshots/v10_home.gif" width="180" alt="Home"><br><b>Home 2.0</b><br><sub>One tap to every check, recent items</sub></td>
+<td align="center" width="20%"><img src="docs/screenshots/v10_face.gif" width="180" alt="Face check"><br><b>Face skin analysis</b><br><sub>Selfie → skin score, 5 concerns, routine</sub></td>
+<td align="center" width="20%"><img src="docs/screenshots/v10_products.gif" width="180" alt="Product checker"><br><b>Product checker</b><br><sub>Ingredients vs your skin and allergies</sub></td>
+<td align="center" width="20%"><img src="docs/screenshots/v10_scan3d.gif" width="180" alt="3D scan"><br><b>3D skin scan</b><br><sub>Height, size and volume of a spot</sub></td>
 </tr>
 </table>
 

@@ -131,7 +131,7 @@ function Bubble({ m, uid, onWithdraw, onEdit }) {
         {m.diagnosis && <DiagnosisCard d={m.diagnosis} />}
         {m.prediction && <AnalysisCard a={m.prediction} />}
         {plain && (
-          <div className={`rounded-[20px] px-3.5 py-2.5 text-[14.5px] leading-relaxed shadow-sm ${m.mine ? 'rounded-br-md bg-accent text-white' : 'rounded-bl-md bg-surface text-ink ring-1 ring-line'}`}>
+          <div className={`rounded-[20px] px-3.5 py-2.5 text-[14.5px] leading-relaxed shadow-sm ${m.mine ? 'rounded-br-md bg-brand-600 text-white' : 'rounded-bl-md bg-surface text-ink ring-1 ring-line'}`}>
             {m.has_photo && <div className={m.body ? 'mb-1.5' : ''}><Photo uid={uid} mid={m.id} /></div>}
             {m.body && <p className="whitespace-pre-wrap break-words"><Body text={m.body} /></p>}
           </div>
@@ -163,7 +163,7 @@ function DiagnoseModal({ open, onClose, analyses, onSend }) {
           <div>
             <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">About this analysis</p>
             <div className="flex gap-2 overflow-x-auto pb-1">
-              <button type="button" onClick={() => setF({ ...f, analysis: '' })} className={`flex-none rounded-2xl px-3 py-2 text-xs font-semibold ring-1 ${!f.analysis ? 'bg-accent text-white ring-accent' : 'text-ink ring-line'}`}>None</button>
+              <button type="button" onClick={() => setF({ ...f, analysis: '' })} className={`flex-none rounded-2xl px-3 py-2 text-xs font-semibold ring-1 ${!f.analysis ? 'bg-brand-600 text-white ring-accent' : 'text-ink ring-line'}`}>None</button>
               {analyses.map((a) => (
                 <button type="button" key={a.id} onClick={() => setF({ ...f, analysis: a.id, condition: f.condition || a.class_name })}
                   className={`flex flex-none items-center gap-2 rounded-2xl p-1.5 pr-3 text-left ring-2 ${f.analysis === a.id ? 'ring-accent' : 'ring-transparent hover:ring-line'}`}>
@@ -230,7 +230,7 @@ function AlertModal({ open, onClose, name, analyses, onSend }) {
           <div>
             <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">About this analysis (optional)</p>
             <div className="flex gap-2 overflow-x-auto pb-1">
-              <button type="button" onClick={() => setF({ ...f, analysis: '' })} className={`flex-none rounded-2xl px-3 py-2 text-xs font-semibold ring-1 ${!f.analysis ? 'bg-accent text-white ring-accent' : 'text-ink ring-line'}`}>None</button>
+              <button type="button" onClick={() => setF({ ...f, analysis: '' })} className={`flex-none rounded-2xl px-3 py-2 text-xs font-semibold ring-1 ${!f.analysis ? 'bg-brand-600 text-white ring-accent' : 'text-ink ring-line'}`}>None</button>
               {analyses.map((a) => (
                 <button type="button" key={a.id} onClick={() => setF({ ...f, analysis: a.id })} className={`flex flex-none items-center gap-2 rounded-2xl p-1.5 pr-3 text-left ring-2 ${f.analysis === a.id ? 'ring-accent' : 'ring-transparent hover:ring-line'}`}>
                   <img src={mediaUrl(a.image_url)} alt="" className="h-10 w-10 rounded-xl object-cover" />
@@ -400,7 +400,7 @@ function Conversation({ uid, staff, onBack, onChanged }) {
           </>
         ) : (
           <>
-            <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-accent text-white"><Stethoscope className="h-5 w-5" />{data?.team_online > 0 && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-surface" />}</span>
+            <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-white"><Stethoscope className="h-5 w-5" />{data?.team_online > 0 && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-surface" />}</span>
             <div className="min-w-0 flex-1">
               <p className="text-base font-bold text-ink">Your care team</p>
               <p className="text-xs text-muted" data-testid="team-online">{typing ? <span className="font-semibold text-accent">{typing} is typing…</span> : data?.team_online > 0 ? <span className="font-semibold text-emerald-600 dark:text-emerald-400">{data.team_online === 1 ? 'A doctor is online now' : `${data.team_online} of the care team online now`}</span> : data?.assigned ? `${data.assigned.name} answers your messages` : 'An admin reads first and passes it to a doctor'}</p>
@@ -448,12 +448,12 @@ function Conversation({ uid, staff, onBack, onChanged }) {
           <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => setPhoto(e.target.files?.[0] || null)} aria-label="Add a photo" />
           <button type="button" onClick={() => file.current?.click()} className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-ink ring-1 ring-line hover:bg-subtle" title="Add a photo" aria-label="Add a photo"><ImagePlus className="h-5 w-5" /></button>
           {staff && data?.analyses?.length > 0 && (
-            <button type="button" onClick={() => setPicker((v) => !v)} className={`flex h-11 w-11 flex-none items-center justify-center rounded-full ring-1 ${picker ? 'bg-accent text-white ring-accent' : 'text-ink ring-line hover:bg-subtle'}`} title="Share one of their analyses" aria-label="Share an analysis"><Microscope className="h-5 w-5" /></button>
+            <button type="button" onClick={() => setPicker((v) => !v)} className={`flex h-11 w-11 flex-none items-center justify-center rounded-full ring-1 ${picker ? 'bg-brand-600 text-white ring-accent' : 'text-ink ring-line hover:bg-subtle'}`} title="Share one of their analyses" aria-label="Share an analysis"><Microscope className="h-5 w-5" /></button>
           )}
           <textarea value={text} onChange={(e) => onType(e.target.value)} rows={1} maxLength={4000} placeholder="Write a message…" aria-label="Message"
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
             className="max-h-32 min-h-[44px] flex-1 resize-none rounded-3xl border border-line bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20" />
-          <button type="submit" disabled={busy || (!text.trim() && !photo && !attach)} className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-accent text-white shadow-glow transition active:scale-95 disabled:opacity-40" aria-label="Send"><Send className="h-5 w-5" /></button>
+          <button type="submit" disabled={busy || (!text.trim() && !photo && !attach)} className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-brand-600 text-white shadow-glow transition active:scale-95 disabled:opacity-40" aria-label="Send"><Send className="h-5 w-5" /></button>
         </div>
         <p className="mt-1.5 hidden items-center gap-1 text-[10.5px] text-muted sm:flex"><Lock className="h-3 w-3" /> Private to you and the care team. Photos are re-saved without location data. In an emergency call your local emergency number.</p>
       </form>
@@ -517,7 +517,7 @@ export default function Messages() {
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations" aria-label="Search conversations"
                 className="w-full rounded-2xl border border-line bg-subtle/60 py-2.5 pl-10 pr-3 text-sm text-ink outline-none focus:border-accent" />
-            </div><button type="button" onClick={() => setNewChat(true)} aria-label="New conversation" className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-accent text-white lg:hidden"><MessageSquarePlus className="h-5 w-5" /></button></div>
+            </div><button type="button" onClick={() => setNewChat(true)} aria-label="New conversation" className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-brand-600 text-white lg:hidden"><MessageSquarePlus className="h-5 w-5" /></button></div>
           </div>
           <div className="min-h-0 flex-1 flex flex-col px-2 pb-3">
             {threads === null && [0, 1, 2, 3].map((i) => <div key={i} className="m-1 h-16 animate-pulse rounded-2xl bg-subtle" />)}
@@ -541,7 +541,7 @@ export default function Messages() {
                   </span>
                   <span className="mt-0.5 flex items-center justify-between gap-2">
                     <span className={`truncate text-xs ${t.unread ? 'font-semibold text-ink' : 'text-muted'}`}>{t.from_me ? 'You: ' : ''}{t.preview}</span>
-                    {t.unread > 0 && <span className="flex h-5 min-w-5 flex-none items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-white">{t.unread}</span>}
+                    {t.unread > 0 && <span className="flex h-5 min-w-5 flex-none items-center justify-center rounded-full bg-brand-600 px-1.5 text-[11px] font-bold text-white">{t.unread}</span>}
                   </span>
                   {t.user.role === 'patient' && <span className={`mt-1 inline-flex max-w-full items-center gap-1 truncate rounded-full px-2 py-0.5 text-[10px] font-bold ${t.assigned ? 'bg-accent/10 text-accent' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`}>{t.assigned ? `→ ${t.assigned.name}` : 'Needs a doctor'}</span>}
                 </span>

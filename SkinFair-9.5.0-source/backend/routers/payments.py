@@ -29,7 +29,9 @@ class OrderIn(BaseModel):
 @router.post("/orders", status_code=201)
 def create(body: OrderIn, request: Request, db: Session = Depends(get_db), user: User = Depends(feature_required("payments"))) -> dict:
     origin = request.headers.get("origin") or str(request.base_url).rstrip("/")
-    if not origin.startswith(("http://", "https://")):
+    # The phone app's pages are served as https://localhost (capacitor://localhost on iOS); the gateway sends the
+    # browser back there after paying, which would be a dead page, so return to this server instead.
+    if not origin.startswith(("http://", "https://")) or origin.rstrip("/") in ("https://localhost", "http://localhost"):
         origin = str(request.base_url).rstrip("/")
     try:
         o = pay.create_order(db, user, body.purpose, body.ref, f"{origin}/payments/return/{{id}}")

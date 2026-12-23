@@ -65,7 +65,7 @@ export default function Overview() {
             <p className="flex items-center gap-2 font-bold text-ink"><HardDrive className="h-4 w-4 text-accent" /> Storage</p>
             <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-subtle"><div className={`h-full rounded-full ${d.disk.used_pct > 90 ? 'bg-red-500' : d.disk.used_pct > 75 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${d.disk.used_pct}%` }} /></div>
             <p className="mt-2 text-sm text-ink2">{d.disk.free_gb} GB free ({100 - d.disk.used_pct}%)</p>
-            {d.disk.used_pct > 90 && <p className="mt-2 flex gap-1.5 text-xs font-semibold text-red-600"><AlertTriangle className="h-3.5 w-3.5" /> Almost full: make a backup and free some space.</p>}
+            {d.disk.used_pct > 90 && <p className="mt-2 flex gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400"><AlertTriangle className="h-3.5 w-3.5" /> Almost full: make a backup and free some space.</p>}
           </Card>
           <Card className="p-4">
             <p className="font-bold text-ink">Quick actions</p>

@@ -129,7 +129,7 @@ export function QuickAction({ to, onClick, icon: Icon, label, primary = false, b
     <>
       <span className={`relative flex h-11 w-11 items-center justify-center rounded-full ${primary ? 'bg-ember text-white shadow-[0_8px_18px_-6px_rgb(var(--ember)/.8)]' : 'bg-white text-ink shadow-sm dark:bg-white/10'}`}>
         <Icon className="h-5 w-5" />
-        {badge > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-ember px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-[rgb(var(--canvas))]">{badge > 9 ? '9+' : badge}</span>}
+        {badge > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-[rgb(var(--canvas))]">{badge > 9 ? '9+' : badge}</span>}
       </span>
       <span className="text-[12.5px] font-semibold text-ink">{label}</span>
     </>

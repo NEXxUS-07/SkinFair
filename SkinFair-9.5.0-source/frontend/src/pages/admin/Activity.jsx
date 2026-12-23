@@ -28,7 +28,7 @@ function Charts({ d }) {
             <BarChart data={d.daily.map((x) => ({ ...x, label: short(x.day) }))}>
               <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.1} vertical={false} />
               <XAxis dataKey="label" fontSize={12} tickLine={false} /><YAxis allowDecimals={false} fontSize={12} width={28} tickLine={false} />
-              <Tooltip {...tip} /><Legend iconType="circle" wrapperStyle={{ fontSize: 13 }} />
+              <Tooltip {...tip} /><Legend iconType="circle" wrapperStyle={{ fontSize: 13 }} formatter={(v) => <span className="text-ink2">{v}</span>} />
               <Bar dataKey="sign_ins" name="Sign-ins" fill="#1E9E57" radius={[6, 6, 0, 0]} />
               <Bar dataKey="failed" name="Failed" fill="#DC2626" radius={[6, 6, 0, 0]} />
               <Bar dataKey="sign_outs" name="Sign-outs" fill="#94A3B8" radius={[6, 6, 0, 0]} />
