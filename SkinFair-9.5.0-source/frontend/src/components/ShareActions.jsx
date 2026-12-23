@@ -23,9 +23,9 @@ export default function ShareActions({ r, compact = false, btnClass }) {
   return (
     <div className={`flex flex-wrap gap-2 ${compact ? '' : 'items-center'}`}>
       {isNative && <button onClick={() => nativeShare({ title: 'SkinFair skin analysis', text: body }).catch(() => {})} className={btn}><Share2 className="h-3.5 w-3.5 text-accent" /> Share…</button>}
-      <a href={whatsappLink(body)} target="_blank" rel="noreferrer" className={btn}><MessageCircle className="h-3.5 w-3.5 text-emerald-600" /> WhatsApp</a>
+      <a href={whatsappLink(body)} target="_blank" rel="noreferrer" className={btn}><MessageCircle className="h-3.5 w-3.5 text-emerald-700" /> WhatsApp</a>
       <a href={emailLink('SkinFair skin analysis', body)} className={btn}><Mail className="h-3.5 w-3.5 text-accent" /> Email</a>
-      <button onClick={copy} className={btn}>{copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />} {copied ? 'Copied' : 'Copy'}</button>
+      <button onClick={copy} className={btn}>{copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />} {copied ? 'Copied' : 'Copy'}</button>
       <button onClick={remind} className={btn}><BellRing className="h-3.5 w-3.5 text-amber-500" /> Remind me in {FOLLOW_UP_DAYS[risk] >= 60 ? '3 months' : FOLLOW_UP_DAYS[risk] >= 30 ? '6 weeks' : '2 weeks'}</button>
     </div>
   )

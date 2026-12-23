@@ -329,14 +329,14 @@ function AbcdeCheck({ r, preview, d, fieldMm, setFieldMm }) {
                 {polys.map((o, i) => <polygon key={i} points={o.map(([x, y]) => `${x},${y}`).join(' ')} fill="rgba(34,211,238,0.12)" stroke="#22d3ee" strokeWidth="0.008" />)}
               </svg>
             </div>
-            {d.touches_edge && <p className="mt-2 text-[11px] text-amber-600">The spot reaches the photo’s edge: take a photo with the whole spot in view for exact numbers.</p>}
+            {d.touches_edge && <p className="mt-2 text-[11px] text-amber-700">The spot reaches the photo’s edge: take a photo with the whole spot in view for exact numbers.</p>}
           </div>
         )}
         <div className="space-y-2">
           <ul className="space-y-2">
             {d.items.map((i) => (
               <li key={i.key} className="flex items-start gap-3 rounded-2xl p-3 ring-1 ring-line">
-                <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl text-lg font-extrabold ${i.flag ? 'bg-red-50 text-red-600 dark:bg-red-500/10' : i.flag === false ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10' : 'bg-subtle text-muted'}`}>{i.key}</span>
+                <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl text-lg font-extrabold ${i.flag ? 'bg-red-50 text-red-600 dark:bg-red-500/10' : i.flag === false ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10' : 'bg-subtle text-muted'}`}>{i.key}</span>
                 <div className="min-w-0"><p className="text-sm font-bold text-ink">{i.name} {i.flag && <span className="ml-1 text-xs font-semibold text-red-600">warning sign</span>}</p><p className="text-sm text-muted">{i.text}</p></div>
               </li>
             ))}
@@ -453,13 +453,14 @@ export function Results({ r, preview, onSave, onUpdate }) {
   const AdviceIcon = advice.icon
   const { user } = useAuth()
   const [details, setDetails] = useState(['clinician', 'admin', 'super_admin'].includes(user?.role))
+  const notSureRes = r.uncertainty?.status === 'uncertain' || r.low_confidence
   return (
     <div className="animate-fadein space-y-5">
       <TrafficLight r={r} alts={alts} photo={preview || (r.image_url ? mediaUrl(r.image_url) : null)} />
       <ResultStories cards={[
         r.gradcam_image_url && { key: 'heat', title: 'Heat map', icon: STORY_ICONS.heat, body: <AnimatedHeat photo={preview || mediaUrl(r.image_url)} heat={r.gradcam_image_url} /> },
         r.uncertainty?.opinions?.length > 1 && { key: 'ais', title: 'Second opinion: two AIs', icon: STORY_ICONS.ais, body: <TwoAIs u={r.uncertainty} /> },
-        { key: 'means', title: 'What it means', icon: STORY_ICONS.means, body: <div><p className="text-[17px] font-bold text-ink">{meta.full}</p><p className="mt-2 text-[14px] leading-relaxed text-ink2">{r.description}</p><div className="mt-3 flex flex-wrap gap-2"><TreatmentButton condition={r.predicted_class} /><LibraryLink to={`/library/${LIB_SLUG[r.predicted_class]}`} /></div></div> },
+        { key: 'means', title: notSureRes ? 'Best guess (not confirmed)' : 'What it means', icon: STORY_ICONS.means, body: <div>{notSureRes && <p className="mb-3 rounded-xl bg-amber-500/12 p-3 text-[13px] font-semibold leading-snug text-amber-800 dark:text-amber-200" data-testid="means-unsure">The AI is not sure. This is only its best guess: please have the spot checked by a doctor before treating it.</p>}<p className="text-[17px] font-bold text-ink">{meta.full}</p><p className="mt-2 text-[14px] leading-relaxed text-ink2">{r.description}</p><div className="mt-3 flex flex-wrap gap-2">{!notSureRes && <TreatmentButton condition={r.predicted_class} />}<LibraryLink to={`/library/${LIB_SLUG[r.predicted_class]}`} /></div></div> },
         { key: 'next', title: 'Next steps', icon: STORY_ICONS.next, body: <div className="space-y-3"><div className={`flex gap-3 rounded-xl p-3.5 ring-1 ${TONE_BOX[advice.tone]}`}><AdviceIcon className="mt-0.5 h-5 w-5 flex-none" /><div className="text-sm"><p className="font-semibold">{advice.title}</p><p className="mt-0.5 opacity-90">{advice.text}</p></div></div>{(r.risk_level !== 'low' || alts.length > 0) && <FindCareCTA urgency={r.risk_level === 'low' ? 'medium' : r.risk_level} reason={`AI finding: ${meta.full}`} />}</div> },
       ]} />
       <DeepAnalysis r={r} preview={preview} can={can} />

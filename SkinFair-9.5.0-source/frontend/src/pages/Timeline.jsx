@@ -45,7 +45,7 @@ function Overlay({ a, m }) {
             <polygon points={poly(m.outline_b_on_a)} fill="none" stroke="#ef4444" strokeWidth="0.008" strokeDasharray="0.02 0.012" strokeLinejoin="round" />
           </svg>
         </div>
-        <figcaption className="mt-2 text-xs text-muted"><span className="font-bold text-emerald-600">Green</span>: earlier outline · <span className="font-bold text-red-600">red dashed</span>: latest outline, lined up on the surrounding skin</figcaption>
+        <figcaption className="mt-2 text-xs text-muted"><span className="font-bold text-emerald-700">Green</span>: earlier outline · <span className="font-bold text-red-600">red dashed</span>: latest outline, lined up on the surrounding skin</figcaption>
       </figure>
       {m.aligned_url && (
         <figure>

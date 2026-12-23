@@ -19,7 +19,7 @@ function SummaryCard({ c }) {
       <p className="mt-1 text-xs text-muted">{c.description}</p>
       <div className="mt-4 flex items-end gap-6">
         <div><p className="text-[11px] font-medium uppercase text-muted">Before</p><p className="text-xl font-bold tabular-nums text-red-600 dark:text-red-400">{num(c.before)}</p></div>
-        <div><p className="text-[11px] font-medium uppercase text-muted">After</p><p className="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{num(c.after)}</p></div>
+        <div><p className="text-[11px] font-medium uppercase text-muted">After</p><p className="text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{num(c.after)}</p></div>
         <p className="ml-auto text-[11px] text-muted">lower is fairer</p>
       </div>
     </Card>
@@ -47,7 +47,7 @@ function RunTable({ runs, deployed }) {
                 <td className="px-5 py-2.5 font-medium text-ink">{label}</td>
                 <td className="px-5 py-2.5 text-right tabular-nums text-muted">{isPct ? pct(b) : num(b)}</td>
                 <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-ink">{isPct ? pct(a) : num(a)}</td>
-                <td className={`px-5 py-2.5 text-right text-xs font-semibold tabular-nums ${d >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>{d >= 0 ? '+' : ''}{isPct ? `${(d * 100).toFixed(1)} pp` : d.toFixed(3)}</td>
+                <td className={`px-5 py-2.5 text-right text-xs font-semibold tabular-nums ${d >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>{d >= 0 ? '+' : ''}{isPct ? `${(d * 100).toFixed(1)} pp` : d.toFixed(3)}</td>
               </tr>
             )
           })}

@@ -52,7 +52,7 @@ function Queue() {
             <li key={p.id} className="grid gap-4 p-5 md:grid-cols-[96px_minmax(0,1fr)_minmax(0,1.3fr)]">
               <button onClick={() => setOpen(p)} className="h-24 w-24 overflow-hidden rounded-2xl bg-subtle ring-1 ring-line" aria-label="Open analysis"><img src={mediaUrl(p.image_url)} alt="" className="h-full w-full object-cover" loading="lazy" /></button>
               <div className="min-w-0 space-y-1.5 text-sm">
-                <div className="flex flex-wrap items-center gap-1.5"><ClassBadge cls={p.predicted_class} /><RiskBadge risk={p.risk_level} short />{p.not_sure && <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-600">AI not sure</span>}{status === 'pending' && p.priority >= 0.5 && <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-bold text-red-600" title="Chance of a skin cancer, by the AI">Urgent</span>}</div>
+                <div className="flex flex-wrap items-center gap-1.5"><ClassBadge cls={p.predicted_class} /><RiskBadge risk={p.risk_level} short />{p.not_sure && <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-700">AI not sure</span>}{status === 'pending' && p.priority >= 0.5 && <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-bold text-red-600" title="Chance of a skin cancer, by the AI">Urgent</span>}</div>
                 <p className="text-ink">{CLASS_META[p.predicted_class]?.full} · <b>{pct(p.confidence)}</b></p>
                 <p className="text-xs text-muted">{p.patient_ref || 'No patient ref'} · {p.lesion_site || 'site not set'} · {fmtDate(p.created_at)}</p>
                 <p className="text-xs text-muted">By {p.user_name || 'deleted user'}</p>

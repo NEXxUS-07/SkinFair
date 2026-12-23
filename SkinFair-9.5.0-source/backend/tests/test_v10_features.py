@@ -300,3 +300,44 @@ def test_payment_return_link_from_the_phone_app_goes_to_the_server(client):
         pay.create_order = real
     assert r.status_code == 201, r.text
     assert seen["url"] == str(b.base_url).rstrip("/") + "/payments/return/{id}"   # this server, not the app's https://localhost
+
+
+def test_search_and_retention_cover_the_new_records(client):
+    import datetime
+    from config import settings
+    from database import SessionLocal
+    from models.db_models import FaceScan, SkinAnalysis, User
+    from services import retention_service
+    from services.settings_service import get, set_value
+    from tests.test_superadmin import _login
+    sa = super_browser()
+    cid = sa.post("/api/admin/clinics", json={"name": "West Skin Centre"}, headers=csrf(sa)).json()["id"]
+    for e, r, c in [("west.pat@example.org", "patient", cid), ("east.admin@example.org", "admin", None), ("west.admin@example.org", "admin", cid)]:
+        assert sa.post("/api/admin/users", json={"email": e, "full_name": e.split("@")[0].title(), "role": r, "password": PW,
+                                                 **({"clinic_id": c} if c else {})}, headers=csrf(sa)).status_code == 201
+    pat, east, west = _login("west.pat@example.org", PW), _login("east.admin@example.org", PW), _login("west.admin@example.org", PW)
+    db = SessionLocal()
+    uid = db.query(User).filter(User.email == "west.pat@example.org").one().id
+    db.add(SkinAnalysis(user_id=uid, image_path="/static/x.jpg", top_condition="Zebrapox westii", probability=0.5, result={}))
+    db.commit()
+    names = lambda c: [r.get("title") or r.get("label") or str(r) for g in c.get("/api/search", params={"q": "Zebrapox"}).json().values() if isinstance(g, list) for r in g]
+    assert any("Zebrapox" in n for n in names(west)) and any("Zebrapox" in n for n in names(sa))
+    assert not any("Zebrapox" in n for n in names(east))                      # another clinic's admin cannot find it
+    # retention: an old selfie loses its photo, the record stays
+    with open(A / "selfie_fairface.jpg", "rb") as f:
+        face = pat.post("/api/face/analyse", files={"file": ("s.jpg", f, "image/jpeg")}, headers=csrf(pat)).json()
+    path = settings.STATIC_DIR / "uploads" / face["image_url"].rsplit("/", 1)[1]
+    assert path.is_file()
+    import uuid as _u
+    db.query(FaceScan).filter(FaceScan.id == _u.UUID(face["id"])).update({FaceScan.created_at: datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=90)})
+    db.commit()
+    old = get("retention")
+    set_value(db, "retention", {**old, "photos_months": 1, "chats_months": 0}, "test")
+    try:
+        out = retention_service.run(db)
+    finally:
+        set_value(db, "retention", {**old, "photos_months": 0}, "test")
+    db.expire_all()
+    assert out["photos"] >= 1 and not path.is_file()
+    assert db.get(FaceScan, _u.UUID(face["id"])).image_path is None
+    db.close()

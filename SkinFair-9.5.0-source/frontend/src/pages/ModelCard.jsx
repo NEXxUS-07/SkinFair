@@ -118,7 +118,7 @@ export default function ModelCard() {
                 <XAxis dataKey="epoch" tick={{ fontSize: 11, fill: ct.axis }} />
                 <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: ct.axis }} />
                 <Tooltip contentStyle={ct.tooltip} formatter={(v) => num(v, 3)} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span className="text-ink2">{v}</span>} />
                 <Line dataKey="train_acc" name="Train acc" stroke="#94A3B8" strokeWidth={2} dot={false} />
                 <Line dataKey="val_acc" name="Val acc" stroke={ct.after} strokeWidth={2} dot={false} />
                 <Line dataKey="val_bal_acc" name="Val balanced acc" stroke="#16A34A" strokeWidth={2} dot={false} />

@@ -57,7 +57,7 @@ export default function SwipeReview({ items, onDone, onOpen }) {
   if (!p) {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-14 text-center" data-testid="swipe-done">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600"><Check className="h-7 w-7" /></span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700"><Check className="h-7 w-7" /></span>
         <p className="text-base font-bold text-ink">All caught up</p>
         <p className="text-sm text-muted">{gone.length ? `You went through ${gone.length} case${gone.length === 1 ? '' : 's'}.` : 'Nothing is waiting for review.'}</p>
         {last && <button type="button" onClick={undo} className="btn-secondary h-10"><Undo2 className="h-4 w-4" /> Undo last</button>}
@@ -88,7 +88,7 @@ export default function SwipeReview({ items, onDone, onOpen }) {
           className="absolute inset-0 overflow-hidden rounded-[28px] bg-surface shadow-[0_24px_60px_-28px_rgba(0,0,0,.5)] ring-1 ring-line">
           <div className="relative">
             <img src={mediaUrl(p.image_url)} alt="" draggable={false} className="pointer-events-none h-56 w-full object-cover" />
-            <span style={{ opacity: yes }} className="absolute left-4 top-4 rotate-[-10deg] rounded-xl border-[3px] border-emerald-500 bg-white/80 px-3 py-1 text-lg font-black uppercase text-emerald-600">Confirm</span>
+            <span style={{ opacity: yes }} className="absolute left-4 top-4 rotate-[-10deg] rounded-xl border-[3px] border-emerald-500 bg-white/80 px-3 py-1 text-lg font-black uppercase text-emerald-700">Confirm</span>
             <span style={{ opacity: no }} className="absolute right-4 top-4 rotate-[10deg] rounded-xl border-[3px] border-orange-500 bg-white/80 px-3 py-1 text-lg font-black uppercase text-orange-600">Correct</span>
           </div>
           <div className="space-y-2 p-4 text-sm">

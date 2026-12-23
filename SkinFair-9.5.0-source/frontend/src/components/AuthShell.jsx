@@ -157,7 +157,7 @@ function EmberAuthShell({ children }) {
 }
 
 export function AuthIcon({ icon: Icon, tone = 'brand' }) {
-  const t = { brand: 'bg-accent-soft text-accent', red: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400', amber: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10' }
+  const t = { brand: 'bg-accent-soft text-accent', red: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400', amber: 'bg-amber-50 text-amber-700 dark:bg-amber-500/10' }
   return <div className={`mb-6 flex h-14 w-14 items-center justify-center rounded-full ${t[tone]}`}>{Icon ? <Icon className="h-6 w-6" /> : <LogoMark className="h-7 w-7" />}</div>
 }
 

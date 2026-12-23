@@ -43,8 +43,8 @@ const KIND = {
   diagnosis: [Stethoscope, 'bg-accent-soft text-accent'],
   alert: [BellRing, 'bg-red-500/12 text-red-600 dark:text-red-300'],
   review: [ShieldCheck, 'bg-violet-500/12 text-violet-600 dark:text-violet-300'],
-  appointment: [CalendarDays, 'bg-amber-500/12 text-amber-600 dark:text-amber-300'],
-  analysis: [ScanSearch, 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300'],
+  appointment: [CalendarDays, 'bg-amber-500/12 text-amber-700 dark:text-amber-300'],
+  analysis: [ScanSearch, 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'],
   account: [UserRound, 'bg-pink-500/12 text-pink-600 dark:text-pink-300'],
   info: [Info, 'bg-subtle text-ink'],
 }

@@ -145,7 +145,7 @@ function PanDermCard() {
             {dl?.error && <p className="flex gap-2 text-red-600 dark:text-red-400"><XCircle className="h-4 w-4 flex-none" />{dl.error}</p>}
           </div>
         )}
-        {data.active && <p className="flex gap-2 text-ink2"><CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-emerald-600" />Every new analysis includes PanDerm's opinion.</p>}
+        {data.active && <p className="flex gap-2 text-ink2"><CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-emerald-700" />Every new analysis includes PanDerm's opinion.</p>}
         <p className="text-xs text-muted">Yan S. et al., “A multimodal vision foundation model for clinical dermatology”, Nature Medicine 2025. Licence CC BY-NC-ND 4.0: free for non-commercial use with credit; a paid product needs the authors&apos; permission.</p>
       </div>
     </Card>

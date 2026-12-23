@@ -9,8 +9,8 @@ import { desktop, isDesktop } from '../../utils/desktop'
 const ICON = { database: Database, model: Cpu, disk: HardDrive, email: Mail, backup: Archive, jobs: Workflow, errors: AlertTriangle }
 const LABEL = { database: 'Database', model: 'AI model', disk: 'Disk space', email: 'E-mail', backup: 'Backups', jobs: 'Background jobs', errors: 'Server errors' }
 const TONE = {
-  ok: ['text-emerald-600 dark:text-emerald-400', CheckCircle2, 'OK'],
-  warn: ['text-amber-600 dark:text-amber-400', AlertTriangle, 'Check'],
+  ok: ['text-emerald-700 dark:text-emerald-400', CheckCircle2, 'OK'],
+  warn: ['text-amber-700 dark:text-amber-400', AlertTriangle, 'Check'],
   fail: ['text-red-600 dark:text-red-400', XCircle, 'Problem'],
 }
 const hhmm = (iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })

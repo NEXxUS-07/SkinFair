@@ -20,7 +20,7 @@ export const nearestSite = (pos) => {
   }
   return best
 }
-const TREND = { worse: [TrendingUp, 'text-rose-600', 'Higher risk than last time'], better: [TrendingDown, 'text-emerald-600', 'Lower risk than last time'], same: [Minus, 'text-muted', 'Same as last time'] }
+const TREND = { worse: [TrendingUp, 'text-rose-600', 'Higher risk than last time'], better: [TrendingDown, 'text-emerald-700', 'Lower risk than last time'], same: [Minus, 'text-muted', 'Same as last time'] }
 
 /** 9.10 mole map: pin each mole on the 3D body and follow it over time. Every pin keeps its own analyses. */
 export default function Moles() {
@@ -88,7 +88,7 @@ export default function Moles() {
           {(draft || placing) && (
             <Card className="p-4" data-testid="mole-draft">
               <p className="text-sm font-bold text-ink">New pin</p>
-              {!draft ? <p className="mt-1 text-sm text-muted">Tap the body where the mole is, or choose an area:</p> : <p className="mt-1 text-xs text-emerald-600">Point chosen on the body.</p>}
+              {!draft ? <p className="mt-1 text-sm text-muted">Tap the body where the mole is, or choose an area:</p> : <p className="mt-1 text-xs text-emerald-700">Point chosen on the body.</p>}
               <label className="mt-3 block text-xs font-semibold text-muted">Body area
                 <select className="input mt-1" value={draft?.site || ''} data-testid="mole-site"
                   onChange={(e) => { const s = e.target.value; setPlacing(false); setDraft((d) => ({ label: '', ...d, site: s, pos: d?.pos || FIGURE_SPOTS[s]?.[0] })) }}>

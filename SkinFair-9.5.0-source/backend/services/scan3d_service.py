@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 
 log = logging.getLogger("skinfair.scan3d")
-TEXTURE_MIN = 2.0   # fine-texture strength (grey levels) needed to measure depth
+TEXTURE_MIN = 1.8   # fine-texture strength (grey levels) needed to measure depth; real skin photos measure 2.3-8.6
 WORK = 960          # long side used for the maths (parallax of a raised spot is only 1-3 px)
 GRID = 48           # height map sent to the app (GRID x GRID)
 
@@ -83,7 +83,7 @@ def analyse(images: list[Image.Image], mm_per_px: float | None = None, focal_fra
     orig_w = images[mid].width
     grays = [_gray(im) for im in images]
     # too little fine texture (smooth or dark skin in dim light): the depth cannot be measured reliably, so say so
-    # instead of reading low or flat. Synthetic checks: texture >= 2.2 measured well, <= 1.6 read low or flat.
+    # instead of reading low or flat. Synthetic checks: texture >= 2.2 measured well, <= 1.6 read low or flat; real clinical photos are 2.3-8.6.
     ref0 = grays[mid].astype(np.float32)
     texture = float((ref0 - cv2.GaussianBlur(ref0, (0, 0), 3)).std())
     if texture < TEXTURE_MIN:

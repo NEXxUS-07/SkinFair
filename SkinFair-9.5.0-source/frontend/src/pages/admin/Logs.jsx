@@ -4,7 +4,7 @@ import { Button, Card, CardHeader, EmptyState, ErrorAlert, Segmented, Skeleton }
 import useAsync from '../../hooks/useAsync'
 import { adminApi } from '../../utils/api'
 
-const TONE = { ERROR: 'text-red-600 dark:text-red-400', CRITICAL: 'text-red-600', WARNING: 'text-amber-600 dark:text-amber-400', INFO: 'text-ink2', DEBUG: 'text-muted' }
+const TONE = { ERROR: 'text-red-600 dark:text-red-400', CRITICAL: 'text-red-600', WARNING: 'text-amber-700 dark:text-amber-400', INFO: 'text-ink2', DEBUG: 'text-muted' }
 
 export default function Logs() {
   const [level, setLevel] = useState('INFO')

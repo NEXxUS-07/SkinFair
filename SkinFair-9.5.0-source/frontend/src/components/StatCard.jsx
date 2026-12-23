@@ -4,8 +4,8 @@ import CountUp from './CountUp'
 
 const TONES = {
   brand: 'bg-accent-soft text-accent',
-  green: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400',
-  amber: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400',
+  green: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',
+  amber: 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400',
   red: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400',
   violet: 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400',
 }
@@ -20,7 +20,7 @@ export default function StatCard({ icon: Icon, label, value, sub, trend, badge, 
             <div className="mt-1.5 flex items-baseline gap-2">
               <p className="text-[28px] font-bold leading-none tracking-tight text-ink tabular-nums"><CountUp value={value} /></p>
               {trend != null && (
-                <span className={`inline-flex items-center text-xs font-semibold ${trend >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                <span className={`inline-flex items-center text-xs font-semibold ${trend >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                   {trend >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}{Math.abs(trend).toFixed(0)}%
                 </span>
               )}

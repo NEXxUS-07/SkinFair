@@ -264,7 +264,7 @@ function ScaleShape({ s }) {
   return null
 }
 
-const TREND = { smaller: [TrendingDown, 'text-emerald-600', 'Getting smaller'], larger: [TrendingUp, 'text-red-600', 'Getting larger'], 'about the same': [Minus, 'text-amber-600', 'About the same'] }
+const TREND = { smaller: [TrendingDown, 'text-emerald-700', 'Getting smaller'], larger: [TrendingUp, 'text-red-600', 'Getting larger'], 'about the same': [Minus, 'text-amber-700', 'About the same'] }
 
 function Change({ ch }) {
   if (!ch) return null

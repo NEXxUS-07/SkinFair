@@ -16,7 +16,7 @@ export default function CallPanel({ staff }) {
   }, [q, staff])
   return (
     <Card className="mb-5 flex flex-wrap items-center gap-4 p-5" data-testid="call-panel">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600"><Video className="h-6 w-6" /></span>
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700"><Video className="h-6 w-6" /></span>
       <div className="min-w-0 flex-1">
         <p className="text-base font-bold text-ink">Video call</p>
         <p className="text-sm text-muted">{staff ? 'Choose a patient and call now. They get a notification and an e-mail with a Join button.' : 'Talk to your care team face to face now. A doctor gets a notification to join.'}</p>

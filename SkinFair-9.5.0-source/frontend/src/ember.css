@@ -145,7 +145,7 @@
 :root[data-style="ember"] .bottom-nav .ios-glass { background-color: #0b0b0b !important; }
 
 /* 9.4: the computer home fits one screen; on short windows (laptops) everything tightens a little */
-@media (min-width: 1024px) and (max-height: 860px) {
+@media (min-width: 1280px) and (max-height: 860px) {
   .ember-fit [data-testid="ember-balance"] p.text-\[44px\] { font-size: 34px; }
   .ember-fit [data-testid="ember-balance"] > .mt-5 { margin-top: .6rem; }
   .ember-fit [data-testid="ember-actions"] a, .ember-fit [data-testid="ember-actions"] > * { padding-top: .35rem; padding-bottom: .35rem; }

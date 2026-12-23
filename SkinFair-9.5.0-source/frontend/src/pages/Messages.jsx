@@ -112,7 +112,7 @@ function AlertCard({ a, body, mine }) {
       <div className="space-y-1.5 p-3.5">
         <p className="text-base font-extrabold leading-snug">{a.title}</p>
         {body && <p className="whitespace-pre-wrap text-sm text-ink/90">{body}</p>}
-        <p className={`flex items-center gap-1 text-[11px] font-semibold ${a.ack_at ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted'}`}>
+        <p className={`flex items-center gap-1 text-[11px] font-semibold ${a.ack_at ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted'}`}>
           {a.ack_at ? <><CheckCheck className="h-3.5 w-3.5" /> Seen {parseTime(a.ack_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</> : mine ? 'Waiting for them to confirm…' : 'Not confirmed yet'}
         </p>
       </div>
@@ -403,7 +403,7 @@ function Conversation({ uid, staff, onBack, onChanged }) {
             <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-white"><Stethoscope className="h-5 w-5" />{data?.team_online > 0 && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-surface" />}</span>
             <div className="min-w-0 flex-1">
               <p className="text-base font-bold text-ink">Your care team</p>
-              <p className="text-xs text-muted" data-testid="team-online">{typing ? <span className="font-semibold text-accent">{typing} is typing…</span> : data?.team_online > 0 ? <span className="font-semibold text-emerald-600 dark:text-emerald-400">{data.team_online === 1 ? 'A doctor is online now' : `${data.team_online} of the care team online now`}</span> : data?.assigned ? `${data.assigned.name} answers your messages` : 'An admin reads first and passes it to a doctor'}</p>
+              <p className="text-xs text-muted" data-testid="team-online">{typing ? <span className="font-semibold text-accent">{typing} is typing…</span> : data?.team_online > 0 ? <span className="font-semibold text-emerald-700 dark:text-emerald-400">{data.team_online === 1 ? 'A doctor is online now' : `${data.team_online} of the care team online now`}</span> : data?.assigned ? `${data.assigned.name} answers your messages` : 'An admin reads first and passes it to a doctor'}</p>
             </div>
           </>
         )}

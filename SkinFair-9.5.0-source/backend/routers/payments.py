@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from config import settings
 from database import get_db
 from models.db_models import PaymentOrder, User
 from services import payment_service as pay
@@ -32,7 +33,9 @@ def create(body: OrderIn, request: Request, db: Session = Depends(get_db), user:
     # The phone app's pages are served as https://localhost (capacitor://localhost on iOS); the gateway sends the
     # browser back there after paying, which would be a dead page, so return to this server instead.
     if not origin.startswith(("http://", "https://")) or origin.rstrip("/") in ("https://localhost", "http://localhost"):
-        origin = str(request.base_url).rstrip("/")
+        # the server's public address (as in e-mail links) when one is set, else the address the app reached
+        public = (settings.PUBLIC_URL or "").rstrip("/")
+        origin = public if public and "://localhost" not in public and "://127.0.0.1" not in public else str(request.base_url).rstrip("/")
     try:
         o = pay.create_order(db, user, body.purpose, body.ref, f"{origin}/payments/return/{{id}}")
     except pay.PaymentError as e:

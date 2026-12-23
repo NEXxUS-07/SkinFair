@@ -108,7 +108,7 @@ function PlaceDetail({ p, here, onClose }) {
             <div className="divide-y divide-line rounded-xl border border-line text-sm">
               <div className="flex gap-3 p-3"><MapPinned className="mt-0.5 h-4 w-4 flex-none text-muted" /><div className="min-w-0 flex-1"><p className="text-ink">{p.address || 'Street address not listed'}</p><p className="text-xs text-muted">{p.lat.toFixed(5)}, {p.lon.toFixed(5)}</p></div></div>
               {p.phones.map((ph) => <a key={ph} href={tel(ph)} className="flex items-center gap-3 p-3 hover:bg-subtle"><Phone className="h-4 w-4 text-muted" /><span className="flex-1 text-ink">{ph}</span><span className="text-xs text-accent">Call</span></a>)}
-              {(p.whatsapp || p.phones[0]) && <a href={`https://wa.me/${waNumber(p.whatsapp || p.phones[0])}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 hover:bg-subtle"><MessageCircle className="h-4 w-4 text-emerald-600" /><span className="flex-1 text-ink">WhatsApp {p.whatsapp ? '' : '(if available)'}</span><ExternalLink className="h-3.5 w-3.5 text-muted" /></a>}
+              {(p.whatsapp || p.phones[0]) && <a href={`https://wa.me/${waNumber(p.whatsapp || p.phones[0])}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 hover:bg-subtle"><MessageCircle className="h-4 w-4 text-emerald-700" /><span className="flex-1 text-ink">WhatsApp {p.whatsapp ? '' : '(if available)'}</span><ExternalLink className="h-3.5 w-3.5 text-muted" /></a>}
               {p.email && <a href={`mailto:${p.email}`} className="flex items-center gap-3 p-3 hover:bg-subtle"><Mail className="h-4 w-4 text-muted" /><span className="flex-1 truncate text-ink">{p.email}</span></a>}
               {p.website && <a href={p.website.startsWith('http') ? p.website : `https://${p.website}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 hover:bg-subtle"><Globe className="h-4 w-4 text-muted" /><span className="flex-1 truncate text-accent">{p.website.replace(/^https?:\/\//, '')}</span><ExternalLink className="h-3.5 w-3.5 text-muted" /></a>}
             </div>
@@ -139,7 +139,7 @@ function PlaceDetail({ p, here, onClose }) {
 
           <div className="flex flex-wrap gap-2">
             <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-xs font-medium text-ink2 ring-1 ring-line hover:bg-subtle"><Share2 className="h-3.5 w-3.5" /> Share location</a>
-            <button onClick={copy} className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-xs font-medium text-ink2 ring-1 ring-line hover:bg-subtle">{copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />} {copied ? 'Copied' : 'Copy details'}</button>
+            <button onClick={copy} className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-xs font-medium text-ink2 ring-1 ring-line hover:bg-subtle">{copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />} {copied ? 'Copied' : 'Copy details'}</button>
             <a href={mapsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-xs font-medium text-ink2 ring-1 ring-line hover:bg-subtle"><ExternalLink className="h-3.5 w-3.5" /> Google Maps</a>
             <a href={p.osm_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-xs font-medium text-ink2 ring-1 ring-line hover:bg-subtle"><ExternalLink className="h-3.5 w-3.5" /> OpenStreetMap</a>
           </div>
@@ -384,7 +384,7 @@ export default function FindCare() {
             <MapPinned className="h-3.5 w-3.5" />
             <span className="font-medium text-ink2">{label === 'live' ? (area?.area || 'Your live location') : label === 'pick' ? 'Pick a place on the map' : label}</span>
             {label === 'live' && accuracy != null && <span>· accuracy ±{accuracy} m</span>}
-            {live && updated && <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" /> live · updated {updated.toLocaleTimeString()}</span>}
+            {live && updated && <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" /> live · updated {updated.toLocaleTimeString()}</span>}
           </p>
         )}
       </Card>

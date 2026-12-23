@@ -53,7 +53,7 @@ export default function Overview() {
           {d.recent.length ? (
             <ul className="divide-y divide-line lg:min-h-0 lg:flex-1 lg:overflow-y-auto">{d.recent.map((r) => (
               <li key={`${r.kind}${r.id}`}><Link to={r.link} className="flex items-center gap-3 px-5 py-2.5 hover:bg-subtle">
-                <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl ${r.kind === 'lesion' ? 'bg-sky-500/10 text-sky-600' : 'bg-emerald-500/10 text-emerald-600'}`}>{r.kind === 'lesion' ? <Microscope className="h-4 w-4" /> : <ScanSearch className="h-4 w-4" />}</span>
+                <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl ${r.kind === 'lesion' ? 'bg-sky-500/10 text-sky-600' : 'bg-emerald-500/10 text-emerald-700'}`}>{r.kind === 'lesion' ? <Microscope className="h-4 w-4" /> : <ScanSearch className="h-4 w-4" />}</span>
                 <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-ink">{CLASS_META[r.title]?.full || r.title}</span>
                   <span className="text-xs text-muted">{r.kind === 'lesion' ? 'Mole / dermoscopy' : 'Skin photo'} · {fmtDate(r.at)}</span></span>
               </Link></li>

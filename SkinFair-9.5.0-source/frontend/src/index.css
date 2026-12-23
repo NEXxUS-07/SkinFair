@@ -119,6 +119,8 @@ main, [data-scroll] { -webkit-overflow-scrolling: touch; overscroll-behavior: co
 /* the admin menu fits a normal screen; on a very short window it still scrolls, without a visible bar */
 .admin-nav { scrollbar-width: none; }
 .admin-nav::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 /* sign-in: floating glass facts and a fine gradient edge on the card */
 .auth-chip { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: auth-float 7s ease-in-out infinite; will-change: transform; }
 @keyframes auth-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -10px, 0); } }
@@ -366,6 +368,6 @@ html.fixed-size .admin-main { min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .fc-scan { display: none; } .fc-ring { animation: none; stroke-dashoffset: var(--off); } .fc-row, .pl-card, .pr-pop { animation: none; } }
 .hq-tile { min-height: 104px;
 }
-@media (min-width: 1024px) { .hq-tile { min-height: 0; } }
+@media (min-width: 1280px) { .hq-tile { min-height: 0; } }
 .hq-tile { animation: rs-in .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
 @media (prefers-reduced-motion: reduce) { .hq-tile { animation: none; } }
