@@ -43,6 +43,7 @@ import { assessImage, shrinkImage } from '../utils/imageQuality'
 import { BarList, BigNum, Caption, DotProgress, ECard } from '../components/EmberKit'
 import { useTheme } from '../context/ThemeContext'
 import PhotoGuide, { PhotoTips, guideSeen } from '../components/PhotoGuide'
+import ResultStories, { AnimatedHeat, TwoAIs, STORY_ICONS } from '../components/ResultStories'
 
 const LiveCamera = lazy(() => import('./LiveCamera'))
 
@@ -455,6 +456,12 @@ export function Results({ r, preview, onSave, onUpdate }) {
   return (
     <div className="animate-fadein space-y-5">
       <TrafficLight r={r} alts={alts} photo={preview || (r.image_url ? mediaUrl(r.image_url) : null)} />
+      <ResultStories cards={[
+        r.gradcam_image_url && { key: 'heat', title: 'Heat map', icon: STORY_ICONS.heat, body: <AnimatedHeat photo={preview || mediaUrl(r.image_url)} heat={r.gradcam_image_url} /> },
+        r.uncertainty?.opinions?.length > 1 && { key: 'ais', title: 'Second opinion: two AIs', icon: STORY_ICONS.ais, body: <TwoAIs u={r.uncertainty} /> },
+        { key: 'means', title: 'What it means', icon: STORY_ICONS.means, body: <div><p className="text-[17px] font-bold text-ink">{meta.full}</p><p className="mt-2 text-[14px] leading-relaxed text-ink2">{r.description}</p><div className="mt-3 flex flex-wrap gap-2"><TreatmentButton condition={r.predicted_class} /><LibraryLink to={`/library/${LIB_SLUG[r.predicted_class]}`} /></div></div> },
+        { key: 'next', title: 'Next steps', icon: STORY_ICONS.next, body: <div className="space-y-3"><div className={`flex gap-3 rounded-xl p-3.5 ring-1 ${TONE_BOX[advice.tone]}`}><AdviceIcon className="mt-0.5 h-5 w-5 flex-none" /><div className="text-sm"><p className="font-semibold">{advice.title}</p><p className="mt-0.5 opacity-90">{advice.text}</p></div></div>{(r.risk_level !== 'low' || alts.length > 0) && <FindCareCTA urgency={r.risk_level === 'low' ? 'medium' : r.risk_level} reason={`AI finding: ${meta.full}`} />}</div> },
+      ]} />
       <DeepAnalysis r={r} preview={preview} can={can} />
               {r.id && can('second_opinion') && <Card className="p-4"><MedsiglipOpinion id={r.id} mainClass={r.predicted_class} /></Card>}
       <BodyLocation r={r} />
@@ -645,6 +652,11 @@ export function ScreeningResult({ r, preview, onForce, forcing }) {
           )}
         </ECard>
       )}
+      {!rejected && top && r.skin_conditions?.length > 1 && <ResultStories cards={[
+        { key: 'matches', title: 'Other possible matches', icon: STORY_ICONS.ais, body: <ul className="space-y-2">{r.skin_conditions.slice(0, 4).map((c) => <li key={c.name} className="rounded-xl bg-subtle p-3"><div className="flex justify-between gap-2 text-[14px]"><span className="font-semibold text-ink">{skinLabel(c.name)}</span><span className="tabular-nums text-muted">{pct(c.probability, 0)}</span></div><div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10"><i className="rs-fill block h-full rounded-full bg-accent" style={{ '--w': `${Math.round(c.probability * 100)}%` }} /></div></li>)}</ul> },
+        info && { key: 'means', title: 'What it means', icon: STORY_ICONS.means, body: <p className="text-[14px] leading-relaxed text-ink2">{info.text}</p> },
+        urg && { key: 'next', title: 'Next steps', icon: STORY_ICONS.next, body: <div className="space-y-3"><p className="text-[15px] font-semibold text-ink">{urg.label}</p><TreatmentButton condition={top.name} /></div> },
+      ]} />}
       <Card className="overflow-hidden">
         <div className={`h-1 ${rejected ? 'bg-slate-400' : 'bg-teal-500'}`} />
         <div className="flex flex-col gap-5 p-6 sm:flex-row">

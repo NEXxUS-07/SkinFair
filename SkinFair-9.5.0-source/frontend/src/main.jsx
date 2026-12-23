@@ -14,9 +14,11 @@ import './index.css'
 import { findServer, initNative, isNative } from './utils/native'
 import { installNativeGeolocation } from './utils/nativeGeo'
 import { initDisplay } from './utils/display'
+import { installTapFeedback } from './utils/feel'
 
 // zoom and text weight chosen in Settings (before the first paint)
 initDisplay()
+installTapFeedback()   // 10.0: a light vibration (and optional tick) on every tap
 
 // phone app: precise location from the phone's own location service
 if (isNative) installNativeGeolocation()

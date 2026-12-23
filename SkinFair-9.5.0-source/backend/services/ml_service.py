@@ -66,6 +66,30 @@ def decision_order(p, classes, melanoma_threshold: float | None = None):
     return order
 
 
+RISK = {"mel": "high", "bcc": "high", "akiec": "medium", "bkl": "low", "df": "low", "nv": "low", "vasc": "low"}
+
+
+def second_opinion(a, b, classes, melanoma_threshold=None, names=("AI 1", "AI 2")) -> dict:
+    """10.0: the two different AIs' own answers, each decided with the same rule as the combined answer (melanoma
+    first when it reaches the threshold), and whether they agree. Disagreeing on the risk level is what matters:
+    two benign types count as agreeing on the risk ("partly"); different risk levels mean "see a doctor"."""
+    import numpy as np
+
+    if b is None:
+        return {}
+    out = []
+    for name, q in zip(names, (a, b)):
+        q = np.asarray(q, dtype=np.float64)
+        o = decision_order(q, classes, melanoma_threshold)
+        out.append({"model": name, "predicted_class": classes[o[0]], "confidence": round(float(q[o[0]]), 4),
+                    "risk": RISK.get(classes[o[0]], "low"),
+                    "top_3": [{"class": classes[i], "probability": round(float(q[i]), 4)} for i in o[:3]]})
+    same = out[0]["predicted_class"] == out[1]["predicted_class"]
+    same_risk = out[0]["risk"] == out[1]["risk"]
+    agree = "yes" if same else ("partly" if same_risk else "no")
+    return {"opinions": out, "models_agree": agree}
+
+
 class MLServiceError(Exception):
     """Base error of the ML service."""
 
@@ -504,6 +528,13 @@ class MLService:
             log.exception("uncertainty check failed")
             return None
 
+    def _pair_names(self) -> tuple[str, str]:
+        """Names of the two models compared in the second opinion (the 9.10+ pair, or the older pair)."""
+        extra = (self.onnx or {}).get("extra") or [] if self.onnx else []
+        if len(extra) >= 2 and any(x[2] >= 0.99 for x in extra):
+            return ("ConvNeXt (image network)", "DINOv2 (vision transformer)")
+        return ("EfficientNet (image network)", "DINOv2 (vision transformer)")
+
     def predict(self, img: Image.Image, embedding=None) -> dict:
         if not self.wait_ready():
             raise ModelNotReadyError(self.error or "model not loaded")
@@ -551,6 +582,11 @@ class MLService:
                "top_3_classes": [{"class": C[i], "probability": float(p[i]), "range": prob_range(p, opinions, int(i))}
                                  for i in order[:3]]}
         res["uncertainty"] = self._assess(img, p, main, member, embedding)
+        try:   # 10.0 instant second opinion: what each of the two different AIs says on its own
+            res["uncertainty"] = {**(res["uncertainty"] or {}), **second_opinion(main, member, C, self.melanoma_threshold,
+                                                                              self._pair_names())}
+        except Exception:  # noqa: BLE001 - extra; never fail an analysis for it
+            log.exception("second opinion failed")
         res["processing_time_ms"] = int((time.perf_counter() - t) * 1000)
         log.info("predict %s %.3f in %d ms", res["predicted_class"], res["confidence"], res["processing_time_ms"])
         return res

@@ -1,3 +1,4 @@
+import { feel } from '../utils/feel'
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
 
@@ -11,6 +12,7 @@ export function ToastProvider({ children }) {
   const push = useCallback((type, title, text) => {
     const id = Math.random().toString(36).slice(2)
     setToasts((t) => [...t.slice(-3), { id, type, title, text }])
+    if (type === 'success') feel.success(); else if (type === 'error') feel.error()   // 10.0 haptics + sound
     setTimeout(() => dismiss(id), 4500)
   }, [dismiss])
   const api = useMemo(() => ({
