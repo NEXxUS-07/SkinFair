@@ -32,7 +32,7 @@ def check(data: bytes) -> dict:
     if sharpness < 8:
         issues.append({"code": "blurry", "advice": "The photo is blurry. Hold the phone still and tap the spot on the screen to focus."})
     if brightness < 55:
-        issues.append({"code": "dark", "advice": "Too dark. Move to daylight or switch on a lamp (avoid the flash if it causes glare)."})
+        issues.append({"code": "dark", "advice": "Too dark. Move to daylight, switch on a lamp, or turn on the flash in the SkinFair camera."})
     elif brightness > 215:
         issues.append({"code": "bright", "advice": "Too bright. Avoid direct sunlight or the flash."})
     if glare > 0.015:
@@ -61,3 +61,22 @@ def check(data: bytes) -> dict:
     return {"ok": not any(i["code"] in blocking for i in issues) and score >= 60, "score": score, "issues": issues,
             "measures": {"brightness": round(brightness), "sharpness": round(sharpness, 1), "glare_pct": round(glare * 100, 2),
                          "width": w, "height": h, "lesion": lesion}}
+
+
+def add_gate(out: dict, image_type: str | None, scores: dict | None = None) -> dict:
+    """9.13: add the AI image-type gate to a check. Not skin blocks the analysis (retake); an everyday skin photo
+    (a rash, not one spot) does not need a single clear spot, so "no spot" stops blocking."""
+    if not image_type:
+        return out
+    out["image_type"] = image_type
+    if image_type == "not_skin":
+        out["issues"].insert(0, {"code": "not_skin", "advice": "This does not look like skin. Point the camera at the skin, close up, in good light."})
+        out["ok"] = False
+        out["score"] = min(out["score"], 20)
+    elif image_type == "skin_photo":
+        out["issues"] = [i for i in out["issues"] if i["code"] not in ("no_spot", "too_far", "off_centre")]
+        blocking = {"blurry", "dark", "unreadable", "not_skin"}
+        weights = {"blurry": 35, "dark": 25, "bright": 20, "glare": 15, "too_close": 10, "low_resolution": 15}
+        out["score"] = max(0, 100 - sum(weights.get(i["code"], 10) for i in out["issues"]))
+        out["ok"] = not any(i["code"] in blocking for i in out["issues"]) and out["score"] >= 60
+    return out

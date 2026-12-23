@@ -7,7 +7,7 @@
 Take a photo of a spot, get an explained result (heat map, spot boxes, likely skin conditions),
 read about treatment and talk to your clinic. Fairness-checked across skin types I–VI.
 
-`v9.12.0` · Android APK · Linux AppImage · Windows / macOS installers · installable web app (PWA)
+`v9.13.0` · Android APK · Linux AppImage · Windows / macOS installers · installable web app (PWA)
 
 <img src="docs/screenshots/v911_icon.png" width="96" alt="SkinFair app icon">
 
@@ -118,6 +118,15 @@ Both heads are logistic-regression classifiers on frozen CLIP ViT-B/32 embedding
 - **Model card.** Architecture, data, training curves, metrics, intended use and limitations.
 - **Phone app settings.** Settings → Phone shows the server the phone uses, lets you change it, and set the clinic's *fixed internet address* the phone falls back to, tested before it is saved. Also app lock with fingerprint or screen lock, instant alerts, and the offline quick check.
 - **Interface.** Light, dark or system theme. A ⌘K / Ctrl+K command palette, a collapsible sidebar, toast notifications, skeleton loading states, and layouts that work on phones.
+
+## What's new in v9.13
+
+- **Super admin sees all patients' analyses** (Results → All patients; dashboard shows phone skin photos too).
+- **Correct local date and time** in the phone and desktop apps (times were shifted by the UTC offset).
+- **Retake before result:** blurry, dark or non-skin photos are caught before analysis; flash button in the camera.
+- **Re-check reminders** (2–12 weeks) and **appointment reminders** the day before, as phone notifications that also work offline.
+- **Doctor PDF report** with a history page: earlier photos, heat maps, results and a trend line.
+- **New opening animation** with the app icon.
 
 ## What's new in v9.12
 

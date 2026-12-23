@@ -27,7 +27,7 @@ setup_logging()
 
 from database import SessionLocal, init_db  # noqa: E402
 from limiter import limiter  # noqa: E402
-from routers import (admin, checks, plugins, maintenance, moles, diary, ota, analytics, appointments, assistant, auth, automations, care, conditions, dashboard, generate, history,  # noqa: E402
+from routers import (admin, checks, plugins, maintenance, moles, diary, ota, rechecks, analytics, appointments, assistant, auth, automations, care, conditions, dashboard, generate, history,  # noqa: E402
                      casechat, live, messages, metrics, mydata, notifications, passkeys, predict, remotecam, review, share, skin_analyses, spots, superadmin)
 from services import automation_service, email_service, settings_service  # noqa: E402
 from services.auth_service import ensure_admin  # noqa: E402
@@ -80,7 +80,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.TRUSTED_HOSTS)
 
 for r in (auth.router, predict.router, history.router, metrics.router, generate.router, dashboard.router,
           admin.router, superadmin.router, superadmin.auth_router, care.router, review.router, share.router, passkeys.router, assistant.router, conditions.router, automations.router, live.router, review.public_router, remotecam.router, appointments.router, casechat.router, messages.router, mydata.router, analytics.router, spots.router, skin_analyses.router, notifications.router, maintenance.router, checks.router,
-          plugins.router, moles.router, diary.router, ota.router):
+          plugins.router, moles.router, diary.router, ota.router, rechecks.router):
     app.include_router(r, prefix=settings.API_PREFIX)
 
 

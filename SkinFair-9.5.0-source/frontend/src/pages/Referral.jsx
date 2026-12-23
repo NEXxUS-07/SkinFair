@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import useAsync from '../hooks/useAsync'
 import { annotationApi, historyApi, mediaUrl, reviewApi } from '../utils/api'
 import { CLASS_META, highRiskAlternatives, pct } from '../utils/classes'
+import { parseTime } from '../utils/clock'
 
 const URGENCY = {
   urgent: ['Urgent (suspected skin cancer pathway, within 2 weeks)', '#B91C1C'],
@@ -140,7 +141,7 @@ export default function Referral() {
               {history.map((h) => (
                 <figure key={h.id}>
                   <img src={mediaUrl(h.image_url)} alt={`Photo from ${day(h.created_at)}`} className={`aspect-square w-full rounded-md object-cover ${h.id === r.id ? 'ring-2 ring-brand-600' : ''}`} />
-                  <figcaption className="mt-0.5 text-center text-[10px] leading-tight text-slate-500">{new Date(h.created_at).toLocaleDateString()}<br />{CLASS_META[h.predicted_class].name} {pct(h.confidence)}</figcaption>
+                  <figcaption className="mt-0.5 text-center text-[10px] leading-tight text-slate-500">{parseTime(h.created_at).toLocaleDateString()}<br />{CLASS_META[h.predicted_class].name} {pct(h.confidence)}</figcaption>
                 </figure>
               ))}
             </div>

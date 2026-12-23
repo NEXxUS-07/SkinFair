@@ -31,7 +31,72 @@ ADVICE = {
 }
 HIGH_RISK = ("mel", "bcc", "akiec")
 SAFETY_THRESHOLD = 0.2
-INK, MUTED, LINE, SUBTLE, BRAND = HexColor("#0F172A"), HexColor("#64748B"), HexColor("#E2E8F0"), HexColor("#F8FAFC"), HexColor("#157F46")
+INK, MUTED, LINE, SUBTLE, BRAND = HexColor("#0F172A"), HexColor("#64748B"), HexColor("#E2E8F0"), HexColor("#F8FAFC"), HexColor("#2F54D6")
+
+
+def _local(d):
+    """9.13: times in the clinic's own time zone (the computer running SkinFair), not UTC."""
+    from datetime import timezone
+    if d is None:
+        return d
+    return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone()
+
+
+def _history_page(c, p, history, report_no: str) -> None:
+    """Page 2 (9.13): the earlier photos of this spot or patient, oldest first, with a cancer-likelihood trend line."""
+    from services.ml_service import CLASS_INFO
+    W, H = A4
+    M = 16 * mm
+    y = H - M
+    _text(c, M, y - 4, "History of this spot", 14, INK, "Helvetica-Bold")
+    who = p.patient_ref or (p.lesion_site and f"site: {p.lesion_site}") or "same person"
+    _text(c, M, y - 18, f"{report_no} · earlier analyses ({who}), oldest first", 8, MUTED)
+    rows = list(history) + [p]
+    # trend: chance of a high-risk class (melanoma, BCC, AK) per analysis
+    def hr(x):
+        sc = x.all_class_scores or {}
+        return sum(float(sc.get(k, 0)) for k in HIGH_RISK)
+    gx, gy, gw, gh = M, y - 130, W - 2 * M, 96
+    c.setFillColor(SUBTLE); c.roundRect(gx, gy, gw, gh, 6, stroke=0, fill=1)
+    _text(c, gx + 8, gy + gh - 12, "Chance of a high-risk class (melanoma, BCC, actinic keratosis)", 7.5, MUTED)
+    if len(rows) >= 2:
+        pts = [(gx + 24 + i * (gw - 48) / (len(rows) - 1), gy + 12 + hr(x) * (gh - 44)) for i, x in enumerate(rows)]
+        c.setStrokeColor(BRAND); c.setLineWidth(1.6)
+        for a, b in zip(pts, pts[1:]):
+            c.line(a[0], a[1], b[0], b[1])
+        for (px, py), x in zip(pts, rows):
+            c.setFillColor(HexColor(RISK_COLOR[CLASS_INFO[x.predicted_class][1]])); c.circle(px, py, 2.6, stroke=0, fill=1)
+            _text(c, px - 10, py + 5, f"{round(hr(x) * 100)}%", 6.5, INK)
+    # table
+    ty = gy - 18
+    heads = [("Photo", M), ("Heat map", M + 52), ("Date", M + 104), ("Result", M + 190), ("Confidence", M + 340),
+             ("Review", M + 410)]
+    for t, x in heads:
+        _text(c, x, ty, t.upper(), 6.5, MUTED, "Helvetica-Bold")
+    ty -= 8
+    for x in reversed(rows):
+        if ty < M + 60:
+            _text(c, M, ty - 10, f"… and {len(rows)} analyses in all (newest shown first).", 7.5, MUTED)
+            break
+        c.setStrokeColor(LINE); c.line(M, ty, W - M, ty)
+        ty -= 46
+        for rel, ox in ((x.image_path, M), (x.gradcam_path, M + 52)):
+            im = _img(rel)
+            if im:
+                c.drawImage(im, ox, ty + 2, 42, 42, preserveAspectRatio=True, anchor="c", mask="auto")
+        name, risk, _ = CLASS_INFO[x.predicted_class]
+        _text(c, M + 104, ty + 30, f"{_local(x.created_at):%d %b %Y}", 8.5, INK, "Helvetica-Bold")
+        _text(c, M + 104, ty + 19, f"{_local(x.created_at):%H:%M}" + ("  · this report" if x is p else ""), 7.5, MUTED)
+        _text(c, M + 190, ty + 30, name, 8.5, HexColor(CLASS_COLOR.get(x.predicted_class, "#0F172A")), "Helvetica-Bold", width=140, max_lines=2)
+        _text(c, M + 190, ty + 4, f"{risk} risk" + (f" · {x.lesion_site}" if x.lesion_site else ""), 7.5, MUTED)
+        _text(c, M + 340, ty + 30, f"{x.confidence * 100:.0f}%", 9, INK, "Helvetica-Bold")
+        rv = x.reviewed_class and f"{x.review_status}: {CLASS_INFO.get(x.reviewed_class, (x.reviewed_class,))[0]}" or (x.review_status or "—")
+        _text(c, M + 410, ty + 30, rv, 7.5, INK, width=W - M - (M + 410), max_lines=3)
+    c.setStrokeColor(LINE); c.line(M, M + 30, W - M, M + 30)
+    _text(c, M, M + 20, "Compare the photos for change in size, shape or colour (ABCDE). Photos taken in different light or at a "
+          "different distance can look different: judge change on the photos, not on the percentages alone.", 6.5, MUTED,
+          width=W - 2 * M, max_lines=3)
+    c.showPage()
 
 
 def _img(rel: str | None):
@@ -59,7 +124,7 @@ def _text(c, x, y, s, size=9, color=INK, font="Helvetica", width=None, leading=N
     return y
 
 
-def build_report_pdf(p, reviewer_name: str | None, code: str, verify_url: str, requested_by: str | None) -> bytes:
+def build_report_pdf(p, reviewer_name: str | None, code: str, verify_url: str, requested_by: str | None, history=None) -> bytes:
     from services.ml_service import CLASS_INFO
     _, risk, desc = CLASS_INFO[p.predicted_class]
     W, H = A4
@@ -77,8 +142,8 @@ def build_report_pdf(p, reviewer_name: str | None, code: str, verify_url: str, r
     _text(c, M + 18, y - 4, "SkinFair", 14, INK, "Helvetica-Bold")
     _text(c, M + 18, y - 16, "AI-assisted dermoscopy analysis report", 8, MUTED)
     _text(c, W - M - 160, y - 4, report_no, 10, INK, "Courier-Bold")
-    _text(c, W - M - 160, y - 16, f"Analysed {p.created_at:%d %b %Y, %H:%M}", 8, MUTED)
-    _text(c, W - M - 160, y - 26, f"Exported {datetime.now():%d %b %Y, %H:%M}", 8, MUTED)
+    _text(c, W - M - 160, y - 16, f"Analysed {_local(p.created_at):%d %b %Y, %H:%M}", 8, MUTED)
+    _text(c, W - M - 160, y - 26, f"Exported {datetime.now().astimezone():%d %b %Y, %H:%M}", 8, MUTED)
     y -= 34
     c.setStrokeColor(BRAND); c.setLineWidth(1.6); c.line(M, y, W - M, y)
 
@@ -183,5 +248,7 @@ def build_report_pdf(p, reviewer_name: str | None, code: str, verify_url: str, r
           "diagnosis and must be interpreted by a qualified clinician together with history, examination and, where indicated, "
           f"histopathology. Prediction ID {p.id}.", 6.5, MUTED, width=W - 2 * M, max_lines=3)
     c.showPage()
+    if history:
+        _history_page(c, p, history, report_no)
     c.save()
     return buf.getvalue()

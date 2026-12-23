@@ -16,6 +16,8 @@ import { CLASS_META, timeAgo } from '../utils/classes'
 import { liveState, onLiveState, useLiveEvent } from '../utils/live'
 import { instantAlertsOn, isNative, setInstantAlerts, startBackgroundCheck } from '../utils/native'
 import { useUnread } from '../utils/unread'
+import { parseTime } from '../utils/clock'
+import { skinLabel } from '../utils/conditions'
 
 const Body3D = lazy(() => import('./Body3D'))
 
@@ -84,17 +86,28 @@ function WeekCard({ activity, title = 'Analyses', modes = [['total', 'All'], ['h
   )
 }
 
+/** 9.13: lesion analyses and skin-photo analyses together, newest first */
+const mergeRecent = (d) => [...(d?.recent_predictions || []), ...(d?.recent_skin || [])]
+  .sort((a, b) => parseTime(b.created_at) - parseTime(a.created_at))
+
 /** Recent activity rows (photo, condition, who and when, the confidence on the right). */
 function Activity({ items, onOpen, loading, to = '/history' }) {
   return (
     <section data-testid="ember-recent">
       <div className="mb-2 flex items-baseline justify-between"><h3 className="text-[17px] font-bold text-ink">Recent activity</h3><Link to={to} className="text-[13px] text-muted">See all</Link></div>
       <ECard className="!p-2">
-        {loading ? <Skeleton className="m-2 h-14" /> : !items.length ? <p className="p-4 text-center text-sm text-muted">No analyses yet.</p> : items.map((p) => (
+        {loading ? <Skeleton className="m-2 h-14" /> : !items.length ? <p className="p-4 text-center text-sm text-muted">No analyses yet.</p> : items.map((p) => p.kind === 'skin' ? (
+          <Link key={p.id} to={`/skin-analysis/${p.id}`} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left active:bg-subtle">
+            {p.image_url ? <img src={mediaUrl(p.image_url)} alt="" className="h-11 w-11 flex-none rounded-xl object-cover" loading="lazy" /> : <span className="h-11 w-11 flex-none rounded-xl bg-subtle" />}
+            <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-semibold text-ink">{(p.confidence ?? 1) < 0.3 ? 'Not sure: see a doctor' : skinLabel(p.top_condition) || 'Skin photo'}</span>
+              <span className="block truncate text-[12px] text-muted">{[p.user_name, 'Skin photo'].filter(Boolean).join(' · ')} · {timeAgo(p.created_at)}</span></span>
+            <span className="flex-none text-[14px] font-bold tabular-nums text-ink">{Math.round((p.confidence || 0) * 100)}%</span>
+          </Link>
+        ) : (
           <button key={p.id} type="button" onClick={() => onOpen(p)} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left active:bg-subtle">
             <img src={mediaUrl(p.image_url)} alt="" className="h-11 w-11 flex-none rounded-xl object-cover" loading="lazy" />
             <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-semibold text-ink">{CLASS_META[p.predicted_class]?.name || p.class_name}</span>
-              <span className="block truncate text-[12px] text-muted">{[p.patient_ref, p.lesion_site].filter(Boolean).join(' · ') || 'Skin check'} · {timeAgo(p.created_at)}</span></span>
+              <span className="block truncate text-[12px] text-muted">{[p.patient_ref, p.user_name, p.lesion_site].filter(Boolean).join(' · ') || 'Skin check'} · {timeAgo(p.created_at)}</span></span>
             <span className="flex flex-none items-center gap-1.5 text-[14px] font-bold tabular-nums text-ink"><span className={`h-2 w-2 rounded-full ${RISK_DOT[p.risk_level || CLASS_META[p.predicted_class]?.risk] || 'bg-slate-400'}`} />{Math.round((p.confidence || 0) * 100)}%</span>
           </button>
         ))}
@@ -172,7 +185,7 @@ export function EmberStaffHome() {
       </div>
 
       <div className="space-y-5 lg:flex lg:min-h-0 lg:flex-col lg:gap-4 lg:space-y-0">
-        <Activity items={(data?.recent_predictions || []).slice(0, 3)} loading={loading} onOpen={setOpen} />
+        <Activity items={mergeRecent(data).slice(0, 4)} loading={loading} onOpen={setOpen} />
         <WeekCard activity={data?.activity} fit />
         <ECard dark className="flex-none !p-5 lg:!py-4" data-testid="ember-top">
           <div className="mb-3 flex items-center justify-between"><h3 className="text-[21px] font-extrabold italic tracking-tight">Top conditions</h3><Sparkles className="h-4 w-4 text-white/50" /></div>
@@ -220,7 +233,7 @@ export function EmberPatientHome() {
   const [open, setOpen] = useState(null)
   const items = data?.items || []
   const last = items[0]
-  const days = last ? Math.floor((Date.now() - new Date(last.created_at)) / 864e5) : null
+  const days = last ? Math.floor((Date.now() - parseTime(last.created_at)) / 864e5) : null
   const risk = last ? CLASS_META[last.predicted_class]?.risk : null
   const activity = useMemo(() => {
     const out = []

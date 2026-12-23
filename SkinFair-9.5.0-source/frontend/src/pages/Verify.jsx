@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react'
 import AuthShell, { AuthIcon, Field, inputCls, submitCls } from '../components/AuthShell'
 import { errorMessage, reviewApi } from '../utils/api'
+import { parseTime } from '../utils/clock'
 
 /** Public: check that a printed SkinFair report is genuine and unchanged (no patient details are shown). */
 export default function Verify() {
@@ -33,7 +34,7 @@ export default function Verify() {
           <p className="text-base font-extrabold">Genuine report</p>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             <dt className="opacity-70">AI result</dt><dd className="font-semibold">{res.result} ({Math.round(res.confidence * 100)}%)</dd>
-            <dt className="opacity-70">Date</dt><dd>{new Date(res.created_at).toLocaleString()}</dd>
+            <dt className="opacity-70">Date</dt><dd>{parseTime(res.created_at).toLocaleString()}</dd>
             <dt className="opacity-70">Doctor review</dt><dd className="capitalize">{res.review_status}{res.reviewer ? ` by ${res.reviewer}` : ''}{res.reviewed_class ? ` (${res.reviewed_class})` : ''}</dd>
           </dl>
         </div>

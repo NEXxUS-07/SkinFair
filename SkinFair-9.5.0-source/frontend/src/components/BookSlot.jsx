@@ -4,6 +4,7 @@ import { Button, Modal } from './ui'
 import { useToast } from '../context/ToastContext'
 import { appointmentApi, errorMessage } from '../utils/api'
 import { MODES } from './CheckupPanel'
+import { parseTime } from '../utils/clock'
 
 /** 9.11: patients book a check-up directly in a doctor's free time slot (booked at once, the doctor is told). */
 export default function BookSlot({ open, onClose, predictionId, onBooked }) {
@@ -31,7 +32,7 @@ export default function BookSlot({ open, onClose, predictionId, onBooked }) {
     setBusy(true)
     try {
       const a = await appointmentApi.bookSlot({ doctor_id: doctor, at: pick, mode, prediction_id: predictionId || undefined, reason: reason || undefined })
-      toast.success('Check-up booked', `${a.doctor?.name}, ${new Date(a.scheduled_at).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`)
+      toast.success('Check-up booked', `${a.doctor?.name}, ${parseTime(a.scheduled_at).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`)
       onBooked?.(a); onClose()
     } catch (e) { toast.error('Not booked', errorMessage(e)); if (doctor) appointmentApi.slots(doctor).then(setData).catch(() => {}) } finally { setBusy(false) }
   }

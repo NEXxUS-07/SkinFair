@@ -3,6 +3,7 @@ import { CalendarCheck, CalendarPlus, Download } from 'lucide-react'
 import { appointmentApi, download, errorMessage } from '../utils/api'
 import { useLiveEvent } from '../utils/live'
 import BookSlot from './BookSlot'
+import { parseTime } from '../utils/clock'
 
 export const MODES = { in_person: 'In person', video: 'Video call', phone: 'Phone call' }
 export const STATUS = {
@@ -95,7 +96,7 @@ export default function CheckupPanel({ r, user }) {
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
               <div>
                 <span className={`mr-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS[a.status][1]}`}>{STATUS[a.status][0]}</span>
-                <span className="font-medium text-slate-800">{a.scheduled_at ? when(a.scheduled_at) : `Asked ${new Date(a.created_at).toLocaleDateString()}`}</span>
+                <span className="font-medium text-slate-800">{a.scheduled_at ? when(a.scheduled_at) : `Asked ${parseTime(a.created_at).toLocaleDateString()}`}</span>
                 <span className="text-slate-500"> · {MODES[a.mode]}{a.doctor ? ` · ${a.doctor.name}` : ''}{a.location && !/^https:\/\//.test(a.location) ? ` · ${a.location}` : ''}</span>
                 {a.doctor_note && <p className="mt-0.5 text-xs text-slate-500">Doctor's note: {a.doctor_note}</p>}
               </div>

@@ -3,6 +3,7 @@ import { Send, Smartphone } from 'lucide-react'
 import { Button } from '../../components/ui'
 import { useToast } from '../../context/ToastContext'
 import api, { errorMessage } from '../../utils/api'
+import { parseTime } from '../../utils/clock'
 
 /** Admin: the phone app version this computer offers, and one click to tell every user to update. */
 export default function AppUpdateCard() {
@@ -24,7 +25,7 @@ export default function AppUpdateCard() {
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold text-ink">Phone app {s.available ? s.version : '—'}</p>
         <p className="text-xs text-muted">{!s.available ? 'No phone app is included here.' : s.announced === s.version && s.announced_at
-          ? `All users were told on ${new Date(s.announced_at).toLocaleString()} (${s.sent_to}). Sent by itself when the desktop app is updated.`
+          ? `All users were told on ${parseTime(s.announced_at).toLocaleString()} (${s.sent_to}). Sent by itself when the desktop app is updated.`
           : 'Sent to everyone by itself when the desktop app is updated, or now in one click.'}</p>
       </div>
       {s.available && <Button size="sm" onClick={send} disabled={busy} data-testid="app-update-send"><Send className="h-4 w-4" /> Send update to all</Button>}

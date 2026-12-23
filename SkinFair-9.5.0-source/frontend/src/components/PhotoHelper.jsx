@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Camera, CheckCircle2, Focus, Ruler, Sun, X } from 'lucide-react'
+import { Camera, CheckCircle2, Flashlight, FlashlightOff, Focus, Ruler, Sun, X } from 'lucide-react'
 import { cameraError, jpegBlob, openCamera } from '../utils/camera'
 import { HINTS, frameQuality } from '../utils/liveQuality'
 
@@ -10,6 +10,18 @@ export default function PhotoHelper({ onPhoto, onClose, onFallback }) {
   const video = useRef(null)
   const [q, setQ] = useState(null)
   const [err, setErr] = useState('')
+  // 9.13 flash: the torch stays on while framing (best for close-ups); where only a photo flash exists, it fires on the shot
+  const [torchOk, setTorchOk] = useState(false)
+  const [flashOk, setFlashOk] = useState(false)
+  const [flash, setFlash] = useState(() => { try { return localStorage.getItem('sf_flash') === 'on' } catch { return false } })
+  const track = () => video.current?.srcObject?.getVideoTracks?.()[0]
+  const applyTorch = async (on) => { try { await track()?.applyConstraints({ advanced: [{ torch: on }] }) } catch { setTorchOk(false) } }
+  const toggleFlash = () => {
+    const on = !flash
+    setFlash(on)
+    try { localStorage.setItem('sf_flash', on ? 'on' : 'off') } catch { /* storage blocked */ }
+    if (torchOk) applyTorch(on)
+  }
   useEffect(() => {
     let stream, timer, alive = true
     const small = document.createElement('canvas')
@@ -20,6 +32,12 @@ export default function PhotoHelper({ onPhoto, onClose, onFallback }) {
       stream = s
       video.current.srcObject = s
       video.current.play().catch(() => {})
+      const t = s.getVideoTracks()[0]
+      const caps = t?.getCapabilities?.() || {}
+      if (caps.torch) { setTorchOk(true); try { if (localStorage.getItem('sf_flash') === 'on') t.applyConstraints({ advanced: [{ torch: true }] }).catch(() => {}) } catch { /* ignore */ } }
+      if (t && typeof window.ImageCapture === 'function') {
+        new window.ImageCapture(t).getPhotoCapabilities().then((pc) => setFlashOk((pc?.fillLightMode || []).includes('flash'))).catch(() => {})
+      }
       timer = setInterval(() => {
         const v = video.current
         if (!v || !v.videoWidth) return
@@ -34,9 +52,11 @@ export default function PhotoHelper({ onPhoto, onClose, onFallback }) {
     if (!v?.videoWidth) return
     // a real still photo (full sensor resolution, autofocus) where the browser can take one, else the video frame
     try {
+      // eslint-disable-next-line no-shadow
       const track = v.srcObject?.getVideoTracks?.()[0]
       if (track && typeof window.ImageCapture === 'function') {
-        const blob = await new window.ImageCapture(track).takePhoto()
+        const fl = !torchOk && flashOk ? { fillLightMode: flash ? 'flash' : 'off' } : undefined
+        const blob = await new window.ImageCapture(track).takePhoto(fl)
         if (blob?.size > 20000) { onPhoto(new File([blob], `photo-${Date.now()}.jpg`, { type: blob.type || 'image/jpeg' })); return }
       }
     } catch { /* fall back to the frame */ }
@@ -52,6 +72,15 @@ export default function PhotoHelper({ onPhoto, onClose, onFallback }) {
       <div className="relative flex-1 overflow-hidden">
         <video ref={video} playsInline muted className="h-full w-full object-cover" />
         <div className={`pointer-events-none absolute left-1/2 top-1/2 h-[46vmin] w-[46vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border-4 transition ${q?.ok ? 'border-emerald-400' : 'border-white/70'}`} />
+        {(torchOk || flashOk) && (
+          <button type="button" onClick={toggleFlash} data-testid="helper-flash" aria-pressed={flash} aria-label={flash ? 'Turn the flash off' : 'Turn the flash on'}
+            className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition active:scale-95 ${flash ? 'bg-amber-400 text-black shadow-[0_0_24px_rgba(251,191,36,.6)]' : 'bg-black/50 text-white'}`}>
+            {flash ? <Flashlight className="h-4 w-4" /> : <FlashlightOff className="h-4 w-4" />} {flash ? 'Flash on' : 'Flash off'}
+          </button>
+        )}
+        {q?.light === 'dark' && !flash && (torchOk || flashOk) && (
+          <button type="button" onClick={toggleFlash} className="absolute inset-x-0 top-20 mx-auto w-max rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black shadow-lg animate-pulse">Too dark: tap to turn on the flash</button>
+        )}
         <button type="button" onClick={onClose} className="absolute right-4 top-4 rounded-full bg-black/50 p-2 text-white" aria-label="Close camera"><X className="h-6 w-6" /></button>
         {err && (
           <div className="absolute inset-x-4 top-20 rounded-xl bg-red-600 p-3 text-sm font-semibold text-white">

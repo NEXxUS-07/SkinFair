@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext'
 import api, { dmApi, errorMessage, mediaUrl } from '../utils/api'
 import { liveState, useLiveEvent } from '../utils/live'
 import { playTone } from '../utils/sound'
+import { parseTime } from '../utils/clock'
 
 // in-app links in a message ("/skin-analysis/<id>", "/report/<id>") open the analysis; everything else stays text
 const APP_LINK = /(\/(?:skin-analysis|report)\/[0-9a-f-]{8,40})/g
@@ -69,7 +70,7 @@ function AnalysisCard({ a, compact }) {
       <div className="min-w-0">
         <p className="flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wide text-muted"><Microscope className="h-3 w-3" /> AI analysis</p>
         <p className="truncate text-sm font-semibold">{a.class_name}</p>
-        <p className="text-[11px] text-muted">{Math.round(a.confidence * 100)}% · {new Date(a.created_at).toLocaleDateString()}</p>
+        <p className="text-[11px] text-muted">{Math.round(a.confidence * 100)}% · {parseTime(a.created_at).toLocaleDateString()}</p>
       </div>
     </Link>
   )
@@ -111,7 +112,7 @@ function AlertCard({ a, body, mine }) {
         <p className="text-base font-extrabold leading-snug">{a.title}</p>
         {body && <p className="whitespace-pre-wrap text-sm text-ink/90">{body}</p>}
         <p className={`flex items-center gap-1 text-[11px] font-semibold ${a.ack_at ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted'}`}>
-          {a.ack_at ? <><CheckCheck className="h-3.5 w-3.5" /> Seen {new Date(a.ack_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</> : mine ? 'Waiting for them to confirm…' : 'Not confirmed yet'}
+          {a.ack_at ? <><CheckCheck className="h-3.5 w-3.5" /> Seen {parseTime(a.ack_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</> : mine ? 'Waiting for them to confirm…' : 'Not confirmed yet'}
         </p>
       </div>
     </div>
@@ -166,7 +167,7 @@ function DiagnoseModal({ open, onClose, analyses, onSend }) {
                 <button type="button" key={a.id} onClick={() => setF({ ...f, analysis: a.id, condition: f.condition || a.class_name })}
                   className={`flex flex-none items-center gap-2 rounded-2xl p-1.5 pr-3 text-left ring-2 ${f.analysis === a.id ? 'ring-accent' : 'ring-transparent hover:ring-line'}`}>
                   <img src={mediaUrl(a.image_url)} alt="" className="h-10 w-10 rounded-xl object-cover" />
-                  <span><span className="block text-xs font-semibold text-ink">{a.class_name}</span><span className="block text-[10.5px] text-muted">{new Date(a.created_at).toLocaleDateString()}</span></span>
+                  <span><span className="block text-xs font-semibold text-ink">{a.class_name}</span><span className="block text-[10.5px] text-muted">{parseTime(a.created_at).toLocaleDateString()}</span></span>
                 </button>
               ))}
             </div>
@@ -437,7 +438,7 @@ function Conversation({ uid, staff, onBack, onChanged }) {
             {data.analyses.map((a) => (
               <button key={a.id} type="button" onClick={() => { setAttach(a); setPicker(false) }} className="flex flex-none items-center gap-2 rounded-xl bg-surface p-1.5 pr-3 text-left ring-1 ring-line hover:ring-accent">
                 <img src={mediaUrl(a.image_url)} alt="" className="h-9 w-9 rounded-lg object-cover" />
-                <span className="text-xs"><ClassBadge cls={a.class} /><span className="mt-0.5 block text-[10.5px] text-muted">{new Date(a.created_at).toLocaleDateString()}</span></span>
+                <span className="text-xs"><ClassBadge cls={a.class} /><span className="mt-0.5 block text-[10.5px] text-muted">{parseTime(a.created_at).toLocaleDateString()}</span></span>
               </button>
             ))}
           </div>

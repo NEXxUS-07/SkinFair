@@ -261,7 +261,7 @@ def spots(pid: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(fe
 
 @router.get("/history/{pid}/report.pdf")
 def report_pdf(pid: uuid.UUID, request: Request, db: Session = Depends(get_db), user: User = Depends(feature_required("pdf_report"))):
-    """The report as a one-page A4 PDF, saved directly (no print dialog)."""
+    """The report as an A4 PDF, saved directly (no print dialog): the analysis, plus a history page when there are earlier photos."""
     from fastapi.responses import Response
 
     from config import settings
@@ -270,7 +270,17 @@ def report_pdf(pid: uuid.UUID, request: Request, db: Session = Depends(get_db), 
     reviewer = db.get(User, p.reviewed_by) if p.reviewed_by else None
     code = report_code(p)
     url = f"{settings.PUBLIC_URL.rstrip('/')}/verify/{p.id}?c={code}"
-    pdf = build_report_pdf(p, reviewer.full_name if reviewer else None, code, url, p.user.full_name if p.user else None)
+    # 9.13: page 2, the history of this spot: same patient reference, else the same person's photos of this body site
+    from routers.history import _scope
+    hq = _scope(db, user).filter(Prediction.id != p.id, Prediction.created_at < p.created_at)
+    if p.patient_ref:
+        hq = hq.filter(Prediction.patient_ref == p.patient_ref)
+    else:
+        hq = hq.filter(Prediction.user_id == p.user_id, Prediction.patient_ref.is_(None),
+                       Prediction.lesion_site == p.lesion_site if p.lesion_site else Prediction.lesion_site.is_(None))
+    history = list(reversed(hq.order_by(Prediction.created_at.desc()).limit(9).all()))
+    pdf = build_report_pdf(p, reviewer.full_name if reviewer else None, code, url, p.user.full_name if p.user else None,
+                           history=history)
     audit(db, request, "prediction.pdf_export", user, target_type="prediction", target_id=p.id, patient_ref=p.patient_ref)
     name = f"SkinFair-report-{p.created_at:%Y%m%d}-{str(p.id)[:6].upper()}.pdf"
     return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"',

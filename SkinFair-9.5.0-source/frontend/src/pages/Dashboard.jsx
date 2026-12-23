@@ -24,6 +24,7 @@ import useChartTheme from '../hooks/useChartTheme'
 import { useDashboard } from '../hooks/useMetrics'
 import { mediaUrl, metricsApi } from '../utils/api'
 import { CLASS_META, fmtDay, num, pct, timeAgo } from '../utils/classes'
+import { parseTime } from '../utils/clock'
 
 export const firstName = (n) => (n || '').split(' ').filter((p) => !/^(dr|prof|mr|ms|mrs)\.?$/i.test(p))[0] || 'there'
 export const grade = (s) => (s == null ? '—' : s >= 0.85 ? 'A' : s >= 0.75 ? 'B' : s >= 0.65 ? 'C' : 'D')
@@ -544,7 +545,7 @@ function StaffDashboard() {
             <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
               <div><dt className="text-xs text-muted">Name</dt><dd className="truncate text-[15px] text-ink">{user?.full_name}</dd></div>
               <div><dt className="text-xs text-muted">Role</dt><dd className="text-[15px] text-ink">{roleLabel(user?.role)}</dd></div>
-              <div><dt className="text-xs text-muted">Member since</dt><dd className="text-[15px] text-ink">{user?.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</dd></div>
+              <div><dt className="text-xs text-muted">Member since</dt><dd className="text-[15px] text-ink">{user?.created_at ? parseTime(user.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</dd></div>
               <div><dt className="text-xs text-muted">Saved cases</dt><dd className="text-[15px] text-ink">{data?.saved_count ?? '—'}</dd></div>
             </dl>
           </Card>

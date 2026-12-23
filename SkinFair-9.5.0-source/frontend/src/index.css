@@ -320,3 +320,21 @@ html.fixed-size .admin-main { min-width: 0; }
   .page-enter > * > *, .page-enter .grid > *, .page-enter ul > li, .page-enter tbody > tr, .page-enter [role="progressbar"] > *,
   .page-enter .sf-bar, .bottom-nav .ios-tab[aria-current="page"] svg, .sf-skeleton { animation: none !important; }
 }
+
+/* ---------------------------------------------------------------- 9.13 kinetic intro (KineticIntro.jsx) */
+.ki-bg { background: radial-gradient(90% 70% at 80% 0%, rgba(79,123,255,.45), transparent 60%), radial-gradient(70% 60% at 0% 100%, rgba(79,123,255,.22), transparent 60%), linear-gradient(180deg, #1A2541, #0B1122 55%, #000); }
+.ki { transition: clip-path .5s cubic-bezier(.7,0,.2,1), opacity .5s; clip-path: inset(0 0 0 0); }
+.ki-out { clip-path: inset(0 0 100% 0); }
+.ki-cell { animation: ki-pop .5s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * 55ms) both, ki-spin 1.1s cubic-bezier(.65,0,.35,1) .65s both, ki-gather .55s cubic-bezier(.7,0,.3,1) 1.75s both; }
+.ki-word { opacity: 0; animation: ki-word .58s cubic-bezier(.2,.9,.2,1) calc(.55s + var(--w) * .38s) both; text-shadow: 0 10px 40px rgba(0,0,0,.45); }
+.ki-icon { opacity: 0; animation: ki-icon .8s cubic-bezier(.34,1.56,.64,1) 2.05s both; filter: drop-shadow(0 24px 50px rgba(79,123,255,.45)); }
+.ki-ch { transform: translateY(110%); animation: ki-ch .5s cubic-bezier(.2,.9,.2,1) calc(2.35s + var(--c) * 40ms) both; }
+.ki-tag { opacity: 0; animation: ki-fade .5s ease 2.75s both; }
+@keyframes ki-pop { 0% { transform: scale(0) rotate(-90deg); opacity: 0 } 100% { transform: scale(1) rotate(0); opacity: 1 } }
+@keyframes ki-spin { 0% { rotate: 0deg } 50% { rotate: 90deg; scale: .82 } 100% { rotate: 180deg; scale: 1 } }
+@keyframes ki-gather { 0% { translate: 0 0; opacity: 1 } 100% { translate: var(--dx) var(--dy); scale: .2; opacity: 0 } }
+@keyframes ki-word { 0% { opacity: 0; transform: translateY(40%) scale(.92); filter: blur(6px) } 30% { opacity: 1; transform: none; filter: none } 75% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-30%) scale(1.04); filter: blur(4px) } }
+@keyframes ki-icon { 0% { opacity: 0; transform: scale(.3) rotate(-14deg) } 100% { opacity: 1; transform: none } }
+@keyframes ki-ch { to { transform: none } }
+@keyframes ki-fade { to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .ki-cell, .ki-word, .ki-icon, .ki-ch, .ki-tag { animation: none !important; opacity: 1; transform: none } }

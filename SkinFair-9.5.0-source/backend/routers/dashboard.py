@@ -16,6 +16,11 @@ from services.results_service import CLASSES, artefacts, deployed_metrics
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
+def clinic_service_global(user: User) -> bool:
+    from services import clinic_service
+    return clinic_service.is_global(user)
+
+
 @router.get("/stats")
 def stats(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
     q = db.query(Prediction)
@@ -32,6 +37,17 @@ def stats(db: Session = Depends(get_db), user: User = Depends(get_current_user))
                          Prediction.created_at < now - timedelta(days=7)).count()
     by_class = dict(q.with_entities(Prediction.predicted_class, func.count()).group_by(Prediction.predicted_class).all())
     recent = q.order_by(desc(Prediction.created_at)).limit(10).all()
+    # 9.13: everyday skin-photo analyses (most patient photos from phones) also show in Recent activity
+    from models.db_models import SkinAnalysis, User as _U
+    sq = db.query(SkinAnalysis, _U).outerjoin(_U, _U.id == SkinAnalysis.user_id)
+    if not is_admin(user):
+        sq = sq.filter(SkinAnalysis.user_id == user.id)
+    elif not clinic_service_global(user):
+        sq = sq.filter(_U.clinic_id == user.clinic_id)
+    recent_skin = [{"id": str(sa.id), "kind": "skin", "image_url": sa.image_path, "top_condition": sa.top_condition,
+                    "confidence": sa.probability, "created_at": sa.created_at.isoformat(),
+                    "user_name": u.full_name if u else None}
+                   for sa, u in sq.order_by(desc(SkinAnalysis.created_at)).limit(10).all()]
     since = now - timedelta(days=13)
     day0 = since.replace(hour=0, minute=0, second=0, microsecond=0)
     per_day: dict[str, dict] = {}
@@ -100,9 +116,10 @@ def stats(db: Session = Depends(get_db), user: User = Depends(get_current_user))
              "shap_image_url": p.shap_path, "all_class_scores": p.all_class_scores, "notes": p.notes,
              "risk_level": CLASS_INFO[p.predicted_class][1], "processing_time_ms": p.processing_time_ms,
              "patient_ref": p.patient_ref, "patient_age": p.patient_age, "patient_sex": p.patient_sex,
-             "lesion_site": p.lesion_site}
+             "lesion_site": p.lesion_site, "user_name": p.user.full_name if p.user else None}
             for p in recent
         ],
+        "recent_skin": recent_skin,
         "deployed_run": a["deployed"]["run"],
         "activity": activity,
         "risk_breakdown": risk,

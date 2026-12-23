@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext'
 import useAsync from '../../hooks/useAsync'
 import api, { errorMessage } from '../../utils/api'
 import { useLiveEvent } from '../../utils/live'
+import { parseTime } from '../../utils/clock'
 
 const ROLE = { clinician: ['Clinician', Stethoscope], researcher: ['Researcher', FlaskConical] }
 
@@ -46,7 +47,7 @@ export default function RoleRequests() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-ink">{u.full_name}</p>
                   <p className="truncate text-xs text-muted">{u.email}{u.email_verified ? '' : ' · e-mail not verified yet'}</p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs"><Badge tone="accent"><Icon className="mr-1 inline h-3 w-3" />{label}</Badge><span className="text-muted">asked {u.requested_at ? new Date(u.requested_at).toLocaleString() : ''}</span></p>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs"><Badge tone="accent"><Icon className="mr-1 inline h-3 w-3" />{label}</Badge><span className="text-muted">asked {u.requested_at ? parseTime(u.requested_at).toLocaleString() : ''}</span></p>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="secondary" disabled={busy === u.id} onClick={() => decide(u, false)}><X className="h-4 w-4" /> Reject</Button>

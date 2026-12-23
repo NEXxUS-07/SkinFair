@@ -6,6 +6,7 @@ import { dmApi, mediaUrl } from '../utils/api'
 import { liveState, useLiveEvent } from '../utils/live'
 import { onResume } from '../utils/native'
 import { loopTone, playTone, VIBRATION, vibrate } from '../utils/sound'
+import { parseTime } from '../utils/clock'
 
 const LOOK = {
   info: { label: 'Notice', Icon: Info, band: 'from-sky-500 to-blue-600', ring: 'ring-sky-400/40', btn: 'bg-blue-600 hover:bg-blue-700' },
@@ -76,7 +77,7 @@ export default function AlertCenter() {
           </div>
           <span className={`mt-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-white/20 ${level === 'urgent' ? 'animate-pulse' : ''}`}><look.Icon className="h-9 w-9" /></span>
           <h2 id="alert-title" className="mt-4 text-2xl font-extrabold leading-tight">{cur.alert.title}</h2>
-          <p className="mt-1 text-sm text-white/85">From {cur.sender?.name || cur.alert.by} · {new Date(cur.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</p>
+          <p className="mt-1 text-sm text-white/85">From {cur.sender?.name || cur.alert.by} · {parseTime(cur.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</p>
         </div>
         <div className="space-y-4 p-6">
           {cur.body && <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{cur.body}</p>}

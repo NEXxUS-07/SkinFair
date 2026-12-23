@@ -93,7 +93,9 @@ def send_reminders(db: Session) -> tuple[str, dict]:
                                        Appointment.scheduled_at <= t + timedelta(hours=24),
                                        Appointment.scheduled_at > t).all()
     for a in due:
-        when = a.scheduled_at.strftime("%A %d %B at %H:%M UTC")
+        # 9.13: the clinic computer's own time zone (the app shows each person their own local time)
+        loc = a.scheduled_at.astimezone()
+        when = loc.strftime("%A %d %B at %H:%M ") + (loc.tzname() or "")
         tell(db, [a.patient_id, a.doctor_id], {"type": "appointment.reminder", "id": str(a.id)},
              "Appointment tomorrow", f"Reminder: your skin check-up is on {when}.", "/appointments",
              "See the appointment", email_always=True)

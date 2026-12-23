@@ -361,6 +361,12 @@ export const myDataApi = {
   export: () => api.get('/me/export', { responseType: 'blob', timeout: 300000 }).then((r) => r.data),
 }
 
+export const recheckApi = {
+  list: () => api.get('/rechecks').then((r) => r.data),
+  add: (kind, analysisId, weeks) => api.post('/rechecks', { kind, analysis_id: analysisId, weeks }).then((r) => r.data),
+  done: (id) => api.delete(`/rechecks/${id}`),
+}
+
 export const diaryApi = {
   list: (userId) => api.get('/diary', { params: { user_id: userId || undefined } }).then((r) => r.data),
   add: (body) => api.post('/diary', body).then((r) => r.data),

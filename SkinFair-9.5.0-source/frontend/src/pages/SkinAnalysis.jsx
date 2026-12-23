@@ -1,3 +1,4 @@
+import RecheckCard from '../components/RecheckCard'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
@@ -19,6 +20,7 @@ export default function SkinAnalysis() {
       {err && <ErrorAlert message={err} />}
       {!r && !err && <Card className="flex items-center justify-center gap-3 p-10 text-sm text-muted"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</Card>}
       {r && <ScreeningResult r={r} preview={mediaUrl(r.image_url)} />}
+      {r && <RecheckCard kind="skin" id={id} label="this skin area" />}
       {r && <AskDoctor skinId={id} ownerId={r.owner?.id} ownerName={r.owner?.name} />}
     </div>
   )

@@ -5,12 +5,30 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, Uuid
+from sqlalchemy.types import TypeDecorator
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
 JSONType = JSON().with_variant(JSONB(), "postgresql")
+
+
+class UTCDateTime(TypeDecorator):
+    """9.13: a date-time that always comes back with its time zone (UTC). SQLite drops the zone on read, so the
+    API sent times like "2026-12-23T10:00:00" and phones read them as local time (wrong by the UTC offset)."""
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is not None and value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value
+
+    def process_result_value(self, value, dialect):
+        if value is not None and value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value
 
 
 def _now() -> datetime:
@@ -23,7 +41,7 @@ class Clinic(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(120), unique=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class User(Base):
@@ -35,14 +53,14 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default="clinician")  # super_admin | admin | clinician | researcher
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    last_login: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    last_login: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     # account security
     email_verified: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
-    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    email_verified_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     failed_login_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
-    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    locked_until: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    password_changed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     google_sub: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
     # notification preferences (used by the e-mail service and the automation jobs)
     notify_login_alerts: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
@@ -63,7 +81,7 @@ class User(Base):
     # medical identity card (patients fill these in on their profile; shown on the e-mails they send)
     allergies: Mapped[str | None] = mapped_column(String(300), nullable=True)
     emergency_contact: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    role_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    role_requested_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
     predictions: Mapped[list[Prediction]] = relationship(back_populates="user", foreign_keys="Prediction.user_id")
 
@@ -76,9 +94,9 @@ class AuthToken(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     purpose: Mapped[str] = mapped_column(String(20))  # verify_email | reset_password
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 class UserSession(Base):
@@ -94,10 +112,10 @@ class UserSession(Base):
     user_agent: Mapped[str | None] = mapped_column(String(300), nullable=True)
     ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
     method: Mapped[str] = mapped_column(String(20), default="password")  # password | google | api
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    last_used_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    last_used_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     # phone sign-ins wait for an administrator when "Approve new phones" is on: pending | rejected | None (= allowed)
     approval: Mapped[str | None] = mapped_column(String(10), nullable=True)
     pair_code: Mapped[str | None] = mapped_column(String(12), nullable=True)   # shown on the waiting phone; the admin types it
@@ -113,10 +131,10 @@ class KnownDevice(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     device_hash: Mapped[str] = mapped_column(String(64))
     label: Mapped[str] = mapped_column(String(120))
-    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    first_seen: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    last_seen: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
     last_ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)   # phone approved by an admin
+    approved_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)   # phone approved by an admin
 
 
 class AutomationJob(Base):
@@ -126,8 +144,8 @@ class AutomationJob(Base):
     key: Mapped[str] = mapped_column(String(40), primary_key=True)
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     interval_minutes: Mapped[int] = mapped_column(Integer)
-    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    next_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_run_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    next_run_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     last_status: Mapped[str | None] = mapped_column(String(20), nullable=True)  # ok | error | skipped
 
 
@@ -138,8 +156,8 @@ class AutomationRun(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     job_key: Mapped[str] = mapped_column(String(40), index=True)
     trigger: Mapped[str] = mapped_column(String(20), default="schedule")  # schedule | manual
-    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="running")  # running | ok | error
     summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     details: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
@@ -152,7 +170,7 @@ class Reminder(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     prediction_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("predictions.id", ondelete="CASCADE"), unique=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    sent_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
     kind: Mapped[str] = mapped_column(String(20), default="follow_up")
 
 
@@ -173,7 +191,7 @@ class Prediction(Base):
     shap_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     top_regions: Mapped[list | None] = mapped_column(JSONType, nullable=True)
     processing_time_ms: Mapped[int] = mapped_column(Integer)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
     user_session_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True,
                                                       index=True)
@@ -192,13 +210,13 @@ class Prediction(Base):
     review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     review_source: Mapped[str | None] = mapped_column(String(20), nullable=True)  # clinical | dermoscopy | histopathology
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     # automatic comparison with the previous photo of the same patient and body site (services/lesion_change.py)
     change_check: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
     # doctor workflow: assigned reviewer and drawings on the photo [{"tool", "color", "points": [[x, y], ...], "text"}]
     annotations: Mapped[list | None] = mapped_column(JSONType, nullable=True)
     assigned_to: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
-    assigned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    assigned_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     # Fitzpatrick skin type 1-6: entered by the clinician, or estimated from the photo (services/skin_tone.py)
     skin_type: Mapped[int | None] = mapped_column(Integer, nullable=True)
     skin_type_source: Mapped[str | None] = mapped_column(String(10), nullable=True)   # entered | estimated
@@ -217,7 +235,7 @@ class SkinAnalysis(Base):
     top_condition: Mapped[str] = mapped_column(String(80))
     probability: Mapped[float] = mapped_column(Float)
     result: Mapped[dict] = mapped_column(JSONType)          # the whole result as shown (conditions, ranges, pointer)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, index=True)
 
 
 class WoundCheck(Base):
@@ -231,7 +249,7 @@ class WoundCheck(Base):
     area_cm2: Mapped[float | None] = mapped_column(Float, nullable=True)       # when the photo had a scale
     area_fraction: Mapped[float | None] = mapped_column(Float, nullable=True)  # share of the photo otherwise
     result: Mapped[dict] = mapped_column(JSONType)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, index=True)
 
 
 class MolePin(Base):
@@ -247,7 +265,22 @@ class MolePin(Base):
     z: Mapped[float] = mapped_column(Float)
     note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     prediction_ids: Mapped[list] = mapped_column(JSONType, default=list)   # linked lesion analyses, oldest first
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, index=True)
+
+
+class Recheck(Base):
+    """9.13: "Re-check this spot in N weeks" on a result: the owner is told on the day (app, phone, e-mail when away)."""
+    __tablename__ = "rechecks"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))               # lesion | skin
+    analysis_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    label: Mapped[str] = mapped_column(String(120))
+    due_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
+    notified_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    done_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class DiaryEntry(Base):
@@ -255,14 +288,14 @@ class DiaryEntry(Base):
     __tablename__ = "diary_entries"
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    day: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    day: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
     itch: Mapped[int] = mapped_column(Integer, default=0)          # 0-10
     pain: Mapped[int] = mapped_column(Integer, default=0)          # 0-10
     symptoms: Mapped[list] = mapped_column(JSONType, default=list)  # e.g. ["bleeding", "redness"]
     treatments: Mapped[str | None] = mapped_column(String(300), nullable=True)
     note: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     pin_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("mole_pins.id", ondelete="SET NULL"), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, index=True)
 
 
 class Notification(Base):
@@ -276,8 +309,8 @@ class Notification(Base):
     text: Mapped[str] = mapped_column(String(500), default="")
     link: Mapped[str] = mapped_column(String(300), default="")
     ref: Mapped[str] = mapped_column(String(64), default="")         # the event's id: the same alert is listed once
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
-    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, index=True)
+    read_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 class SyntheticImage(Base):
@@ -289,7 +322,7 @@ class SyntheticImage(Base):
     image_path: Mapped[str] = mapped_column(String(500))
     fid_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     generation_model_version: Mapped[str] = mapped_column(String(50))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
     is_used_in_training: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
@@ -306,7 +339,7 @@ class ModelMetric(Base):
     f1_score: Mapped[float] = mapped_column(Float)
     auc_roc: Mapped[float | None] = mapped_column(Float, nullable=True)
     demographic_parity_diff: Mapped[float | None] = mapped_column(Float, nullable=True)
-    evaluated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    evaluated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class FairnessReport(Base):
@@ -318,7 +351,7 @@ class FairnessReport(Base):
     imbalance_ratio: Mapped[float] = mapped_column(Float)
     demographic_parity_score: Mapped[float] = mapped_column(Float)
     generated_count_per_class: Mapped[dict] = mapped_column(JSONType)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class AuditLog(Base):
@@ -328,7 +361,7 @@ class AuditLog(Base):
                       Index("ix_audit_logs_patient_ref", "patient_ref"))
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     actor_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     action: Mapped[str] = mapped_column(String(60))           # e.g. auth.login, prediction.view, admin.user_update
@@ -349,7 +382,7 @@ class AppSetting(Base):
 
     key: Mapped[str] = mapped_column(String(60), primary_key=True)
     value: Mapped[dict] = mapped_column(JSONType)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now, onupdate=_now)
     updated_by: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
 
@@ -359,15 +392,15 @@ class EmailLog(Base):
     __table_args__ = (Index("ix_email_log_created_at", "created_at"), Index("ix_email_log_status", "status"))
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
     to: Mapped[str] = mapped_column(String(255))
     subject: Mapped[str] = mapped_column(String(255))
     kind: Mapped[str] = mapped_column(String(40))
     status: Mapped[str] = mapped_column(String(20), default="sending")  # sending | sent | outbox | retrying | failed
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
-    next_retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    next_retry_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     payload: Mapped[dict | None] = mapped_column(JSONType, nullable=True)  # {html, text, link}; cleared once sent
 
 
@@ -378,9 +411,9 @@ class EmailOtp(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     code_hash: Mapped[str] = mapped_column(String(64))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     attempts: Mapped[int] = mapped_column(Integer, default=0)
 
 
@@ -392,9 +425,9 @@ class TrustedDevice(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     label: Mapped[str] = mapped_column(String(120))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 class ShareLink(Base):
@@ -407,11 +440,11 @@ class ShareLink(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     password_hash: Mapped[str | None] = mapped_column(String(200), nullable=True)
     include_patient: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     views: Mapped[int] = mapped_column(Integer, default=0)
-    last_viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_viewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     failed_attempts: Mapped[int] = mapped_column(Integer, default=0)
     # "consult": a specialist (no account) sees the case with this spot's history and sends back an opinion
     purpose: Mapped[str] = mapped_column(String(10), default="view", server_default="view")
@@ -419,7 +452,7 @@ class ShareLink(Base):
     specialist_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     question: Mapped[str | None] = mapped_column(Text, nullable=True)
     opinion: Mapped[dict | None] = mapped_column(JSONType, nullable=True)   # {name, diagnosis, text, urgency, advice}
-    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    answered_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 class SpotReminder(Base):
@@ -432,9 +465,9 @@ class SpotReminder(Base):
     patient_ref: Mapped[str] = mapped_column(String(64))
     site: Mapped[str] = mapped_column(String(40))
     every_days: Mapped[int] = mapped_column(Integer)
-    last_photo_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    last_notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    last_photo_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    last_notified_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class Passkey(Base):
@@ -449,8 +482,8 @@ class Passkey(Base):
     transports: Mapped[list | None] = mapped_column(JSONType, nullable=True)
     name: Mapped[str] = mapped_column(String(80), default="Passkey")
     rp_id: Mapped[str] = mapped_column(String(255))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    last_used_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 class PushDevice(Base):
@@ -461,8 +494,8 @@ class PushDevice(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     token: Mapped[str] = mapped_column(String(400), unique=True)
     platform: Mapped[str] = mapped_column(String(20), default="android", server_default="android")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    last_seen: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=lambda: datetime.now(timezone.utc))
+    last_seen: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 class Appointment(Base):
@@ -479,13 +512,13 @@ class Appointment(Base):
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     preferred: Mapped[str | None] = mapped_column(String(200), nullable=True)   # "weekday mornings"
     mode: Mapped[str] = mapped_column(String(20), default="in_person")          # in_person | video | phone
-    scheduled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    scheduled_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     duration_min: Mapped[int] = mapped_column(Integer, default=20)
     location: Mapped[str | None] = mapped_column(String(300), nullable=True)
     doctor_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     reminded: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class CaseMessage(Base):
@@ -498,7 +531,7 @@ class CaseMessage(Base):
     sender_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     body: Mapped[str | None] = mapped_column(Text, nullable=True)
     photo: Mapped[str | None] = mapped_column(String(80), nullable=True)   # file name in DATA_DIR/chat (never public)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class CaseRead(Base):
@@ -507,7 +540,7 @@ class CaseRead(Base):
 
     prediction_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("predictions.id", ondelete="CASCADE"), primary_key=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
-    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    read_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
 
 
 class DirectMessage(Base):
@@ -527,8 +560,8 @@ class DirectMessage(Base):
     diagnosis: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     # an alert from the care team: {"level": info|important|urgent, "title": ..., "ack_at": iso time or None}
     alert: Mapped[dict | None] = mapped_column(JSON, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)
+    edited_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 class DirectRead(Base):
@@ -537,4 +570,4 @@ class DirectRead(Base):
 
     thread_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
-    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    read_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=_now)

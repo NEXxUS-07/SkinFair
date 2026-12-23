@@ -1,4 +1,4 @@
-import { tzOptions } from './clock'
+import { parseTime, tzOptions } from './clock'
 export const CLASSES = ['akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc']
 
 export const CLASS_META = {
@@ -33,14 +33,14 @@ export const pctRange = (v, range) => {
 }
 export const num = (v, d = 3) => (v == null || Number.isNaN(v) ? '—' : Number(v).toFixed(d))
 export const fmtDate = (s) =>
-  new Date(s).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', ...tzOptions() })
+  parseTime(s).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', ...tzOptions() })
 
 export const SITES = ['abdomen', 'acral', 'back', 'chest', 'ear', 'face', 'foot', 'genital', 'hand', 'lower extremity',
   'neck', 'scalp', 'trunk', 'upper extremity', 'unknown']
 
-export const fmtDay = (s) => new Date(s).toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...tzOptions() })
+export const fmtDay = (s) => parseTime(s).toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...tzOptions() })
 export const timeAgo = (s) => {
-  const m = Math.round((Date.now() - new Date(s).getTime()) / 60000)
+  const m = Math.round((Date.now() - parseTime(s).getTime()) / 60000)
   if (m < 1) return 'just now'
   if (m < 60) return `${m} min ago`
   const h = Math.round(m / 60)
