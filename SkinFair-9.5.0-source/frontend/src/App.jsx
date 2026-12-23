@@ -38,6 +38,12 @@ const FindCare = lazy(() => import('./pages/FindCare'))
 const Timeline = lazy(() => import('./pages/Timeline'))
 const Moles = lazy(() => import('./pages/Moles'))
 const Diary = lazy(() => import('./pages/Diary'))
+const FaceCheck = lazy(() => import('./pages/FaceCheck'))
+const Ingredients = lazy(() => import('./pages/Ingredients'))
+const Scan3D = lazy(() => import('./pages/Scan3D'))
+const Plans = lazy(() => import('./pages/Plans'))
+const PaymentReturn = lazy(() => import('./pages/Plans').then((m) => ({ default: m.PaymentReturn })))
+const TestPay = lazy(() => import('./pages/Plans').then((m) => ({ default: m.TestPay })))
 const Checks = lazy(() => import('./pages/Checks'))
 const LiveCamera = lazy(() => import('./pages/LiveCamera'))
 const AdminConsole = lazy(() => import('./pages/admin/AdminConsole'))
@@ -153,6 +159,12 @@ export default function App() {
         <Route path="timeline" element={<Timeline />} />
         <Route path="moles" element={<Moles />} />
         <Route path="diary" element={<Diary />} />
+        <Route path="face" element={<Protected feature="face_check"><FaceCheck /></Protected>} />
+        <Route path="products" element={<Protected feature="ingredient_check"><Ingredients /></Protected>} />
+        <Route path="scan-3d" element={<Protected feature="scan_3d"><Scan3D /></Protected>} />
+        <Route path="plans" element={<Plans />} />
+        <Route path="payments/return/:id" element={<PaymentReturn />} />
+        <Route path="pay/test/:id" element={<TestPay />} />
         <Route path="checks" element={<Checks />} />
         <Route path="phone-camera" element={<Lazy><PhoneCamera /></Lazy>} />
         <Route path="live" element={<Navigate to="/predict?mode=live" replace />} />

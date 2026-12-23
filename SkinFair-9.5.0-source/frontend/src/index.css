@@ -354,3 +354,13 @@ html.fixed-size .admin-main { min-width: 0; }
 @keyframes rs-scan { from { transform: translateY(0); opacity: 1; } to { transform: translateY(calc(340px + 4rem)); opacity: 0; } }
 @keyframes rs-fill { to { width: var(--w); } }
 @media (prefers-reduced-motion: reduce) { .rs-heat-map { animation: none; opacity: .85; clip-path: none; } .rs-scan { display: none; } .rs-fill { animation: none; width: var(--w); } .rs-card, .rs-on { animation: none; } }
+
+/* ===== 10.0 face, plans ===== */
+.fc-scan { top: -3rem; background: linear-gradient(180deg, transparent, rgba(127,166,255,.6), transparent); animation: fc-scan 1.6s ease-in-out infinite; will-change: transform; }
+@keyframes fc-scan { to { transform: translateY(calc(200px * 4 / 3 + 3rem)); } }
+.fc-ring { transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); animation: fc-ring 1.2s cubic-bezier(.2,.8,.2,1) .15s forwards; }
+@keyframes fc-ring { to { stroke-dashoffset: var(--off); } }
+.fc-row, .pl-card { animation: rs-in .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.pr-pop { animation: pr-pop .6s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes pr-pop { from { transform: scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fc-scan { display: none; } .fc-ring { animation: none; stroke-dashoffset: var(--off); } .fc-row, .pl-card, .pr-pop { animation: none; } }

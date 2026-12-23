@@ -490,3 +490,40 @@ export const generateApi = {
 }
 
 export default api
+
+// ---- 10.0 face skin analysis, ingredient checker, 3D scan, payments ----
+const formOf = (fields) => { const f = new FormData(); for (const [k, v] of Object.entries(fields)) if (v !== undefined && v !== null) f.append(k, v); return f }
+export const faceApi = {
+  analyse: (file, opts = {}) => api.post('/face/analyse', formOf({ file, sensitive: !!opts.sensitive, pregnant: !!opts.pregnant }), { timeout: 60000 }).then((r) => r.data),
+  list: (everyone) => api.get('/face/scans', { params: everyone ? { everyone: true } : {} }).then((r) => r.data),
+  remove: (id) => api.delete(`/face/scans/${id}`),
+}
+export const ingredientApi = {
+  read: (file) => api.post('/ingredients/read', formOf({ file }), { timeout: 60000 }).then((r) => r.data),
+  check: (body) => api.post('/ingredients/check', body).then((r) => r.data),
+  list: () => api.get('/ingredients/checks').then((r) => r.data),
+  get: (id) => api.get(`/ingredients/checks/${id}`).then((r) => r.data),
+  remove: (id) => api.delete(`/ingredients/checks/${id}`),
+  setAllergies: (allergies) => api.put('/ingredients/allergies', { allergies }).then((r) => r.data),
+}
+export const scan3dApi = {
+  scan: (files, opts = {}) => {
+    const f = new FormData()
+    files.forEach((x, i) => f.append('files', x, x.name || `photo${i}.jpg`))
+    if (opts.label) f.append('label', opts.label)
+    if (opts.coinMm) f.append('coin_mm', opts.coinMm)
+    return api.post('/scan3d', f, { timeout: 120000 }).then((r) => r.data)
+  },
+  list: () => api.get('/scan3d').then((r) => r.data),
+  remove: (id) => api.delete(`/scan3d/${id}`),
+}
+export const payApi = {
+  config: () => api.get('/payments/config').then((r) => r.data),
+  order: (purpose, ref) => api.post('/payments/orders', { purpose, ref }).then((r) => r.data),
+  status: (id) => api.get(`/payments/orders/${id}`).then((r) => r.data),
+  testPay: (id) => api.post(`/payments/orders/${id}/test-pay`).then((r) => r.data),
+  mine: (params = {}) => api.get('/payments/orders', { params }).then((r) => r.data),
+  admin: () => api.get('/payments/admin').then((r) => r.data),
+  saveAdmin: (body) => api.put('/payments/admin', body).then((r) => r.data),
+}
+export const money = (minor, cur = 'INR') => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format((minor || 0) / 100) } catch { return `${cur} ${((minor || 0) / 100).toFixed(2)}` } }

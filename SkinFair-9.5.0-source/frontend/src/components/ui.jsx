@@ -190,3 +190,11 @@ export const Switch = ({ checked, onChange, label, disabled }) => (
     <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${checked ? 'translate-x-5' : 'translate-x-0.5'}`} />
   </button>
 )
+
+/** 10.0: a switch with its label shown next to it (tapping the text toggles too). */
+export const Toggle = ({ checked, onChange, label, disabled }) => (
+  <span className="inline-flex items-center gap-2.5">
+    <Switch checked={checked} onChange={onChange} label={label} disabled={disabled} />
+    <button type="button" className="text-left text-[14px] text-ink2" onClick={() => !disabled && onChange(!checked)} tabIndex={-1} aria-hidden="true">{label}</button>
+  </span>
+)

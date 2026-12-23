@@ -12,6 +12,7 @@ import { MODES, saveCalendar, when } from '../components/CheckupPanel'
 import BookSlot from '../components/BookSlot'
 import CallPanel from '../components/CallPanel'
 import VideoCallButton from '../components/VideoCallButton'
+import PayConsult from '../components/PayConsult'
 import { parseTime } from '../utils/clock'
 
 const DOCTOR = ['clinician', 'admin', 'super_admin']
@@ -150,6 +151,7 @@ function Row({ a, doctor, onBook, onAction }) {
         {a.case && <Link to={`/report/${a.case.id}?chat=1`} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-ink2 ring-1 ring-inset ring-line hover:bg-subtle"><MessageSquare className="h-3.5 w-3.5" /> Case &amp; chat</Link>}
         {a.status === 'scheduled' && a.mode === 'video' && /^https:\/\//.test(a.location || '') && <Link to={`/consult/${a.id}`} data-testid="join-consult" className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white"><Video className="h-3.5 w-3.5" /> Join video call</Link>}
         {a.status === 'scheduled' && <Button size="sm" variant="secondary" onClick={() => saveCalendar(a)}><Download className="h-3.5 w-3.5" /> Calendar</Button>}
+        {!doctor && a.status === 'scheduled' && (a.mine || a.for_me) && <PayConsult appointmentId={a.id} />}
         {doctor && a.status === 'requested' && <Button size="sm" onClick={() => onBook(a)}><CalendarCheck className="h-3.5 w-3.5" /> Book</Button>}
         {doctor && a.status === 'requested' && <Button size="sm" variant="secondary" onClick={() => onAction('decline', a)}>Decline</Button>}
         {doctor && a.status === 'scheduled' && <Button size="sm" variant="secondary" onClick={() => onBook(a)}>Move</Button>}
