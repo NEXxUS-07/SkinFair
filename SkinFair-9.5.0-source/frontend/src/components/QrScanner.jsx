@@ -48,7 +48,7 @@ export default function QrScanner({ onResult, onClose }) {
   }, [onResult])
 
   return (
-    <div className="fixed inset-0 z-[95] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label="Scan the QR code">
+    <div className="fixed inset-0 z-[95] flex flex-col bg-black pt-[var(--sat)] pb-[var(--sab)]" role="dialog" aria-modal="true" aria-label="Scan the QR code">
       <div className="flex items-center justify-between p-4 text-white">
         <p className="text-lg font-bold">Scan the QR code</p>
         <button onClick={onClose} aria-label="Close" className="rounded-full bg-white/10 p-2"><X className="h-6 w-6" /></button>

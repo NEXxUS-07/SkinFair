@@ -57,3 +57,32 @@ export function initDisplay() {
   apply()
   desktop?.onZoomStep?.((d) => zoomBy(d))
 }
+
+/** 10.0: status bar and gesture bar sizes from the phone app (MainActivity also pushes them on every change).
+ *  An older app without this answer, on a WebView whose env(safe-area-inset-*) is 0, gets a safe 28 px top. */
+export function initInsets() {
+  if (!Capacitor.isNativePlatform?.()) return
+  const root = document.documentElement.style
+  const apply = (i) => {
+    if (!i) return
+    root.setProperty('--safe-area-inset-top', `${i.top}px`); root.setProperty('--safe-area-inset-bottom', `${i.bottom}px`)
+    root.setProperty('--safe-area-inset-left', `${i.left}px`); root.setProperty('--safe-area-inset-right', `${i.right}px`)
+  }
+  const ask = () => {
+    try {
+      nativeDisplay = nativeDisplay || registerPlugin('Display')
+      nativeDisplay.insets().then((i) => { if (i && (i.top || i.bottom)) apply(i) }).catch(fallback)
+    } catch { fallback() }
+  }
+  const fallback = () => {
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'
+    document.body.appendChild(probe)
+    const h = probe.getBoundingClientRect().height
+    probe.remove()
+    if (!h && !window.__sfInsets) apply({ top: 28, bottom: 16, left: 0, right: 0 })
+  }
+  ask()
+  setTimeout(ask, 600)
+  window.addEventListener('resize', () => setTimeout(ask, 120))
+}

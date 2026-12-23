@@ -5,6 +5,12 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.view.Display;
+import android.view.WindowManager;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -31,6 +37,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BackgroundCheckPlugin.class);
         super.onCreate(savedInstanceState);
         tuneWebView();
+        watchInsets();
+        highestRefreshRate();
         handleShare(getIntent());
         handleLink(getIntent());
     }
@@ -49,10 +57,61 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    static volatile int[] insetsDp = {0, 0, 0, 0};   // top, right, bottom, left (CSS px)
+
+    /** 10.0: the exact height of the status bar / camera cut-out and the gesture bar, given to the page as
+     *  --safe-area-inset-* (older WebViews report env(safe-area-inset-*) as 0 in edge-to-edge apps, so screens
+     *  slid under the status bar on some phones). */
+    private void watchInsets() {
+        try {
+            WebView w = getBridge().getWebView();
+            ViewCompat.setOnApplyWindowInsetsListener(w, (v, wi) -> {
+                Insets i = wi.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+                float d = getResources().getDisplayMetrics().density;
+                insetsDp = new int[]{Math.round(i.top / d), Math.round(i.right / d), Math.round(i.bottom / d), Math.round(i.left / d)};
+                pushInsets();
+                return ViewCompat.onApplyWindowInsets(v, wi);
+            });
+            ViewCompat.requestApplyInsets(w);
+        } catch (Exception ignored) {
+            // the CSS env() fallback stays
+        }
+    }
+
+    void pushInsets() {
+        try {
+            int[] i = insetsDp;
+            String js = "(function(){var s=document.documentElement.style;window.__sfInsets=[" + i[0] + "," + i[1] + "," + i[2] + "," + i[3] + "];"
+                + "s.setProperty('--safe-area-inset-top','" + i[0] + "px');s.setProperty('--safe-area-inset-right','" + i[1] + "px');"
+                + "s.setProperty('--safe-area-inset-bottom','" + i[2] + "px');s.setProperty('--safe-area-inset-left','" + i[3] + "px');})()";
+            getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null));
+        } catch (Exception ignored) {
+            // page not ready yet: Display.insets() is asked again by the page at start-up
+        }
+    }
+
+    /** 10.0: run at the screen's highest refresh rate (90 / 120 Hz phones) instead of the 60 Hz default. */
+    private void highestRefreshRate() {
+        try {
+            Display disp = getWindowManager().getDefaultDisplay();
+            Display.Mode best = disp.getMode();
+            for (Display.Mode m : disp.getSupportedModes()) {
+                if (m.getPhysicalWidth() == best.getPhysicalWidth() && m.getPhysicalHeight() == best.getPhysicalHeight()
+                        && m.getRefreshRate() > best.getRefreshRate()) best = m;
+            }
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            getWindow().setAttributes(lp);
+        } catch (Exception ignored) {
+            // the phone decides
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
         inForeground = true;
+        pushInsets();
     }
 
     @Override

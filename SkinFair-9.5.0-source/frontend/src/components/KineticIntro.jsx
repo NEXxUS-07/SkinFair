@@ -63,7 +63,7 @@ export default function KineticIntro({ onDone }) {
         </span>
         <span className="ki-tag mt-2 text-[13px] font-semibold uppercase tracking-[.3em] text-[#9DB6FF]">AI skin check</span>
       </div>
-      <button type="button" onClick={(e) => { e.stopPropagation(); finish() }} className="absolute bottom-[max(24px,env(safe-area-inset-bottom))] right-5 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-white/80 backdrop-blur">Skip</button>
+      <button type="button" onClick={(e) => { e.stopPropagation(); finish() }} className="absolute bottom-[calc(24px+var(--sab))] right-5 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-white/80 backdrop-blur">Skip</button>
     </div>,
     document.body,
   )

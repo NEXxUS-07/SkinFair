@@ -39,7 +39,7 @@ export default function PredictionDrawer({ item, onClose }) {
   const sorted = CLASSES.filter((c) => scores[c] != null).sort((a, b) => scores[b] - scores[a])
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-[2px]" onClick={onClose}>
-      <aside className="flex h-full w-full max-w-xl animate-slidein flex-col border-l border-line bg-surface shadow-pop" onClick={(e) => e.stopPropagation()}>
+      <aside className="flex h-full w-full max-w-xl animate-slidein flex-col pt-[var(--sat)] pb-[var(--sab)] border-l border-line bg-surface shadow-pop" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 border-b border-line px-6 py-4">
           <div>
             <div className="flex flex-wrap items-center gap-2"><ClassBadge cls={item.predicted_class} size="lg" />{risk && <RiskBadge risk={risk} />}</div>

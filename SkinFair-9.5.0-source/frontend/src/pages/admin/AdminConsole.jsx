@@ -163,7 +163,7 @@ export default function AdminConsole() {
   return (
     <div className="flex h-[100dvh] overflow-hidden bg-canvas">
       <aside className="admin-aside hidden w-64 flex-none bg-[#0f2a1c] lg:block"><div className="h-full">{nav}</div></aside>
-      {open && <div className="fixed inset-0 z-50 lg:hidden"><div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} /><aside className="admin-aside absolute inset-y-0 left-0 w-72 bg-[#0f2a1c]">{nav}<button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-3 top-4 rounded-full p-2 text-white/70 hover:bg-white/10"><X className="h-5 w-5" /></button></aside></div>}
+      {open && <div className="fixed inset-0 z-50 lg:hidden"><div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} /><aside className="admin-aside absolute inset-y-0 left-0 w-72 pt-[var(--sat)] bg-[#0f2a1c]">{nav}<button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-3 top-4 rounded-full p-2 text-white/70 hover:bg-white/10"><X className="h-5 w-5" /></button></aside></div>}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="admin-header z-30 flex flex-none items-center gap-3 border-b border-line bg-canvas/95 px-4 py-2.5 backdrop-blur sm:py-3 sm:px-[max(2rem,calc((100%_-_1240px)_/_2_+_2rem))]">
           <button onClick={() => setOpen(true)} className="icon-btn lg:hidden" aria-label="Open admin menu"><Menu className="h-5 w-5" /></button>

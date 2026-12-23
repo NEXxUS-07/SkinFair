@@ -13,11 +13,12 @@ import '@fontsource-variable/urbanist'
 import './index.css'
 import { findServer, initNative, isNative } from './utils/native'
 import { installNativeGeolocation } from './utils/nativeGeo'
-import { initDisplay } from './utils/display'
+import { initDisplay, initInsets } from './utils/display'
 import { installTapFeedback } from './utils/feel'
 
 // zoom and text weight chosen in Settings (before the first paint)
 initDisplay()
+initInsets()   // 10.0: exact status bar / gesture bar sizes on every phone
 installTapFeedback()   // 10.0: a light vibration (and optional tick) on every tap
 
 // phone app: precise location from the phone's own location service

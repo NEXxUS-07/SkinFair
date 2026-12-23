@@ -43,7 +43,8 @@ datas += [
 ]
 binaries, hiddenimports = [], []
 for pkg in ("onnxruntime", "segno", "torchvision", "timm", "transformers", "safetensors", "pytorch_grad_cam", "shap", "diffusers", "albumentations",
-            "uvicorn", "sklearn", "jwt", "email_validator", "slowapi", "alembic", "cv2", "sentencepiece", "huggingface_hub", "kernels"):
+            "uvicorn", "sklearn", "jwt", "email_validator", "slowapi", "alembic", "cv2", "sentencepiece", "huggingface_hub", "kernels",
+            "rapidocr_onnxruntime", "pyclipper", "shapely"):   # 10.0 ingredient label reading
     d, b, h = collect_all(pkg)
     datas += d
     binaries += b

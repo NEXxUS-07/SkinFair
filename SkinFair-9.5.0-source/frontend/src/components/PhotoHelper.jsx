@@ -74,16 +74,16 @@ export default function PhotoHelper({ onPhoto, onClose, onFallback }) {
         <div className={`pointer-events-none absolute left-1/2 top-1/2 h-[46vmin] w-[46vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border-4 transition ${q?.ok ? 'border-emerald-400' : 'border-white/70'}`} />
         {(torchOk || flashOk) && (
           <button type="button" onClick={toggleFlash} data-testid="helper-flash" aria-pressed={flash} aria-label={flash ? 'Turn the flash off' : 'Turn the flash on'}
-            className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition active:scale-95 ${flash ? 'bg-amber-400 text-black shadow-[0_0_24px_rgba(251,191,36,.6)]' : 'bg-black/50 text-white'}`}>
+            className={`absolute left-4 top-[calc(1rem+var(--sat))] inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition active:scale-95 ${flash ? 'bg-amber-400 text-black shadow-[0_0_24px_rgba(251,191,36,.6)]' : 'bg-black/50 text-white'}`}>
             {flash ? <Flashlight className="h-4 w-4" /> : <FlashlightOff className="h-4 w-4" />} {flash ? 'Flash on' : 'Flash off'}
           </button>
         )}
         {q?.light === 'dark' && !flash && (torchOk || flashOk) && (
-          <button type="button" onClick={toggleFlash} className="absolute inset-x-0 top-20 mx-auto w-max rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black shadow-lg animate-pulse">Too dark: tap to turn on the flash</button>
+          <button type="button" onClick={toggleFlash} className="absolute inset-x-0 top-[calc(5rem+var(--sat))] mx-auto w-max rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black shadow-lg animate-pulse">Too dark: tap to turn on the flash</button>
         )}
-        <button type="button" onClick={onClose} className="absolute right-4 top-4 rounded-full bg-black/50 p-2 text-white" aria-label="Close camera"><X className="h-6 w-6" /></button>
+        <button type="button" onClick={onClose} className="absolute right-4 top-[calc(1rem+var(--sat))] rounded-full bg-black/50 p-2 text-white" aria-label="Close camera"><X className="h-6 w-6" /></button>
         {err && (
-          <div className="absolute inset-x-4 top-20 rounded-xl bg-red-600 p-3 text-sm font-semibold text-white">
+          <div className="absolute inset-x-4 top-[calc(5rem+var(--sat))] rounded-xl bg-red-600 p-3 text-sm font-semibold text-white">
             <p>{err}</p>
             {onFallback && <button type="button" onClick={onFallback} data-testid="helper-fallback" className="mt-2 rounded-lg bg-white px-3 py-1.5 text-sm font-bold text-red-700">Use the phone camera</button>}
           </div>
@@ -96,7 +96,7 @@ export default function PhotoHelper({ onPhoto, onClose, onFallback }) {
           ))}
         </div>
       </div>
-      <div className="flex items-center justify-center gap-4 bg-black p-5 pb-8">
+      <div className="flex items-center justify-center gap-4 bg-black p-5 pb-[calc(1.5rem+var(--sab))]">
         {onFallback && !err && <button type="button" onClick={onFallback} className="rounded-full bg-white/10 px-4 py-3 text-xs font-semibold text-white" data-testid="helper-native">Phone camera</button>}
         <button type="button" onClick={shoot} disabled={!!err} data-testid="helper-shoot"
           className={`flex h-16 items-center gap-2 rounded-full px-7 text-base font-bold text-white transition active:scale-95 ${q?.ok ? 'bg-emerald-600' : 'bg-white/20'}`}>

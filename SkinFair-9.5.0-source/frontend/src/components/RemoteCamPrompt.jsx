@@ -30,7 +30,7 @@ export default function RemoteCamPrompt() {
   })
   if (!sid) return null
   return (
-    <div className="fixed inset-0 z-[85] flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Use this phone as the camera">
+    <div className="fixed inset-0 z-[85] flex items-end justify-center bg-black/50 p-0 pt-[var(--sat)] backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Use this phone as the camera">
       <div className="w-full max-w-md animate-pop rounded-t-[32px] bg-surface p-7 pb-[calc(1.75rem+var(--sab,0px))] shadow-pop">
         <span className="flex h-14 w-14 items-center justify-center rounded-3xl bg-accent-soft text-accent"><Monitor className="h-7 w-7" /></span>
         <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">Use this phone as the camera?</h2>

@@ -77,7 +77,7 @@ function PlaceDetail({ p, here, onClose }) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-[2px]" onClick={onClose}>
-      <aside className="flex h-full w-full max-w-lg animate-slidein flex-col border-l border-line bg-surface shadow-pop" onClick={(ev) => ev.stopPropagation()}>
+      <aside className="pt-[var(--sat)] pb-[var(--sab)] flex h-full w-full max-w-lg animate-slidein flex-col border-l border-line bg-surface shadow-pop" onClick={(ev) => ev.stopPropagation()}>
         <div className="flex items-start gap-3 border-b border-line px-6 py-4">
           <div className="flex h-11 w-11 flex-none items-center justify-center rounded-xl" style={{ background: `${c.color}18`, color: c.color }}><Icon className="h-5 w-5" /></div>
           <div className="min-w-0 flex-1">

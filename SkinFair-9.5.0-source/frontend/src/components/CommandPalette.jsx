@@ -40,7 +40,7 @@ export default function CommandPalette({ open, onClose }) {
   }
 
   return (
-    <div className="no-print fixed inset-0 z-[60] flex items-start justify-center bg-slate-950/50 p-4 pt-[12vh] backdrop-blur-sm" onClick={onClose}>
+    <div className="no-print fixed inset-0 z-[60] flex items-start justify-center bg-slate-950/50 p-4 pt-[calc(12vh+var(--sat))] backdrop-blur-sm" onClick={onClose}>
       <div className="w-full max-w-lg animate-pop overflow-hidden rounded-2xl border border-line bg-surface shadow-pop" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search className="h-4 w-4 text-muted" />

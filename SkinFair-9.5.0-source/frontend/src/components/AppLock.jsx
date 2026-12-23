@@ -31,7 +31,7 @@ export default function AppLock() {
 
   if (!locked) return null
   return (
-    <div className="fixed inset-0 z-[110] flex flex-col items-center justify-center gap-6 bg-frame px-8 text-center" role="dialog" aria-modal="true" aria-label={t('App locked')}>
+    <div className="fixed inset-0 pt-[var(--sat)] pb-[var(--sab)] z-[110] flex flex-col items-center justify-center gap-6 bg-frame px-8 text-center" role="dialog" aria-modal="true" aria-label={t('App locked')}>
       <LogoMark className="h-14 w-14" />
       <div><p className="text-2xl font-extrabold text-ink">{t('SkinFair is locked')}</p><p className="mt-1 text-muted">{t('Unlock with your fingerprint, face or screen lock.')}</p></div>
       <button onClick={unlock} disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3.5 text-base font-bold text-white disabled:opacity-60"><Fingerprint className="h-5 w-5" /> {t('Unlock')}</button>

@@ -59,7 +59,7 @@ export default function Sidebar({ open, onClose, collapsed, onCollapse }) {
     <>
       <div className={`fixed inset-0 z-[35] bg-black/40 backdrop-blur-sm transition-opacity lg:hidden ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`} onClick={onClose} aria-hidden="true" />
       <aside aria-label="Main navigation"
-        className={`ios-drawer no-print fixed inset-y-0 left-0 z-40 flex w-[290px] flex-col bg-surface transition-all duration-300 lg:static lg:z-auto lg:h-full lg:rounded-4xl lg:shadow-card lg:ring-1 lg:ring-black/[.03] dark:lg:ring-line ${collapsed ? 'lg:w-[88px]' : 'lg:w-[290px]'} ${open ? 'translate-x-0 shadow-pop' : '-translate-x-full lg:translate-x-0'}`}>
+        className={`ios-drawer no-print fixed inset-y-0 left-0 z-40 flex w-[290px] flex-col pt-[var(--sat)] pb-[var(--sab)] lg:pt-0 lg:pb-0 bg-surface transition-all duration-300 lg:static lg:z-auto lg:h-full lg:rounded-4xl lg:shadow-card lg:ring-1 lg:ring-black/[.03] dark:lg:ring-line ${collapsed ? 'lg:w-[88px]' : 'lg:w-[290px]'} ${open ? 'translate-x-0 shadow-pop' : '-translate-x-full lg:translate-x-0'}`}>
         <div className={`flex h-20 flex-none items-center justify-between px-6 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}>
           <Link to="/" className={hideLg} aria-label="SkinFair home"><Logo /></Link>
           {collapsed && <Link to="/" className="hidden lg:block" aria-label="SkinFair home"><LogoMark /></Link>}

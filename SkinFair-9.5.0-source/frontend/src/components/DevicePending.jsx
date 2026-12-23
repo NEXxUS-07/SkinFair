@@ -29,7 +29,7 @@ export default function DevicePending() {
   useLiveEvent(['device.decision'], () => check())
   if (!waiting || !user) return null
   return (
-    <div className="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-canvas px-8 text-center" role="alertdialog" aria-labelledby="dp-title">
+    <div className="fixed inset-0 pt-[var(--sat)] pb-[var(--sab)] z-[110] flex flex-col items-center justify-center bg-canvas px-8 text-center" role="alertdialog" aria-labelledby="dp-title">
       <span className="relative flex h-32 w-32 items-center justify-center">
         <span className="absolute inset-0 animate-ping rounded-full bg-accent/15" />
         <span className="absolute inset-4 animate-pulse rounded-full bg-accent/15" />

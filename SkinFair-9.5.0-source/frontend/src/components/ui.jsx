@@ -170,7 +170,7 @@ export const Modal = ({ open, onClose, title, children, footer, wide }) => {
   if (!open) return null
   // drawn at the top of the page: a glass card (backdrop-filter) would otherwise trap the fixed overlay inside it
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-0 pt-[var(--sat)] sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
       <div role="dialog" aria-modal="true" aria-label={title} className={`max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-surface shadow-pop ring-1 ring-line sm:rounded-3xl ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'}`}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="text-[15px] font-semibold text-ink">{title}</h2>

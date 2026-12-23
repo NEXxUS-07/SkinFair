@@ -31,7 +31,7 @@ export function IdleLock() {
     else { setError('Wrong PIN'); setPin('') }
   }
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-frame/95 backdrop-blur-xl" role="dialog" aria-modal="true" aria-label="Screen locked">
+    <div className="fixed inset-0 pt-[var(--sat)] pb-[var(--sab)] z-[100] flex items-center justify-center bg-frame/95 backdrop-blur-xl" role="dialog" aria-modal="true" aria-label="Screen locked">
       <form onSubmit={unlock} className="w-full max-w-xs space-y-5 text-center">
         <LogoMark className="mx-auto h-12 w-12" />
         <div><p className="flex items-center justify-center gap-2 text-xl font-medium text-ink"><Lock className="h-5 w-5" /> {t('Screen locked')}</p>
