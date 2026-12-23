@@ -295,7 +295,7 @@ function AdminShortcuts() {
     ['/settings', Settings, 'Settings', 0],
   ]
   return (
-    <nav aria-label="Admin shortcuts" className="hidden flex-none items-center gap-0.5 rounded-full bg-surface p-1 shadow-card ring-1 ring-black/[.03] dark:ring-line lg:flex">
+    <nav aria-label="Admin shortcuts" className="hidden flex-none items-center gap-0.5 rounded-full bg-surface p-1 shadow-card ring-1 ring-black/[.03] dark:ring-line xl:flex">
       {items.map(([to, Icon, label, n]) => (
         <Link key={to} to={to} title={label} aria-label={n ? `${label} (${n})` : label}
           className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink2 transition hover:bg-subtle hover:text-ink">
@@ -317,7 +317,7 @@ function LiveClock() {
   const dateShort = now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', ...o })
   const time = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', ...(s.seconds ? { second: '2-digit' } : {}), ...o })
   return (
-    <Link to="/settings?tab=appearance" className="pill-btn hidden h-12 flex-none gap-2 whitespace-nowrap px-5 text-ink2 xl:inline-flex" title="Date & time settings"
+    <Link to="/settings?tab=appearance" className="pill-btn hidden h-12 flex-none gap-2 whitespace-nowrap px-5 text-ink2 min-[1440px]:inline-flex" title="Date & time settings"
       aria-label={`${date}, ${time}${s.tz !== 'auto' ? ` (${s.tz})` : ''}`}>
       <CalendarDays className="h-5 w-5" /> <span className="hidden min-[1800px]:inline">{date}</span><span className="min-[1800px]:hidden">{dateShort}</span>
       <span className="font-bold tabular-nums text-ink">{time}</span>
@@ -368,7 +368,7 @@ export default function Topbar({ onMenu, onSearch }) {
       <AccountMenu />
       <LiveClock />
       <button onClick={report} disabled={busy} aria-label={t('Generate Report')} title={t('Generate Report')}
-        className="report-btn inline-flex h-12 w-12 flex-none items-center justify-center gap-2 rounded-full bg-brand-600 text-sm font-medium text-white shadow-glow transition hover:bg-brand-700 disabled:opacity-60 whitespace-nowrap min-[1800px]:w-auto min-[1800px]:px-5">
+        className="report-btn hidden h-12 w-12 sm:inline-flex flex-none items-center justify-center gap-2 rounded-full bg-brand-600 text-sm font-medium text-white shadow-glow transition hover:bg-brand-700 disabled:opacity-60 whitespace-nowrap min-[1800px]:w-auto min-[1800px]:px-5">
         <FileText className="h-5 w-5" /> <span className="hidden min-[1800px]:inline">{t('Generate Report')}</span>
       </button>
     </header>

@@ -22,12 +22,12 @@ export default function HomeQuick({ className = '' }) {
   }, [user?.id])
   const tools = TOOLS.filter(([, , , f]) => !f || can?.(f) !== false)
   return (
-    <div className={`space-y-3 ${className}`} data-testid="home-quick">
-      <div className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1">
+    <div className={`min-w-0 space-y-3 ${className}`} data-testid="home-quick">
+      <div className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 lg:grid-cols-2">
         {tools.map(([to, label, Icon, , grad], i) => (
-          <Link key={to} to={to} style={{ '--i': i }} className={`hq-tile press flex w-[104px] flex-none snap-start flex-col justify-between rounded-[22px] bg-gradient-to-br ${grad} p-3 text-white shadow-sm`}>
-            <Icon className="h-6 w-6" />
-            <span className="mt-5 text-[13px] font-bold leading-tight">{label}</span>
+          <Link key={to} to={to} style={{ '--i': i }} className={`hq-tile press flex w-[104px] min-w-0 flex-none snap-start md:w-auto lg:flex-row lg:items-center lg:justify-start lg:gap-2 lg:rounded-2xl lg:px-2.5 lg:py-2 flex-col justify-between rounded-[22px] bg-gradient-to-br ${grad} p-3 text-white shadow-sm`}>
+            <Icon className="h-6 w-6 flex-none lg:h-5 lg:w-5" />
+            <span className="mt-5 line-clamp-2 text-[13px] font-bold leading-tight lg:mt-0 lg:text-[12px]">{label}</span>
           </Link>
         ))}
       </div>

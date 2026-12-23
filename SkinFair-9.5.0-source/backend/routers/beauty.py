@@ -33,8 +33,25 @@ def _image(file: UploadFile):
 
 
 def _scope(db: Session, model, user: User, everyone: bool):
+    """Own records; with everyone=true admins see their clinic's (the super admin sees all clinics)."""
+    from services import clinic_service
     q = db.query(model)
-    return q if (everyone and user.role in STAFF) else q.filter(model.user_id == user.id)
+    if everyone and user.role in STAFF:
+        return q if clinic_service.is_global(user) else q.filter(model.user_id.in_(clinic_service.clinic_user_ids(user)))
+    return q.filter(model.user_id == user.id)
+
+
+def can_see(db: Session, user: User, owner_id) -> bool:
+    """The owner, an admin of the owner's clinic, or the super admin."""
+    if owner_id == user.id:
+        return True
+    if user.role not in STAFF:
+        return False
+    from services import clinic_service
+    if clinic_service.is_global(user):
+        return True
+    owner = db.get(User, owner_id)
+    return owner is not None and owner.clinic_id == user.clinic_id
 
 
 # ---------------------------------------------------------------- face
@@ -81,7 +98,7 @@ def face_scans(everyone: bool = False, limit: int = 30, db: Session = Depends(ge
 @router.delete("/face/scans/{sid}", status_code=204)
 def face_delete(sid: uuid.UUID, request: Request, db: Session = Depends(get_db), user: User = Depends(feature_required("face_check"))) -> None:
     f = db.get(FaceScan, sid)
-    if f is None or (f.user_id != user.id and user.role not in STAFF):
+    if f is None or not can_see(db, user, f.user_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     _remove_file(f.image_path)
     db.delete(f)
@@ -145,7 +162,7 @@ def ingredient_checks(everyone: bool = False, db: Session = Depends(get_db), use
 @router.get("/ingredients/checks/{cid}")
 def ingredient_check_get(cid: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(feature_required("ingredient_check"))) -> dict:
     r = db.get(ProductCheck, cid)
-    if r is None or (r.user_id != user.id and user.role not in STAFF):
+    if r is None or not can_see(db, user, r.user_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     return {"id": str(r.id), "product_name": r.product_name, "created_at": r.created_at, **(r.result or {})}
 
@@ -153,7 +170,7 @@ def ingredient_check_get(cid: uuid.UUID, db: Session = Depends(get_db), user: Us
 @router.delete("/ingredients/checks/{cid}", status_code=204)
 def ingredient_check_delete(cid: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(feature_required("ingredient_check"))) -> None:
     r = db.get(ProductCheck, cid)
-    if r is None or (r.user_id != user.id and user.role not in STAFF):
+    if r is None or not can_see(db, user, r.user_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     db.delete(r)
     db.commit()

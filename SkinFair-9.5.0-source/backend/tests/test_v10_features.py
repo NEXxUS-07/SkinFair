@@ -234,3 +234,49 @@ def test_3d_scale_ignores_the_spot_in_the_middle():
     assert abs(auto_scale.detect(img, 25.0)["mm_per_px"] - 0.1524) > 0.05          # the old way: wrong
     found = auto_scale.detect(_hide_centre(img), 25.0)
     assert found["found"] and abs(found["mm_per_px"] - 0.1524) < 0.01, found
+
+
+def test_new_records_stay_inside_the_clinic_and_go_with_the_account(client):
+    from config import settings
+    from tests.test_superadmin import _login
+    sa = super_browser()
+    cid = sa.post("/api/admin/clinics", json={"name": "South Skin Centre"}, headers=csrf(sa)).json()["id"]
+    for e, r, c in [("south.admin@example.org", "admin", cid), ("south.pat@example.org", "patient", cid), ("mainc.admin@example.org", "admin", None)]:
+        assert sa.post("/api/admin/users", json={"email": e, "full_name": e.split("@")[0].title(), "role": r, "password": PW,
+                                                 **({"clinic_id": c} if c else {})}, headers=csrf(sa)).status_code == 201
+    pat, south, main = _login("south.pat@example.org", PW), _login("south.admin@example.org", PW), _login("mainc.admin@example.org", PW)
+    with open(A / "selfie_fairface.jpg", "rb") as f:
+        face = pat.post("/api/face/analyse", files={"file": ("s.jpg", f, "image/jpeg")}, headers=csrf(pat)).json()
+    imgs, _ = _render(2.0, (-10, 0, 10))
+    import io
+    files = []
+    for i, im in enumerate(imgs):
+        b = io.BytesIO(); im.save(b, "PNG"); files.append(("files", (f"{i}.png", b.getvalue(), "image/png")))
+    scan = pat.post("/api/scan3d", files=files, headers=csrf(pat)).json()
+    pat.post("/api/ingredients/check", json={"text": "Aqua, Glycerin", "product_name": "Southcream"}, headers=csrf(pat))
+    # the clinic's own admin sees them, another clinic's admin does not
+    assert any(r["id"] == face["id"] for r in south.get("/api/face/scans", params={"everyone": True}).json())
+    assert not any(r["id"] == face["id"] for r in main.get("/api/face/scans", params={"everyone": True}).json())
+    assert not any(r["id"] == scan["id"] for r in main.get("/api/scan3d", params={"everyone": True}).json())
+    assert main.request("DELETE", f"/api/face/scans/{face['id']}", headers=csrf(main)).status_code == 404
+    assert not main.get("/api/admin/new-features").json()["face"]["recent"] or all(
+        r["user"]["email"] != "south.pat@example.org" for r in main.get("/api/admin/new-features").json()["face"]["recent"])
+    # deleting the account removes the selfie and 3D photos from disk
+    paths = [settings.STATIC_DIR / "uploads" / u.rsplit("/", 1)[1] for u in (face["image_url"], scan["image_url"])]
+    assert all(p.is_file() for p in paths)
+    uid = next(u["id"] for u in sa.get("/api/admin/users").json() if u["email"] == "south.pat@example.org")
+    assert sa.request("DELETE", f"/api/admin/users/{uid}", json={"confirm_email": "south.pat@example.org"}, headers=csrf(sa)).status_code == 204
+    assert not any(p.is_file() for p in paths)
+    assert not any(r["id"] == face["id"] for r in sa.get("/api/face/scans", params={"everyone": True}).json())
+
+
+def test_3d_scan_says_when_texture_is_too_low():
+    """Smooth, dark, dimly lit skin: say it cannot measure instead of reading flat or low."""
+    import numpy as np
+    import pytest
+    from PIL import Image
+    from services import scan3d_service as s3
+    imgs, mmpp = _render(2.0)
+    dim = [Image.fromarray((25 + np.asarray(i.convert("L")).astype(np.float32) * 0.2).astype(np.uint8)).convert("RGB") for i in imgs]
+    with pytest.raises(s3.ScanError, match="Not enough visible skin texture"):
+        s3.analyse(dim, mm_per_px=mmpp)

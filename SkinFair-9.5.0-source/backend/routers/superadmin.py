@@ -421,6 +421,15 @@ def delete_user(uid: uuid.UUID, body: ConfirmIn, request: Request, db: Session =
     for model in (AuthToken, UserSession, KnownDevice, Reminder, EmailOtp, TrustedDevice):
         db.query(model).filter(model.user_id == u.id).delete(synchronize_session=False)
     db.query(Prediction).filter(Prediction.user_id == u.id).update({Prediction.user_id: None}, synchronize_session=False)
+    # 10.0 personal cosmetic records (selfies, 3D scans, product checks) and plans go with the account, photos too.
+    # Payment records stay with the gateway (Razorpay/Stripe dashboard); the local copies are removed.
+    from models.db_models import FaceScan, PaymentOrder, ProductCheck, Scan3D, Subscription
+    from routers.beauty import _remove_file
+    for model in (FaceScan, Scan3D):
+        for r in db.query(model).filter(model.user_id == u.id).all():
+            _remove_file(r.image_path)
+    for model in (FaceScan, Scan3D, ProductCheck, Subscription, PaymentOrder):
+        db.query(model).filter(model.user_id == u.id).delete(synchronize_session=False)
     db.delete(u)
     db.commit()
     audit(db, request, "admin.user_delete", admin, target_type="user", target_id=uid,

@@ -27,9 +27,12 @@ def search(q: str = Query(..., min_length=2, max_length=60), db: Session = Depen
     out = {"analyses": [{"id": str(p.id), "title": CLASS_INFO[p.predicted_class][0],
                          "sub": " · ".join(x for x in (p.patient_ref, p.lesion_site, p.user.full_name if p.user and p.user_id != user.id else None) if x),
                          "created_at": p.created_at, "link": f"/report/{p.id}"} for p in preds]}
+    from services import clinic_service
     sq = db.query(SkinAnalysis).filter(SkinAnalysis.top_condition.ilike(like))
     if not is_admin(user):
         sq = sq.filter(SkinAnalysis.user_id == user.id)
+    elif not clinic_service.is_global(user):
+        sq = sq.filter(SkinAnalysis.user_id.in_(clinic_service.clinic_user_ids(user)))
     out["skin"] = [{"id": str(a.id), "title": a.top_condition, "created_at": a.created_at, "link": f"/skin-analysis/{a.id}"}
                    for a in sq.order_by(SkinAnalysis.created_at.desc()).limit(5).all()]
     out["products"] = [{"id": str(r.id), "title": r.product_name or "Product", "sub": r.verdict, "link": "/products"}
@@ -38,7 +41,6 @@ def search(q: str = Query(..., min_length=2, max_length=60), db: Session = Depen
                     for r in db.query(Scan3D).filter(Scan3D.user_id == user.id, Scan3D.label.ilike(like)).limit(4).all()]
     if is_admin(user):
         uq = db.query(User).filter(or_(User.full_name.ilike(like), User.email.ilike(like)))
-        from services import clinic_service
         if not clinic_service.is_global(user):
             uq = uq.filter(User.id.in_(clinic_service.clinic_user_ids(user)))
         out["people"] = [{"id": str(u.id), "title": u.full_name, "sub": f"{u.email} · {u.role}", "link": f"/users?q={u.email}"}

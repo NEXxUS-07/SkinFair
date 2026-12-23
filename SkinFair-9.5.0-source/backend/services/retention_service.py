@@ -29,8 +29,14 @@ def run(db: Session, actor: str = "automation") -> dict:
     old_preds = (db.query(Prediction).filter(Prediction.created_at < t - timedelta(days=30 * pm),
                                              Prediction.image_path.isnot(None)).all() if pm else [])
     old_preds = [p for p in old_preds if p.image_path != REMOVED]
+    # 10.0: selfies and 3D scan photos follow the same photo limit
+    from models.db_models import FaceScan, Scan3D
+    old_new = []
+    if pm:
+        for model in (FaceScan, Scan3D):
+            old_new += db.query(model).filter(model.created_at < t - timedelta(days=30 * pm), model.image_path.isnot(None)).all()
     old_msgs = db.query(CaseMessage).filter(CaseMessage.created_at < t - timedelta(days=30 * cm)).all() if cm else []
-    if not old_preds and not old_msgs:
+    if not old_preds and not old_msgs and not old_new:
         out = {"photos": 0, "messages": 0, "safety_backup": None}
     else:
         safety = None
@@ -45,12 +51,17 @@ def run(db: Session, actor: str = "automation") -> dict:
                         f.unlink()
                         files += 1
             p.image_path, p.gradcam_path, p.shap_path = REMOVED, None, None
+        from routers.beauty import _remove_file
+        for r in old_new:
+            _remove_file(r.image_path)
+            r.image_path = None
+            files += 1
         chat_dir = settings.DATA_DIR / "chat"
         for m in old_msgs:
             if m.photo and "/" not in m.photo:
                 (chat_dir / m.photo).unlink(missing_ok=True)
             db.delete(m)
         db.commit()
-        out = {"photos": len(old_preds), "files": files, "messages": len(old_msgs), "safety_backup": safety}
+        out = {"photos": len(old_preds) + len(old_new), "files": files, "messages": len(old_msgs), "safety_backup": safety}
     set_value(db, "retention", {**cfg, "last_run": t.isoformat(), "last_result": out}, actor)
     return out

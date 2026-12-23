@@ -10,6 +10,7 @@ from config import settings
 from database import get_db
 from limiter import limiter
 from models.db_models import Scan3D, User
+from routers.beauty import can_see
 from routers.beauty import _image, _remove_file
 from services.audit_service import audit
 from services.auth_service import feature_required
@@ -74,16 +75,15 @@ def scan(request: Request, files: list[UploadFile] = File(...), coin_mm: float |
 
 @router.get("")
 def scans(everyone: bool = False, db: Session = Depends(get_db), user: User = Depends(feature_required("scan_3d"))) -> list[dict]:
-    q = db.query(Scan3D)
-    if not (everyone and user.role in STAFF):
-        q = q.filter(Scan3D.user_id == user.id)
+    from routers.beauty import _scope
+    q = _scope(db, Scan3D, user, everyone)
     return [_out(s) for s in q.order_by(Scan3D.created_at.desc()).limit(50).all()]
 
 
 @router.delete("/{sid}", status_code=204)
 def delete(sid: uuid.UUID, request: Request, db: Session = Depends(get_db), user: User = Depends(feature_required("scan_3d"))) -> None:
     s = db.get(Scan3D, sid)
-    if s is None or (s.user_id != user.id and user.role not in STAFF):
+    if s is None or not can_see(db, user, s.user_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     _remove_file(s.image_path)
     db.delete(s)

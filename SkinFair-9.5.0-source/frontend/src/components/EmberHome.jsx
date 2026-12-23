@@ -142,7 +142,7 @@ export function EmberStaffHome() {
           <Greeting user={user} />
           {can?.('full_dashboard') !== false && <Link to="/overview" className="hidden flex-none rounded-full bg-[#111] px-4 py-2 text-[12.5px] font-bold text-white shadow-sm dark:bg-white dark:text-black lg:block" data-testid="ember-full">Full dashboard</Link>}
         </div>
-        <HomeQuick className="lg:hidden" />
+        <HomeQuick className="lg:flex-none" />
 
         {/* black "balance" card: the model's accuracy */}
         <ECard dark className="relative flex-none overflow-hidden !p-5 lg:!py-4" data-testid="ember-balance">

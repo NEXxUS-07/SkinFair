@@ -25,12 +25,12 @@ export default function ConnectionStatus() {
   return (
     <div className="flex flex-none items-center gap-1.5" data-testid="conn-status">
       <span role="status" title={online ? 'Online: connected to your clinic' : 'Offline: no connection to your clinic'}
-        className={`inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold ${online ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-red-500/15 text-red-700 dark:text-red-400'}`}>
+        className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[11px] max-sm:w-9 max-sm:justify-center max-sm:px-0 font-bold ${online ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-red-500/15 text-red-700 dark:text-red-400'}`}>
         <span className="relative flex h-2.5 w-2.5">
           {online && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />}
           <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-red-500'}`} />
         </span>
-        <span className="hidden min-[380px]:inline">{online ? 'Online' : 'Offline'}</span>
+        <span className="hidden sm:inline">{online ? 'Online' : 'Offline'}</span>
       </span>
       {!online && device && (
         <Link to="/predict" data-testid="offline-analysis" title="Analyse on this phone without a connection"
