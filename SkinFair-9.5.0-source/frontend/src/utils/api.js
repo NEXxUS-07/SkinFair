@@ -529,5 +529,6 @@ export const payApi = {
   mine: (params = {}) => api.get('/payments/orders', { params }).then((r) => r.data),
   admin: () => api.get('/payments/admin').then((r) => r.data),
   saveAdmin: (body) => api.put('/payments/admin', body).then((r) => r.data),
+  check: () => api.post('/payments/admin/check').then((r) => r.data),
 }
 export const money = (minor, cur = 'INR') => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format((minor || 0) / 100) } catch { return `${cur} ${((minor || 0) / 100).toFixed(2)}` } }

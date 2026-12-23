@@ -113,6 +113,25 @@ def _call(method: str, url: str, **kw) -> dict:
     return r.json()
 
 
+def check_keys() -> dict:
+    """10.3: ask the gateway whether the saved keys work (no order is made, nothing is charged)."""
+    c = config()
+    if c["gateway"] == "test":
+        return {"ok": True, "message": "Test mode needs no keys."}
+    if not ready(c):
+        return {"ok": False, "message": "Add the keys first, then save."}
+    try:
+        if c["gateway"] == "razorpay":
+            _call("GET", f"{RZP}/payment_links?count=1", auth=_rzp_auth(c))
+            live = str(c["razorpay_key_id"]).startswith("rzp_live_")
+        else:
+            _call("GET", f"{STRIPE}/balance", headers=_stripe_auth(c))
+            live = "_live_" in (crypto.decrypt(c["stripe_secret_enc"], "payments") or "")
+    except PaymentError as e:
+        return {"ok": False, "message": str(e)}
+    return {"ok": True, "live": live, "message": "Keys work. " + ("Real payments will be taken." if live else "These are TEST keys: no real money moves.")}
+
+
 def _create_at_gateway(c: dict, o: PaymentOrder, user: User, return_url: str) -> None:
     if o.gateway == "razorpay":
         d = _call("POST", f"{RZP}/payment_links", auth=_rzp_auth(c), json={

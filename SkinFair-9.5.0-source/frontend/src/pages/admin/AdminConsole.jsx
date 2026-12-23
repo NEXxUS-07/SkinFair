@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useLiveEvent } from '../../utils/live'
 import { Link, NavLink, Navigate, useParams } from 'react-router-dom'
-import { Sparkles, Activity as ActivityIcon, Archive, BarChart3, Construction, Building2, Megaphone, ArrowLeft, BellRing, Bot, ChevronDown, Cpu, FileSearch, Gauge, HeartPulse, Mail, MailCheck, Menu, ScrollText, ShieldAlert, ShieldHalf, SlidersHorizontal, Smartphone, ToggleLeft, Users as UsersIcon, X, UserCheck, BrainCircuit, KeyRound, Hospital, Cloud, Puzzle } from 'lucide-react'
+import { Sparkles, Activity as ActivityIcon, Archive, BarChart3, Construction, Building2, Megaphone, ArrowLeft, BellRing, Bot, ChevronDown, Cpu, FileSearch, Gauge, HeartPulse, Mail, MailCheck, Menu, ScrollText, ShieldAlert, ShieldHalf, SlidersHorizontal, Smartphone, ToggleLeft, Users as UsersIcon, X, UserCheck, BrainCircuit, KeyRound, Hospital, Cloud, Puzzle, CreditCard } from 'lucide-react'
 import Avatar from '../../components/Avatar'
 import { LogoMark } from '../../components/Logo'
 import { Skeleton } from '../../components/ui'
@@ -40,6 +40,7 @@ const Usage = lazy(() => import('./Usage'))
 const Maintenance = lazy(() => import('./Maintenance'))
 const Announce = lazy(() => import('./Announce'))
 const NewFeatures = lazy(() => import('./NewFeatures'))
+const Payments = lazy(() => import('./Payments'))
 
 // [key, label, icon, component, super-admin only, subtitle]
 const GROUPS = [
@@ -47,6 +48,7 @@ const GROUPS = [
     ['home', 'Overview', Gauge, Overview, false, 'Everything that needs attention, at a glance.'],
     ['new-features', 'New features (10.0)', Sparkles, NewFeatures, false, 'Face check, product checker, 3D scan and payments: what they do, who can use them, latest use.'],
     ['maintenance', 'Shut down / maintenance', Construction, Maintenance, false, 'Close the phone app (or all apps) with an under-construction screen.'],
+    ['payments', 'Payments (Razorpay)', CreditCard, Payments, true, 'Set up Razorpay or Stripe step by step, test the keys and switch payments on.'],
     ['usage', 'Usage', BarChart3, Usage, false, 'Analyses per day, active people, speed and phones in use.'],
     ['activity', 'Sign-in activity', ActivityIcon, Activity, false, 'Who signed in and out, when and from where, and who is online now.'],
     ['monitoring', 'Monitoring', HeartPulse, Monitoring, false, 'Health checks, errors, speed and alerts.'],

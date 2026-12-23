@@ -21,6 +21,7 @@ MESSAGES = {
     "too_dark": "The image is too dark. Retake it with more light.",
     "too_bright": "The image is over-exposed. Retake it with less direct light.",
     "low_contrast": "The image has very little contrast.",
+    "melanoma_possible": "Melanoma cannot be ruled out: it has a real chance here even though it is not the top answer.",
 }
 
 
@@ -74,6 +75,13 @@ class Uncertainty:
             reasons.append("low_confidence")
         if main is not None and member is not None and int(np.argmax(main)) != int(np.argmax(member)) and conf < c["t_disagree"]:
             reasons.append("disagreement")
+        # 10.3: melanoma is not the answer but still has a real chance (MEL index 4) -> not sure, see a doctor
+        t_mel = c.get("t_mel_notable")
+        if t_mel is not None and len(probs) == 7:
+            pm = float(probs[4])
+            shown_as_mel = int(np.argmax(probs)) == 4 or pm >= c.get("t_mel_decide", 1.0)
+            if not shown_as_mel and pm >= t_mel:
+                reasons.append("melanoma_possible")
         ood = self.ood_score(emb)
         if ood is not None and ood > c["t_ood"]:
             reasons.append("out_of_distribution")

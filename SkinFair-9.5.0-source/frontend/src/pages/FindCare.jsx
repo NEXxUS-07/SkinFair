@@ -1,3 +1,4 @@
+import { locationTap } from '../utils/nativeGeo'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { isDesktop } from '../utils/desktop'
 import { createPortal } from 'react-dom'
@@ -362,7 +363,7 @@ export default function FindCare() {
       {loc && <WeatherCard at={loc} />}
       <Card className="p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <Button onClick={() => locate()} disabled={!!busy}>{busy === 'locate' ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />} {isDesktop ? 'Approximate location' : 'Use my live location'}</Button>
+          <Button onClick={() => { locationTap(); locate() }} disabled={!!busy}>{busy === 'locate' ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />} {isDesktop ? 'Approximate location' : 'Use my live location'}</Button>
           {isDesktop && <Button variant="secondary" onClick={askPhone} disabled={phoneWait}>{phoneWait ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />} {phoneWait ? 'Waiting for your phone…' : "Use my phone's GPS"}</Button>}
           <button onClick={() => setLive((v) => !v)} className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-inset transition ${live ? 'bg-emerald-50 text-emerald-700 ring-emerald-300 dark:bg-emerald-500/10 dark:text-emerald-300' : 'bg-surface text-ink2 ring-line hover:bg-subtle'}`}>
             <Radio className={`h-4 w-4 ${live ? 'animate-pulse' : ''}`} /> Live tracking {live ? 'on' : 'off'}
@@ -393,7 +394,7 @@ export default function FindCare() {
 
       {!loc && !busy ? (
         <Card><EmptyState icon={MapPinned} title="Where should we look?" text="Allow location access (your browser will ask) or search for your city to see nearby care on a live map."
-          action={<Button onClick={() => locate()}><LocateFixed className="h-4 w-4" /> Use my live location</Button>} /></Card>
+          action={<Button onClick={() => { locationTap(); locate() }}><LocateFixed className="h-4 w-4" /> Use my live location</Button>} /></Card>
       ) : (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           <Card className="overflow-hidden xl:sticky xl:top-2 xl:self-start">

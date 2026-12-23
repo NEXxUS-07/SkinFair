@@ -1,5 +1,7 @@
 import HomeQuick from './HomeQuick'
 import UVCard from './UVCard'
+import ShutdownButton from './ShutdownButton'
+import { syncNextCheck } from '../utils/widget'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BellRing, CalendarCheck, Camera, ClipboardCheck, ClipboardList, Eye, Layers, MapPinned, MessageSquare, Plus, ShieldCheck, Sparkles, Stethoscope } from 'lucide-react'
@@ -121,6 +123,7 @@ function Activity({ items, onOpen, loading, to = '/history' }) {
 /** Staff home on phones in the Ember look. */
 export function EmberStaffHome() {
   const { user, can } = useAuth()
+  useEffect(() => { syncNextCheck() }, [])
   const { data, loading, reload } = useDashboard(user?.id)
   const today = useAsync(() => metricsApi.today().catch(() => null), [], user?.id ? `today_${user.id}` : '')
   useLiveEvent(['prediction.', 'records.', 'appointment.', 'case.message'], () => { reload(); setTimeout(today.reload, 800) })
@@ -141,7 +144,10 @@ export function EmberStaffHome() {
       <div className="no-scrollbar space-y-5 xl:-mx-2 xl:flex xl:min-h-0 xl:flex-col xl:gap-4 xl:space-y-0 xl:overflow-y-auto xl:overscroll-contain xl:px-2 xl:pb-2" data-testid="ember-col1">
         <div className="flex min-w-0 items-center justify-between gap-3">
           <Greeting user={user} />
+          <div className="flex flex-none items-center gap-2">
+          {['admin', 'super_admin'].includes(user?.role) && <ShutdownButton />}
           {can?.('full_dashboard') !== false && <Link to="/overview" className="hidden flex-none rounded-full bg-[#111] px-4 py-2 text-[12.5px] font-bold text-white shadow-sm dark:bg-white dark:text-black xl:block" data-testid="ember-full">Full dashboard</Link>}
+          </div>
         </div>
         <HomeQuick className="xl:flex-none" />
         <UVCard className="xl:flex-none" />
@@ -230,6 +236,7 @@ export function EmberStaffHome() {
 /** Patient home on phones in the Ember look. */
 export function EmberPatientHome() {
   const { user, can } = useAuth()
+  useEffect(() => { syncNextCheck() }, [])
   const { data, loading, reload } = useAsync(() => historyApi.list({ page: 1, page_size: 50 }), [], user?.id ? `phome_${user.id}` : '')
   useLiveEvent(['prediction.', 'lesion.'], () => reload())
   const { total: unread } = useUnread()

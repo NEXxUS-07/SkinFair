@@ -7,4 +7,5 @@
     <string name="shortcut_check">Check a spot</string>
     <string name="shortcut_check_long">Check a skin spot with the camera</string>
     <string name="shortcut_history">My history</string>
+    <string name="widget_desc">UV today, your next check-up and a quick Check a spot button</string>
 </resources>

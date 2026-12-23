@@ -183,6 +183,18 @@ def test_payments_test_gateway_and_rules(client, monkeypatch):
     assert pat.get(f"/api/payments/orders/{o2['id']}").json()["status"] == "paid"
     monkeypatch.setattr(ps, "_call", lambda m, u, **kw: {"status": "paid", "amount_paid": 100, "payments": []})
     o3 = ps.PaymentOrder  # noqa: F841
+    # 10.3 "Test the keys": asks the gateway, never charges, never shows the secret
+    seen = []
+    monkeypatch.setattr(ps, "_call", lambda m, u, **kw: seen.append((m, u)) or {"items": []})
+    assert pat.post("/api/payments/admin/check", headers=csrf(pat)).status_code == 403
+    ok = sa.post("/api/payments/admin/check", headers=csrf(sa)).json()
+    assert ok["ok"] and ok["live"] is False and "TEST" in ok["message"] and seen[-1][0] == "GET" and "payment_links" in seen[-1][1]
+
+    def refuse(m, u, **kw):
+        raise ps.PaymentError("The payment service refused the request. An administrator should check the payment keys.")
+    monkeypatch.setattr(ps, "_call", refuse)
+    bad = sa.post("/api/payments/admin/check", headers=csrf(sa)).json()
+    assert bad["ok"] is False and "s3cret" not in str(bad)
     sa.put("/api/payments/admin", json={"enabled": False, "gateway": "test", "clear_keys": True}, headers=csrf(sa))
     assert _switch("panderm") is True
 
@@ -382,3 +394,18 @@ def test_session_max_age_and_app_version_checksum(client):
     assert r.status_code == 401 and "sign in again" in r.text
     from limiter import limiter
     assert limiter._default_limits, "every route has an overall rate cap"
+
+
+def test_melanoma_possible_makes_it_not_sure():
+    """10.3: melanoma not the answer but >= 12% -> "not sure"; shown as melanoma (>= 23%) or below 12% -> unchanged."""
+    import numpy as np
+    from PIL import Image
+    from uncertainty import Uncertainty
+    cfg = {"t_conf": 0.0, "t_disagree": 0.0, "t_ood": 1e9, "t_mel_notable": 0.12, "t_mel_decide": 0.23,
+           "quality": {"min_blur_var": 0, "min_mean": 0, "max_mean": 255, "min_std": 0}}
+    u = Uncertainty(cfg, None, None)
+    img = Image.fromarray((np.random.default_rng(0).random((64, 64, 3)) * 255).astype("uint8"))
+    codes = lambda p: [r["code"] for r in u.assess(img, np.array(p))["reasons"]]   # noqa: E731
+    assert "melanoma_possible" in codes([0, 0, 0.1, 0, 0.15, 0.75, 0])
+    assert "melanoma_possible" not in codes([0, 0, 0.1, 0, 0.25, 0.65, 0])   # already shown as melanoma
+    assert "melanoma_possible" not in codes([0, 0, 0.1, 0, 0.05, 0.85, 0])

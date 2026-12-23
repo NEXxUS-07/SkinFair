@@ -107,6 +107,12 @@ def admin_get(user: User = Depends(require_super_admin)) -> dict:
     return pay.admin_config()
 
 
+@router.post("/admin/check")
+@limiter.limit("10/minute")
+def admin_check(request: Request, user: User = Depends(require_super_admin)) -> dict:
+    return pay.check_keys()
+
+
 @router.put("/admin")
 def admin_put(body: AdminIn, request: Request, db: Session = Depends(get_db), user: User = Depends(require_super_admin)) -> dict:
     if body.plans is not None:

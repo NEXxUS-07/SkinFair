@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import RazorpayGuide from '../components/RazorpayGuide'
 import { useNavigate, useParams } from 'react-router-dom'
 import { BadgeCheck, CheckCircle2, CreditCard, Crown, ExternalLink, Loader2, Lock, Receipt, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
 import { Badge, Button, Card, EmptyState, PageHeader, Segmented, Toggle } from '../components/ui'
@@ -147,7 +148,7 @@ export function TestPay() {
   )
 }
 
-function PaymentAdmin({ onSaved }) {
+export function PaymentAdmin({ onSaved }) {
   const toast = useToast()
   const a = useAsync(() => payApi.admin(), [])
   const [f, setF] = useState(null)
@@ -172,6 +173,7 @@ function PaymentAdmin({ onSaved }) {
         <label className="block"><span className="text-xs font-semibold text-muted">Currency</span><input className={`${field} mt-1`} value={f.currency} maxLength={3} onChange={(e) => setF({ ...f, currency: e.target.value.toUpperCase() })} /></label>
         <label className="block"><span className="text-xs font-semibold text-muted">Consultation fee</span><input className={`${field} mt-1`} inputMode="decimal" value={f.consult} onChange={(e) => setF({ ...f, consult: e.target.value.replace(/[^0-9.]/g, '') })} /></label>
       </div>
+      {f.gateway === 'razorpay' && <RazorpayGuide f={f} />}
       {f.gateway === 'razorpay' && <div className="grid gap-3 sm:grid-cols-2">
         <label className="block"><span className="text-xs font-semibold text-muted">Key id (rzp_live_… or rzp_test_…)</span><input className={`${field} mt-1`} value={f.razorpay_key_id || ''} onChange={(e) => setF({ ...f, razorpay_key_id: e.target.value.trim() })} /></label>
         <label className="block"><span className="text-xs font-semibold text-muted">Key secret {f.razorpay_secret_set ? '(saved, enter to replace)' : ''}</span><input type="password" autoComplete="off" className={`${field} mt-1`} value={f.rzs || ''} onChange={(e) => setF({ ...f, rzs: e.target.value })} /></label>
@@ -180,7 +182,13 @@ function PaymentAdmin({ onSaved }) {
       <label className="block"><span className="text-xs font-semibold text-muted">Plans (key, name, price_minor in paise/cents, days, features)</span><textarea className={`${field} mt-1 min-h-[140px] font-mono text-[12px]`} value={f.plansText} onChange={(e) => setF({ ...f, plansText: e.target.value })} /></label>
       {f.panderm_off && <p className="rounded-2xl bg-subtle p-3 text-[12.5px] text-ink2">Real payments are on, so the PanDerm model (licensed for non-commercial use only) is left out of the analysis automatically.</p>}
       {!f.ready && f.gateway !== 'test' && <p className="text-[12.5px] text-amber-700 dark:text-amber-300">Add the keys to use this gateway.</p>}
-      <Button onClick={save} data-testid="pay-admin-save">Save payment settings</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={save} data-testid="pay-admin-save">Save payment settings</Button>
+        {f.gateway !== 'test' && <Button variant="secondary" data-testid="pay-admin-check" onClick={async () => {
+          try { const r = await payApi.check(); setF((x) => ({ ...x, checked: r.ok })); (r.ok ? toast.success : toast.error)(r.ok ? 'Keys work' : 'Keys did not work', r.message) }
+          catch (e) { toast.error('Could not check', errorMessage(e)) }
+        }}>Test the keys</Button>}
+      </div>
     </Card>
   )
 }

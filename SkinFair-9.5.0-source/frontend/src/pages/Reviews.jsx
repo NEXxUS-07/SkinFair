@@ -11,7 +11,11 @@ import { errorMessage, mediaUrl, reviewApi } from '../utils/api'
 import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
 import { CLASS_META, fmtDate } from '../utils/classes'
+import { parseTime } from '../utils/clock'
+import QuickReplies from '../components/QuickReplies'
 
+const waitH = (p) => (Date.now() - parseTime(p.created_at).getTime()) / 3600e3
+const waitText = (p) => { const h = waitH(p); return h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days` }
 const pct = (v) => (v == null ? '—' : `${Math.round(v * 100)}%`)
 
 function Queue() {
@@ -38,6 +42,13 @@ function Queue() {
           <Segmented value={status} onChange={setStatus} options={[['pending', `To review ${c.pending || 0}`], ['confirmed', `Confirmed ${c.confirmed || 0}`], ['corrected', `Corrected ${c.corrected || 0}`], ['inconclusive', `Inconclusive ${c.inconclusive || 0}`]]} />
           <Segmented value={risk} onChange={setRisk} options={[['', 'All'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']]} />
           <Segmented value={mine ? 'mine' : 'all'} onChange={(v) => setMine(v === 'mine')} options={[['all', 'All cases'], ['mine', 'Assigned to me']]} /></div>} />
+      {status === 'pending' && data?.items?.length > 0 && (
+        <div className="mx-5 mt-4 flex flex-wrap gap-2 text-[12.5px] font-bold" data-testid="queue-summary">
+          <span className="rounded-full bg-red-600/10 px-3 py-1 text-red-700 dark:text-red-300">{data.items.filter((i) => i.risk_level === 'high').length} high risk</span>
+          <span className="rounded-full bg-amber-500/15 px-3 py-1 text-amber-800 dark:text-amber-300">{data.items.filter((i) => i.not_sure).length} AI not sure</span>
+          <span className="rounded-full bg-subtle px-3 py-1 text-ink2">oldest waiting {waitText(data.items.reduce((a, b) => (waitH(a) > waitH(b) ? a : b)))}</span>
+        </div>
+      )}
       {status === 'pending' && !cards && <button type="button" onClick={() => setCards(true)} className="mx-5 mt-4 inline-flex items-center gap-1 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent md:hidden">Swipe through cases</button>}
       {error && <div className="p-5"><ErrorAlert message={error} onRetry={reload} /></div>}
       {swipe && data && (
@@ -55,14 +66,17 @@ function Queue() {
                 <div className="flex flex-wrap items-center gap-1.5"><ClassBadge cls={p.predicted_class} /><RiskBadge risk={p.risk_level} short />{p.not_sure && <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-700">AI not sure</span>}{status === 'pending' && p.priority >= 0.5 && <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-bold text-red-600" title="Chance of a skin cancer, by the AI">Urgent</span>}</div>
                 <p className="text-ink">{CLASS_META[p.predicted_class]?.full} · <b>{pct(p.confidence)}</b></p>
                 <p className="text-xs text-muted">{p.patient_ref || 'No patient ref'} · {p.lesion_site || 'site not set'} · {fmtDate(p.created_at)}</p>
-                <p className="text-xs text-muted">By {p.user_name || 'deleted user'}</p>
+                <p className="text-xs text-muted">By {p.user_name || 'deleted user'}{status === 'pending' && <> · <b className={waitH(p) >= 48 ? 'text-red-600 dark:text-red-400' : 'text-ink2'}>waiting {waitText(p)}</b></>}</p>
                 <label className="flex items-center gap-2 pt-1 text-xs"><span className="font-semibold text-ink2">Doctor</span>
                   <select className="input h-9 min-h-0 py-1 text-xs" value={p.assigned_to || ''} onChange={(e) => assign(p.id, e.target.value)} aria-label="Assign to a doctor">
                     <option value="">Not assigned</option>{docs.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select></label>
                 <button type="button" onClick={() => setOpen(p)} className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"><PenLine className="h-3.5 w-3.5" /> Open, mark the photo</button>
               </div>
-              <ReviewPanel predictionId={p.id} predicted={p.predicted_class} onChange={() => setTimeout(reload, 400)} />
+              <div className="min-w-0 space-y-3">
+                {status === 'pending' && <QuickReplies id={p.id} onDone={() => setTimeout(reload, 300)} />}
+                <ReviewPanel predictionId={p.id} predicted={p.predicted_class} onChange={() => setTimeout(reload, 400)} />
+              </div>
             </li>
           ))}
         </ul>

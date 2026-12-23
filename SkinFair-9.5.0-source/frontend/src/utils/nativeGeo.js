@@ -14,7 +14,7 @@ const toPos = (p) => ({
 })
 const toErr = (e) => {
   const m = String(e?.message || e || '')
-  return { code: /denied|permission/i.test(m) ? 1 : /time/i.test(m) ? 3 : 2, message: m || 'Location unavailable' }
+  return { code: /denied|permission/i.test(m) ? 1 : /time/i.test(m) ? 3 : 2, off: /is off|disabled|not enabled/i.test(m), message: m || 'Location unavailable' }
 }
 
 let asked = null
@@ -30,6 +30,28 @@ async function ensurePermission() {
   return asked
 }
 
+// 10.3: phone location switched off -> Android's own "Turn on location?" popup (one tap). The location plugin
+// throws when location is off, so this runs BEFORE the permission check. All callers share one popup; a refusal
+// is remembered for a minute so background callers (UV card) do not pop it up again, but a tap always asks.
+let pending = null
+let refusedAt = 0
+export async function ensureLocationOn({ user = false } = {}) {
+  if (Capacitor.getPlatform() !== 'android' || !Capacitor.isPluginAvailable('LocationSettings')) return true
+  const ls = Capacitor.registerPlugin('LocationSettings')
+  if ((await ls.status()).enabled) return true
+  if (pending) return pending
+  if (!user && Date.now() - refusedAt < 60000) return false
+  pending = ls.ensureOn().then((r) => { if (!r.enabled) refusedAt = Date.now(); return !!r.enabled }).finally(() => { pending = null })
+  return pending
+}
+let userAsk = false
+/** Mark the next location request as started by a tap (FindCare "Use my live location"). */
+export const locationTap = () => { userAsk = true }
+const gpsOn = () => {
+  const user = userAsk; userAsk = false
+  return ensureLocationOn({ user }).catch(() => true).then((on) => { if (!on) throw new Error('Location is off on this phone') })
+}
+
 export function installNativeGeolocation() {
   // only where the plugin has a native side (Android / iOS): elsewhere it falls back to navigator.geolocation itself,
   // and replacing that would make it call itself
@@ -38,7 +60,7 @@ export function installNativeGeolocation() {
   let n = 0
   const geo = {
     getCurrentPosition(ok, fail, o = {}) {
-      ensurePermission()
+      gpsOn().then(ensurePermission)
         .then(() => Geolocation.getCurrentPosition({ enableHighAccuracy: !!o.enableHighAccuracy, timeout: o.timeout ?? 20000,
           maximumAge: o.maximumAge ?? 0 }))
         .then((p) => ok(toPos(p)), (e) => fail?.(toErr(e)))
@@ -46,7 +68,7 @@ export function installNativeGeolocation() {
     watchPosition(ok, fail, o = {}) {
       const id = ++n
       watches.set(id, null)
-      ensurePermission()
+      gpsOn().then(ensurePermission)
         .then(() => Geolocation.watchPosition({ enableHighAccuracy: o.enableHighAccuracy ?? true, timeout: o.timeout ?? 30000,
           maximumAge: o.maximumAge ?? 0, minimumUpdateInterval: 2000 }, (p, e) => {
           if (e) fail?.(toErr(e)); else if (p) ok(toPos(p))

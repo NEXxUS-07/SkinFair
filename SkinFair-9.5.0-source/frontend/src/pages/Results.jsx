@@ -1,7 +1,8 @@
 import RecheckCard from '../components/RecheckCard'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ClipboardList, FileImage, Loader2, RotateCcw, ScanSearch } from 'lucide-react'
+import { ClipboardList, FileImage, Loader2, RotateCcw, ScanSearch, Share2 } from 'lucide-react'
+import { shareCard } from '../utils/shareCard'
 import { Button, Card, ErrorAlert, PageHeader } from '../components/ui'
 import { errorMessage, historyApi, mediaUrl, predictApi } from '../utils/api'
 import { getLast, lastFile, lastId, setLast, subscribe } from '../utils/lastResult'
@@ -32,6 +33,7 @@ export default function ResultsPage() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const r = st.result
+  const [sharing, setSharing] = useState(false)
   const preview = st.preview || (r?.image_url ? mediaUrl(r.image_url) : null)
 
   // "Analyze as dermoscopic": run the 7-type lesion model on the same photo
@@ -53,6 +55,11 @@ export default function ResultsPage() {
   return (
     <div className="animate-fadein space-y-4" data-testid="results-page">
       <PageHeader title="Results" subtitle="The latest analysis, explained">
+        {r?.id && r.analysis_type !== 'rejected' && <Button variant="secondary" data-testid="share-card" disabled={sharing} onClick={async () => {
+          setSharing(true)
+          try { const photo = (await lastFile(mediaUrl).catch(() => null)) || preview; const out = await shareCard(r, photo); if (out === 'saved') toast.success('Result card saved', 'Send the picture on WhatsApp or anywhere.') }
+          catch (e) { toast.error('Could not make the card', errorMessage(e)) } finally { setSharing(false) }
+        }}>{sharing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />} Share result</Button>}
         <Button variant="secondary" onClick={() => nav('/predict')}><FileImage className="h-4 w-4" /> Photo &amp; details</Button>
         <Button onClick={() => { setLast({ result: null, preview: null, file: null, meta: {} }); nav('/predict', { state: { fresh: true } }) }}><RotateCcw className="h-4 w-4" /> New analysis</Button>
       </PageHeader>

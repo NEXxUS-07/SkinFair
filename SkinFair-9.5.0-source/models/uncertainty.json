@@ -22,5 +22,23 @@
    "errors_caught": 0.483,
    "error_detection_auroc": 0.878
   }
+ },
+ "t_mel_notable": 0.12,
+ "t_mel_decide": 0.23,
+ "report_10_3": {
+  "chosen_on": "validation (live ConvNeXt + DINOv2 pipeline, 1503 photos): add 'melanoma possible' to the 9.11 rules, threshold 0.12",
+  "test_before": {
+   "answered": 0.862,
+   "accuracy_answered": 0.9212,
+   "errors_caught": 0.523,
+   "melanoma_missed_silently": 23
+  },
+  "test_after": {
+   "answered": 0.821,
+   "accuracy_answered": 0.9254,
+   "errors_caught": 0.57,
+   "melanoma_missed_silently": 14
+  },
+  "blend": "weights, temperature and melanoma threshold re-searched on validation: no better setting; deployed model kept (test acc 0.8576 with the 0.23 melanoma rule, 0.8802 plain argmax; balanced 0.7876)"
  }
 }
