@@ -1,3 +1,4 @@
+import RecheckCard from '../components/RecheckCard'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ClipboardList, FileImage, Loader2, RotateCcw, ScanSearch } from 'lucide-react'
@@ -68,6 +69,8 @@ export default function ResultsPage() {
       {!loading && r && (r.analysis_type === 'clinical' || r.analysis_type === 'rejected'
         ? <ScreeningResult r={r} preview={preview} onForce={force} forcing={loading} />
         : <LesionResults r={r} preview={preview} onSave={save} onUpdate={(x) => setLast({ result: x })} />)}
+      {!loading && r?.id && r.analysis_type !== 'rejected' && (
+        <RecheckCard kind={r.analysis_type === 'clinical' ? 'skin' : 'lesion'} id={r.id} label={r.analysis_type === 'clinical' ? 'this skin area' : 'this spot'} />)}
       {!loading && r?.id && r.analysis_type !== 'rejected' && (
         r.analysis_type === 'clinical'
           ? <AskDoctor skinId={r.id} summary={r.skin_conditions?.[0] ? `${skinLabel(r.skin_conditions[0].name)} · ${pct(r.skin_conditions[0].probability, 0)}` : ''} />

@@ -11,6 +11,7 @@ import useAsync from '../hooks/useAsync'
 import useChartTheme from '../hooks/useChartTheme'
 import { errorMessage, historyApi, mediaUrl } from '../utils/api'
 import { CLASS_META, fmtDate, fmtDay, pct, timeAgo } from '../utils/classes'
+import { parseTime } from '../utils/clock'
 
 const RISK_N = { low: 0, medium: 1, high: 2 }
 
@@ -73,7 +74,7 @@ function Compare({ a, b }) {
   const ra = CLASS_META[a.predicted_class].risk
   const rb = CLASS_META[b.predicted_class].risk
   const up = RISK_N[rb] > RISK_N[ra]
-  const days = Math.round((new Date(b.created_at) - new Date(a.created_at)) / 864e5)
+  const days = Math.round((parseTime(b.created_at) - parseTime(a.created_at)) / 864e5)
   const changed = m?.verdict === 'changed' || up
   return (
     <Card>
@@ -141,7 +142,7 @@ function SiteGroup({ g, onOpen, ct, patientRef, reminder, onReminder }) {
   const items = g.items
   const chart = items.map((x) => ({ date: x.created_at, risk: RISK_N[CLASS_META[x.predicted_class].risk], conf: x.confidence, cls: x.predicted_class }))
   const toggle = (x) => setPick((p) => (p.find((y) => y.id === x.id) ? p.filter((y) => y.id !== x.id) : [...p.slice(-1), x]))
-  const [a, b] = [...pick].sort((x, y) => new Date(x.created_at) - new Date(y.created_at))
+  const [a, b] = [...pick].sort((x, y) => parseTime(x.created_at) - parseTime(y.created_at))
   return (
     <Card>
       <CardHeader icon={MapPin} title={<span className="capitalize">{g.site}</span>} subtitle={`${g.count} analyses · latest ${fmtDate(items[items.length - 1].created_at)}`}

@@ -6,11 +6,13 @@ import { EmberSummary } from '../components/EmberKit'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { appointmentApi, chatApi, dmApi, errorMessage, mediaUrl } from '../utils/api'
+import { syncAppointmentNotices } from '../utils/native'
 import { useLiveEvent } from '../utils/live'
 import { MODES, saveCalendar, when } from '../components/CheckupPanel'
 import BookSlot from '../components/BookSlot'
 import CallPanel from '../components/CallPanel'
 import VideoCallButton from '../components/VideoCallButton'
+import { parseTime } from '../utils/clock'
 
 const DOCTOR = ['clinician', 'admin', 'super_admin']
 const TONE = { requested: 'amber', scheduled: 'green', done: 'neutral', declined: 'red', cancelled: 'neutral' }
@@ -22,7 +24,7 @@ const localInput = (d) => {
 }
 
 function BookModal({ a, onClose, onDone }) {
-  const start = a.scheduled_at ? new Date(a.scheduled_at) : (() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); return d })()
+  const start = a.scheduled_at ? parseTime(a.scheduled_at) : (() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); return d })()
   const [f, setF] = useState({ at: localInput(start), duration_min: a.duration_min || 20, mode: a.mode, location: a.location || '', note: '' })
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -134,7 +136,7 @@ function Row({ a, doctor, onBook, onAction }) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={TONE[a.status]}>{LABEL[a.status]}</Badge>
-          <p className="font-semibold text-ink">{a.scheduled_at ? when(a.scheduled_at) : `Asked ${new Date(a.created_at).toLocaleDateString()}`}</p>
+          <p className="font-semibold text-ink">{a.scheduled_at ? when(a.scheduled_at) : `Asked ${parseTime(a.created_at).toLocaleDateString()}`}</p>
         </div>
         <p className="mt-0.5 text-sm text-muted">
           {doctor ? a.patient.name : a.doctor ? a.doctor.name : 'Any available doctor'} · {MODES[a.mode]}{a.scheduled_at ? ` · ${a.duration_min} min` : ''}{a.location && !/^https:\/\//.test(a.location) ? ` · ${a.location}` : ''}
@@ -178,7 +180,7 @@ function Messages() {
               <p className={`truncate text-sm ${c.unread ? 'font-semibold text-ink' : 'text-muted'}`}>{c.preview}</p>
             </div>
             <div className="flex flex-none flex-col items-end gap-1">
-              <span className="text-xs text-muted">{new Date(c.last_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
+              <span className="text-xs text-muted">{parseTime(c.last_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
               {c.unread > 0 && <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[11px] font-bold text-white">{c.unread}</span>}
             </div>
           </Link>
@@ -204,7 +206,7 @@ export default function Appointments() {
   const load = () => {
     if (tab === 'messages') return
     setErr('')
-    appointmentApi.list(tab).then(setRows).catch((e) => setErr(errorMessage(e)))
+    appointmentApi.list(tab).then((r) => { setRows(r); syncAppointmentNotices(r) }).catch((e) => setErr(errorMessage(e)))
   }
   useEffect(() => { setRows(null); load() }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
   useLiveEvent(['appointment.'], () => load())

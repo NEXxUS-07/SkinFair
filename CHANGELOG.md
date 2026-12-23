@@ -1,5 +1,19 @@
 # Changelog
 
+## 9.13.0
+
+### Fixed
+- **Super admin sees every patient's analyses.** The Results page has a "All patients / Mine" switch (All patients by default for admins). The dashboard's Recent activity now includes patients' phone skin photos, with who took them.
+- **Correct date and time everywhere.** The server sent times without a time zone, so the phone and desktop apps showed them shifted by the UTC offset (5 h 30 min in India). Times now carry their zone. Appointment e-mails and PDFs use local time instead of UTC.
+
+### Added
+- **Photo check before the result.** Blurry, too dark, or not skin: the app asks for a retake before analysing. "Not skin" uses the AI image-type check. A rash photo no longer needs one clear spot. A clinician can still choose "Analyze anyway".
+- **Flash in the SkinFair camera:** on/off button (remembered), and a "Too dark: tap to turn on the flash" prompt.
+- **Re-check reminders:** "Re-check this spot in 2 / 4 / 8 / 12 weeks" on every result. On the day, a notice in the app and by e-mail, and the phone shows its own notification at 10:00, even offline.
+- **Appointment reminders on the phone:** the day before and 1 hour before, scheduled on the phone itself.
+- **Doctor report (PDF):** a second page with the history of the spot, showing earlier photos and heat maps, results, reviews and a trend line of the high-risk chance.
+- **New opening animation:** bold shapes pop in, "Snap. Check. Care." beats in, the shapes gather into the app icon, and the name rises (about 3 s, tap to skip, off with reduced motion). It plays once per app start in both apps.
+
 ## 9.12.0
 
 ### Changed

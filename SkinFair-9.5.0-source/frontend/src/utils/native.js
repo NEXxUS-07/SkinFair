@@ -393,6 +393,36 @@ export async function nativeNotify(title, body) {
   await LocalNotifications.schedule({ notifications: [{ id: Date.now() % 2147483647, title, body }] })
 }
 
+/** 9.13: a notification at a set time, shown by the phone itself (also offline and when SkinFair is closed).
+ *  key: a stable text (e.g. "recheck:<id>"), so setting it again replaces the earlier one. */
+const nid = (key) => { let h = 0; for (const ch of String(key)) h = (h * 31 + ch.charCodeAt(0)) | 0; return (Math.abs(h) % 2000000000) + 1000 }
+export async function scheduleNotice(key, title, body, at) {
+  if (!isNative || !(at instanceof Date) || at.getTime() <= Date.now() + 30000) return false
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications')
+    const perm = await LocalNotifications.checkPermissions()
+    if (perm.display !== 'granted' && (await LocalNotifications.requestPermissions()).display !== 'granted') return false
+    await LocalNotifications.cancel({ notifications: [{ id: nid(key) }] }).catch(() => {})
+    await LocalNotifications.schedule({ notifications: [{ id: nid(key), title, body, schedule: { at, allowWhileIdle: true } }] })
+    return true
+  } catch { return false }
+}
+/** 9.13: the phone itself reminds about each upcoming appointment the day before (and 1 hour before), also offline. */
+export async function syncAppointmentNotices(list) {
+  if (!isNative || !Array.isArray(list)) return
+  for (const a of list) {
+    if (!a?.scheduled_at || a.status !== 'scheduled') continue
+    const at = new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(a.scheduled_at) ? a.scheduled_at : `${a.scheduled_at}Z`)
+    const time = at.toLocaleString(undefined, { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    await scheduleNotice(`appt-day:${a.id}`, 'Appointment tomorrow', `Your skin check-up is on ${time}.`, new Date(at.getTime() - 864e5))
+    await scheduleNotice(`appt-hour:${a.id}`, 'Appointment in 1 hour', `Your skin check-up starts at ${at.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}.`, new Date(at.getTime() - 36e5))
+  }
+}
+export async function cancelNotice(key) {
+  if (!isNative) return
+  try { const { LocalNotifications } = await import('@capacitor/local-notifications'); await LocalNotifications.cancel({ notifications: [{ id: nid(key) }] }) } catch { /* ignore */ }
+}
+
 // ------------------------------------------------------------------ background check (alerts while the app is closed)
 let bgPlugin = null
 // returned inside an object: an async function resolving to the plugin itself would make the browser call its "then"

@@ -15,6 +15,7 @@ import { ADVICE } from './Predict'
 import CaseChat from '../components/CaseChat'
 import CheckupPanel from '../components/CheckupPanel'
 import LiveBridge from '../components/LiveBridge'
+import { parseTime } from '../utils/clock'
 
 const RISK_COLOR = { high: '#B91C1C', medium: '#B45309', low: '#047857' }
 
@@ -47,7 +48,7 @@ export default function Report() {
     setPdfBusy(true); setPdfMsg('')
     try {
       const blob = await reviewApi.reportPdf(id)
-      const name = `SkinFair-report-${new Date(r.created_at).toISOString().slice(0, 10).replace(/-/g, '')}-${r.id.slice(0, 6).toUpperCase()}.pdf`
+      const name = `SkinFair-report-${parseTime(r.created_at).toISOString().slice(0, 10).replace(/-/g, '')}-${r.id.slice(0, 6).toUpperCase()}.pdf`
       const where = await saveFile(blob, name)
       setPdfMsg(`Saved: ${where}`)
     } catch { setPdfMsg('Could not create the PDF. Please try again.') } finally { setPdfBusy(false) }
@@ -62,7 +63,7 @@ export default function Report() {
   const meta = CLASS_META[r.predicted_class]
   const advice = ADVICE[r.risk_level]
   const sorted = [...CLASSES].sort((a, b) => r.all_class_scores[b] - r.all_class_scores[a])
-  const reportNo = `SF-${new Date(r.created_at).toISOString().slice(0, 10).replace(/-/g, '')}-${r.id.slice(0, 6).toUpperCase()}`
+  const reportNo = `SF-${parseTime(r.created_at).toISOString().slice(0, 10).replace(/-/g, '')}-${r.id.slice(0, 6).toUpperCase()}`
 
   return (
     <div className="min-h-screen bg-slate-100 pb-8 text-slate-800 print:bg-white print:py-0" style={{ colorScheme: 'light' }}>
@@ -181,7 +182,7 @@ export default function Report() {
 
         {consults?.map((c) => (
           <section key={c.id} className="mt-6 rounded-lg border-l-4 border-brand-600 bg-slate-50 p-4 text-sm" style={{ breakInside: 'avoid' }}>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Specialist opinion · {new Date(c.answered_at).toLocaleDateString()}{c.opinion.urgency !== 'routine' ? ` · ${c.opinion.urgency === 'urgent' ? 'URGENT' : 'see soon'}` : ''}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Specialist opinion · {parseTime(c.answered_at).toLocaleDateString()}{c.opinion.urgency !== 'routine' ? ` · ${c.opinion.urgency === 'urgent' ? 'URGENT' : 'see soon'}` : ''}</p>
             <p className="mt-1 font-semibold text-slate-800">{c.opinion.name}: {c.opinion.diagnosis_label}{c.opinion.diagnosis_text ? ` (${c.opinion.diagnosis_text})` : ''}</p>
             {c.opinion.advice && <p className="mt-1 whitespace-pre-wrap text-slate-700">{c.opinion.advice}</p>}
           </section>
@@ -192,7 +193,7 @@ export default function Report() {
           <div><div className="h-10 border-b border-slate-400" /><p className="mt-1 text-xs text-slate-500">Requested by: {r.user_name || user?.full_name}</p></div>
           <div>
             {rev?.reviewer && rev.status !== 'pending'
-              ? <p className="border-b border-slate-400 pb-1 text-sm font-semibold text-slate-700">{rev.reviewer} · {rev.status}{rev.reviewed_at ? ` · ${new Date(rev.reviewed_at).toLocaleDateString()}` : ''}</p>
+              ? <p className="border-b border-slate-400 pb-1 text-sm font-semibold text-slate-700">{rev.reviewer} · {rev.status}{rev.reviewed_at ? ` · ${parseTime(rev.reviewed_at).toLocaleDateString()}` : ''}</p>
               : <div className="h-10 border-b border-slate-400" />}
             <p className="mt-1 text-xs text-slate-500">Reviewing clinician signature &amp; date</p>
           </div>

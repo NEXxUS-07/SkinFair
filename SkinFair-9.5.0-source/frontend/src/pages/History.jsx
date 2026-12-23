@@ -40,17 +40,21 @@ export default function History() {
   const toast = useToast()
   const { user } = useAuth()
   const q = useDebounced(search)
+  // 9.13: admins and the super admin see every patient's analyses here (All patients), or switch to their own
+  const staffAdmin = ['admin', 'super_admin'].includes(user?.role)
+  const [scope, setScope] = useState(() => (staffAdmin ? 'all' : 'mine'))
+  const mine = !staffAdmin || scope === 'mine'
 
-  useEffect(() => setPage(1), [q, cls, risk, savedOnly, sort])
+  useEffect(() => setPage(1), [q, cls, risk, savedOnly, sort, scope])
 
-  const params = { page, page_size: 12, mine: true, search: q || undefined, predicted_class: cls || undefined, risk: risk || undefined, saved_only: savedOnly || undefined, sort_by: sort.by, order: sort.order }
+  const params = { page, page_size: 12, mine: mine || undefined, search: q || undefined, predicted_class: cls || undefined, risk: risk || undefined, saved_only: savedOnly || undefined, sort_by: sort.by, order: sort.order }
   const { data, loading, error, reload } = useAsync(() => historyApi.list(params), [JSON.stringify(params)])
   useLiveEvent(['prediction.', 'records.'], () => reload())
   // skin-photo analyses (whole-skin photos) live in their own list; they appear here the moment one is saved
-  const skin = useAsync(() => skinApi.recent(12, { mine: true }).catch(() => []), [])
+  const skin = useAsync(() => skinApi.recent(mine ? 12 : 60, mine ? { mine: true } : {}).catch(() => []), [mine])
   useLiveEvent(['skin.', 'analysis.skin', 'records.'], () => skin.reload())
   // 9.11: only this person's own skin photos here, even when an older server ignores mine=true
-  const skinItems = (Array.isArray(skin.data) ? skin.data : []).filter((a) => !a.owner?.id || !user?.id || a.owner.id === String(user.id))
+  const skinItems = (Array.isArray(skin.data) ? skin.data : []).filter((a) => !mine || !a.owner?.id || !user?.id || a.owner.id === String(user.id))
   const filtered = q || cls || risk || savedOnly
 
   const toggleSort = (key) => key && setSort((s) => ({ by: key, order: s.by === key && s.order === 'desc' ? 'asc' : 'desc' }))
@@ -59,7 +63,7 @@ export default function History() {
   const exportCsv = async () => {
     setExporting(true)
     try {
-      const blob = await historyApi.exportCsv({ mine: true, search: q || undefined, predicted_class: cls || undefined, saved_only: savedOnly || undefined })
+      const blob = await historyApi.exportCsv({ mine: mine || undefined, search: q || undefined, predicted_class: cls || undefined, saved_only: savedOnly || undefined })
       const url = URL.createObjectURL(blob)
       Object.assign(document.createElement('a'), { href: url, download: `skinfair_history_${new Date().toISOString().slice(0, 10)}.csv` }).click()
       URL.revokeObjectURL(url)
@@ -80,7 +84,8 @@ export default function History() {
 
   return (
     <div className="animate-fadein">
-      <PageHeader eyebrow="Clinical" title="Patient history" subtitle="Every analysis with its explanation — search by patient ID, filename, notes or class.">
+      <PageHeader eyebrow="Clinical" title="Patient history" subtitle={mine ? 'Every analysis with its explanation — search by patient ID, filename, notes or class.' : `Every patient's analyses${user?.role === 'super_admin' ? ' across all clinics' : ' in your clinic'}, newest first.`}>
+        {staffAdmin && <Segmented value={scope} onChange={setScope} options={[['all', 'All patients'], ['mine', 'Mine']]} data-testid="history-scope" />}
         <Button variant="secondary" onClick={exportCsv} disabled={exporting || !data?.total}>
           {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Export CSV
         </Button>

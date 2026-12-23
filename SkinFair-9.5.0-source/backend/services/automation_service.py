@@ -150,6 +150,11 @@ def _appointment_reminders(db: Session) -> tuple[str, dict]:
     return care_service.send_reminders(db)
 
 
+def _rechecks(db: Session) -> tuple[str, dict]:
+    from routers import rechecks
+    return rechecks.run(db)
+
+
 def _spot_reminders(db: Session) -> tuple[str, dict]:
     from services import spot_reminders
     return spot_reminders.run(db)
@@ -354,6 +359,9 @@ JOBS: dict[str, JobDef] = {j.key: j for j in (
     JobDef("appointment_reminders", "Appointment reminders",
            "Every hour reminds patients and doctors by e-mail and phone about check-ups in the next 24 hours.",
            60, True, _appointment_reminders, True),
+    JobDef("recheck_reminders", "Re-check reminders",
+           "Every hour tells people when a spot they asked to re-check (\"re-check in 4 weeks\" on a result) is due.",
+           60, True, _rechecks, True),
     JobDef("spot_reminders", "Mole map re-photo reminders",
            "Every 6 hours tells clinicians and patients when a spot they track is due for a new photo (interval set "
            "per spot on the Lesion tracking page).", 6 * 60, True, _spot_reminders),

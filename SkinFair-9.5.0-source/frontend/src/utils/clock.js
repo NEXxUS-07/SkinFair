@@ -25,6 +25,12 @@ export function tzOptions(s = current) {
   if (s.hour12 !== 'auto') o.hour12 = s.hour12 === '12'
   return o
 }
+/** 9.13: a server time without a zone ("2026-12-23T10:00:00", from older servers) is UTC, not local time. */
+export function parseTime(s) {
+  if (s instanceof Date || typeof s === 'number' || s == null) return new Date(s)
+  const t = String(s)
+  return new Date(/T\d{2}:\d{2}/.test(t) && !/(Z|[+-]\d{2}:?\d{2})$/.test(t) ? `${t}Z` : t)
+}
 export const deviceTimeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return 'UTC' } }
 export const timeZones = () => { try { return Intl.supportedValuesOf('timeZone') } catch { return ['UTC', deviceTimeZone()] } }
 

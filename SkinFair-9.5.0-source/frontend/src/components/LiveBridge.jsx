@@ -7,8 +7,8 @@ import { addNotification, connectNotifications, onNotificationsSeen, syncNotific
 import { markDot } from '../utils/dots'
 import { playTone, VIBRATION, vibrate } from '../utils/sound'
 import { isLocal, liveState, restartLive, startLive, stopLive, useLiveEvent } from '../utils/live'
-import { backgroundSeen, initPush, isNative, nativeNotify, onResume, startBackgroundCheck, takeNotificationLink } from '../utils/native'
-import { notificationApi, pushApi } from '../utils/api'
+import { backgroundSeen, initPush, isNative, nativeNotify, onResume, startBackgroundCheck, syncAppointmentNotices, takeNotificationLink } from '../utils/native'
+import { appointmentApi, notificationApi, pushApi } from '../utils/api'
 import { useNavigate } from 'react-router-dom'
 
 // every live event goes to the bell's list, and to a system notification on the phone (always) and on the
@@ -59,6 +59,7 @@ export default function LiveBridge() {
     if (!user || !isNative) return undefined
     onNotificationsSeen(backgroundSeen)
     notificationApi.deviceToken().then((d) => startBackgroundCheck(d.token)).catch(() => {})
+    appointmentApi.list('upcoming').then(syncAppointmentNotices).catch(() => {})   // 9.13: day-before reminders on the phone
     const open = () => takeNotificationLink().then((l) => { if (l) nav(l) })
     open()
     let off = () => {}

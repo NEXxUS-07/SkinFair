@@ -246,7 +246,16 @@ def photo_check(request: Request, file: UploadFile = File(...), _: User = Depend
     data = file.file.read(15 * 1024 * 1024 + 1)
     if len(data) > 15 * 1024 * 1024:
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "The photo is larger than 15 MB")
-    return pc.check(data)
+    out = pc.check(data)
+    # 9.13: is it skin at all? The image-type gate (about 0.1 s) when the AI is loaded; never waits for it
+    svc = MLService.instance()
+    if out.get("issues") is not None and svc.is_ready() and svc.screener is not None:
+        try:
+            gate = svc.screen(svc.open_image(data), locate=False)
+            pc.add_gate(out, (gate or {}).get("image_type"), (gate or {}).get("image_type_scores"))
+        except Exception:  # noqa: BLE001 - the light/focus check still stands
+            log.exception("photo check gate failed")
+    return out
 
 
 @router.post("/predict/live")

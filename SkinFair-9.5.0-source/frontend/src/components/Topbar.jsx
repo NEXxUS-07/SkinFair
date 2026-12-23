@@ -21,7 +21,7 @@ import { timeAgo } from '../utils/classes'
 import { clearNotifications, markAllRead, markRead, useNotifications } from '../utils/notifications'
 import Avatar from './Avatar'
 import { startPresentation } from './PresentationMode'
-import { tzOptions, useNow, useTimeSettings } from '../utils/clock'
+import { tzOptions, useNow, useTimeSettings, parseTime } from '../utils/clock'
 
 export { initials } from './Avatar'
 
@@ -68,7 +68,7 @@ function Notifications() {
     const t = setInterval(() => { if (!document.hidden) load() }, 60000)
     return () => { alive = false; clearInterval(t) }
   }, [staffView])
-  const runsNew = (runs || []).filter((r) => new Date(r.started_at).getTime() > seen).length
+  const runsNew = (runs || []).filter((r) => parseTime(r.started_at).getTime() > seen).length
   const unread = liveUnread + runsNew
   const pick = (t) => {
     setTab(t)

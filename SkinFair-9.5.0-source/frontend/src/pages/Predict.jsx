@@ -753,8 +753,10 @@ export default function Predict() {
   const [reject, setReject] = useState('')
   const [quality, setQuality] = useState(null)
   const [photoCheck, setPhotoCheck] = useState(null) // server check: light, sharpness, glare, spot position
+  const [override, setOverride] = useState(false)
   const [meta, setMeta] = useState(EMPTY_META)
   const { result, loading, progress, error, predict, save, reset, setResult } = usePrediction()
+  const gated = !!file && !loading && !override && photoCheck && !photoCheck.loading && photoCheck.ok === false
   // a finished analysis (upload, camera or shared photo) opens on the Results page (menu: Results)
   const goResults = useRef(null)
   // the clinic computer cannot be reached: the photo waits for it, and this phone's own AI gives an answer now
@@ -783,7 +785,10 @@ export default function Predict() {
     setQuality(null)
     assessImage(f).then(setQuality).catch(() => setQuality(null))
     setPhotoCheck({ loading: true })
-    predictApi.check(f).then(setPhotoCheck).catch(() => setPhotoCheck(null))
+    setOverride(false)
+    // the check never holds up an analysis for long: after 8 s (slow network) it steps aside
+    const slow = setTimeout(() => setPhotoCheck((c) => (c?.loading ? null : c)), 8000)
+    predictApi.check(f).then(setPhotoCheck).catch(() => setPhotoCheck(null)).finally(() => clearTimeout(slow))
   }, [reset])
   const cameraInput = useRef(null)
   const [guide, setGuide] = useState(false)
@@ -912,9 +917,17 @@ export default function Predict() {
           </div>
 
           <div className="space-y-2 lg:flex-none lg:pt-3">
-          <Button size="lg" className="w-full shadow-glow" disabled={!file || loading} onClick={() => run()}>
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanSearch className="h-4 w-4" />} {loading ? 'Analyzing…' : 'Analyze image'}
+          {/* 9.13: a blurry, dark or non-skin photo is retaken before any result (a clinician can still go on) */}
+          {gated ? (
+            <div className="space-y-1.5" data-testid="quality-gate">
+              <Button size="lg" className="w-full shadow-glow" onClick={retake}><Camera className="h-4 w-4" /> Retake photo</Button>
+              <button type="button" onClick={() => { setOverride(true); run() }} className="w-full py-1.5 text-center text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline" data-testid="analyze-anyway">Analyze this photo anyway (less reliable)</button>
+            </div>
+          ) : (
+          <Button size="lg" className="w-full shadow-glow" disabled={!file || loading || photoCheck?.loading} onClick={() => run()}>
+            {loading || photoCheck?.loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanSearch className="h-4 w-4" />} {loading ? 'Analyzing…' : photoCheck?.loading ? 'Checking the photo…' : 'Analyze image'}
           </Button>
+          )}
           {result && !loading && <Button variant="secondary" className="w-full" onClick={() => nav('/results')}><ScanSearch className="h-4 w-4" /> Open results</Button>}
           {result && !loading && <Button variant="ghost" className="w-full" onClick={clear}><RotateCcw className="h-4 w-4" /> Start a new analysis</Button>}
           </div>
